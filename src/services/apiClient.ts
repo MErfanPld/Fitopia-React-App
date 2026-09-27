@@ -1,4 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
+import { API_BASE_URL } from "../config";
 import {
   getAccessTokenFromStorage,
   getRefreshTokenFromStorage,
@@ -8,7 +9,7 @@ import {
 } from "../utils/jwt";
 
 const apiClient = axios.create({
-  baseURL: "https://fitopiaapi.pythonanywhere.com/api",
+  baseURL: API_BASE_URL,
 });
 
 let refreshPromise: Promise<string | null> | null = null;

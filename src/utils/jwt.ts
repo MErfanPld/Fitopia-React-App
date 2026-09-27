@@ -1,5 +1,7 @@
 /** Minimal JWT helpers — no external dependency */
 
+import { API_BASE_URL } from "../config";
+
 export function decodeJwtPayload(token: string): Record<string, unknown> | null {
   try {
     const parts = token.split(".");
@@ -21,7 +23,6 @@ export function decodeJwtPayload(token: string): Record<string, unknown> | null 
 export function isAccessTokenExpired(token: string | null | undefined): boolean {
   if (!token) return true;
   const payload = decodeJwtPayload(token);
-  // Strict: unreadable JWT or missing exp → treat as expired (force re-login)
   if (!payload || typeof payload.exp !== "number") {
     return true;
   }
@@ -47,18 +48,12 @@ export function getAccessTokenFromStorage(): string | null {
 }
 
 export function getRefreshTokenFromStorage(): string | null {
-  return (
-    readStorage("refresh") ||
-    readStorage("fitopia_refresh_token") ||
-    null
-  );
+  return readStorage("refresh") || readStorage("fitopia_refresh_token") || null;
 }
 
-/** Whether the last login used remember_me (localStorage) */
 export function getRememberMeFromStorage(): boolean {
   try {
     if (localStorage.getItem("fitopia_remember_me") === "1") return true;
-    // Legacy sessions lived in localStorage without the flag
     if (localStorage.getItem("access") || localStorage.getItem("fitopia_auth_token")) {
       return true;
     }
@@ -68,11 +63,6 @@ export function getRememberMeFromStorage(): boolean {
   }
 }
 
-/**
- * Persist auth tokens.
- * rememberMe=true  → localStorage (survives browser restart; API keeps session ~10 days)
- * rememberMe=false → sessionStorage (cleared when the tab/browser session ends)
- */
 export function persistAuthTokens(
   access: string,
   refresh: string,
@@ -94,7 +84,6 @@ export function persistAuthTokens(
     "fitopia_remember_me",
   ];
 
-  // Clear the other store so we never mix session vs persistent
   keys.forEach((k) => {
     try {
       other.removeItem(k);
@@ -139,18 +128,16 @@ export function clearAuthStorage(): void {
   });
 }
 
-const REFRESH_URLS = [
-  "https://fitopiaapi.pythonanywhere.com/api/token/refresh/",
-  "https://fitopiaapi.pythonanywhere.com/api/accounts/token/refresh/",
-  "https://fitopiaapi.pythonanywhere.com/api/auth/token/refresh/",
-];
+export async function tryRefreshAccessToken(refreshToken: string): Promise<string | null> {
+  const paths = [
+    "/accounts/token/refresh/",
+    "/token/refresh/",
+    "/auth/token/refresh/",
+  ];
 
-export async function tryRefreshAccessToken(
-  refreshToken: string,
-): Promise<string | null> {
-  for (const url of REFRESH_URLS) {
+  for (const path of paths) {
     try {
-      const res = await fetch(url, {
+      const res = await fetch(`${API_BASE_URL}${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ refresh: refreshToken }),

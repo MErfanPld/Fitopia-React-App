@@ -3,15 +3,13 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Install dependencies first (better layer cache)
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev
 
-# Copy source and build
 COPY . .
 
-# Optional build-time API URL (baked into Vite bundle if used later)
-ARG VITE_API_BASE_URL=https://fitopiaapi.pythonanywhere.com/api
+# Same-origin /api via nginx by default (override at build)
+ARG VITE_API_BASE_URL=/api
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
 RUN npm run build
@@ -19,7 +17,6 @@ RUN npm run build
 # ── Stage 2: Production nginx ───────────────────────────────────
 FROM nginx:1.27-alpine AS production
 
-# Remove default config
 RUN rm -f /etc/nginx/conf.d/default.conf
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf

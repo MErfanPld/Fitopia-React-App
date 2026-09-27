@@ -1,44 +1,34 @@
 /**
- * API Service
- * Handles all API requests with automatic token injection and refresh
+ * API Service — token injection, refresh, env-based base URL
  */
 
-import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from "../config";
+import {
+  getAccessTokenFromStorage,
+  getRefreshTokenFromStorage,
+  getRememberMeFromStorage,
+} from "../utils/jwt";
 
-export const API_BASE_URL = 'https://fitopiaapi.pythonanywhere.com/api';
+export { API_BASE_URL };
 
 export interface ApiRequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean>;
 }
 
+const isDev = import.meta.env.DEV;
+
 class ApiService {
-  /**
-   * Get token from multiple possible storage locations
-   */
   private getToken(): string | null {
-    return (
-      localStorage.getItem('access') ||
-      localStorage.getItem('fitopia_auth_token') ||
-      localStorage.getItem('fitopia_access_token')
-    );
+    return getAccessTokenFromStorage();
   }
 
-  /**
-   * Get refresh token
-   */
   private getRefreshToken(): string | null {
-    return (
-      localStorage.getItem('refresh') ||
-      localStorage.getItem('fitopia_refresh_token') ||
-      localStorage.getItem('fitopia_refresh_token')
-    );
+    return getRefreshTokenFromStorage();
   }
 
-  /**
-   * Build URL with query parameters
-   */
   private buildUrl(endpoint: string, params?: Record<string, string | number | boolean>): string {
-    let url = `${API_BASE_URL}${endpoint}`;
+    const path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+    let url = `${API_BASE_URL}${path}`;
 
     if (params) {
       const queryString = new URLSearchParams();
@@ -51,128 +41,110 @@ class ApiService {
     return url;
   }
 
-  /**
-   * Get headers with authentication
-   */
   private getHeaders(options?: ApiRequestOptions): HeadersInit {
     const headers: HeadersInit = {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(options?.headers || {}),
     };
 
     const token = this.getToken();
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-      console.log('API Request with token:', token.substring(0, 20) + '...');
-    } else {
-      console.warn('No token available for API request');
+      headers["Authorization"] = `Bearer ${token}`;
     }
 
     return headers;
   }
 
-  /**
-   * Handle API response
-   */
   private async handleResponse<T>(response: Response): Promise<T> {
     if (!response.ok) {
-      let error: any = {};
-      
+      let error: Record<string, unknown> = {};
+
       try {
         error = await response.json();
       } catch {
         error = { detail: `HTTP ${response.status}: ${response.statusText}` };
       }
 
-      // ✅ BETTER LOGGING for debugging
-      console.error('❌ API Error Response:', {
-        status: response.status,
-        statusText: response.statusText,
-        error: error,
-        message: error.detail || error.message || error.non_field_errors?.[0] || 'Unknown error',
-      });
+      if (isDev) {
+        console.error("API Error:", response.status, error);
+      }
 
-      // If unauthorized, try to refresh token
       if (response.status === 401) {
         const refreshToken = this.getRefreshToken();
         if (refreshToken) {
-          console.log('Token expired, attempting refresh...');
           const refreshed = await this.refreshAccessToken();
           if (refreshed) {
-            throw new Error('TOKEN_REFRESHED');
+            throw new Error("TOKEN_REFRESHED");
           }
         }
       }
 
+      const message =
+        (error.detail as string) ||
+        (error.message as string) ||
+        (Array.isArray(error.non_field_errors) ? String(error.non_field_errors[0]) : null) ||
+        "API Error";
+
       throw {
         status: response.status,
-        message: error.detail || error.message || error.non_field_errors?.[0] || 'API Error',
+        message,
         data: error,
       };
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
     }
 
     return response.json();
   }
 
-  /**
-   * Refresh access token
-   */
   private async refreshAccessToken(): Promise<boolean> {
     try {
       const refreshToken = this.getRefreshToken();
-      if (!refreshToken) {
-        console.error('No refresh token available');
-        return false;
-      }
+      if (!refreshToken) return false;
 
       const response = await fetch(`${API_BASE_URL}/accounts/token/refresh/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh: refreshToken }),
       });
 
-      if (!response.ok) {
-        console.error('Token refresh failed');
-        return false;
-      }
+      if (!response.ok) return false;
 
       const data = await response.json();
-      localStorage.setItem('access', data.access);
-      localStorage.setItem('fitopia_auth_token', data.access);
+      if (!data?.access) return false;
+
+      const remember = getRememberMeFromStorage();
+      const store = remember ? localStorage : sessionStorage;
+      store.setItem("access", data.access);
+      store.setItem("fitopia_auth_token", data.access);
       if (data.refresh) {
-        localStorage.setItem('refresh', data.refresh);
-        localStorage.setItem('fitopia_refresh_token', data.refresh);
+        store.setItem("refresh", data.refresh);
+        store.setItem("fitopia_refresh_token", data.refresh);
       }
 
       return true;
-    } catch (error) {
-      console.error('Token refresh error:', error);
+    } catch {
       return false;
     }
   }
 
-  /**
-   * Make GET request
-   */
-  async get<T = any>(endpoint: string, options?: ApiRequestOptions): Promise<T> {
+  async get<T = unknown>(endpoint: string, options?: ApiRequestOptions): Promise<T> {
     try {
       const url = this.buildUrl(endpoint, options?.params);
-      console.log('GET:', url);
       const response = await fetch(url, {
         ...options,
-        method: 'GET',
+        method: "GET",
         headers: this.getHeaders(options),
       });
-
       return this.handleResponse<T>(response);
-    } catch (error: any) {
-      if (error.message === 'TOKEN_REFRESHED') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "TOKEN_REFRESHED") {
         const url = this.buildUrl(endpoint, options?.params);
         const response = await fetch(url, {
           ...options,
-          method: 'GET',
+          method: "GET",
           headers: this.getHeaders(options),
         });
         return this.handleResponse<T>(response);
@@ -181,29 +153,24 @@ class ApiService {
     }
   }
 
-  /**
-   * Make POST request
-   */
-  async post<T = any>(endpoint: string, data?: any, options?: ApiRequestOptions): Promise<T> {
+  async post<T = unknown>(endpoint: string, data?: unknown, options?: ApiRequestOptions): Promise<T> {
     try {
       const url = this.buildUrl(endpoint, options?.params);
-      console.log('📤 POST:', url, 'with data:', data);
       const response = await fetch(url, {
         ...options,
-        method: 'POST',
+        method: "POST",
         headers: this.getHeaders(options),
-        body: data ? JSON.stringify(data) : undefined,
+        body: data != null ? JSON.stringify(data) : undefined,
       });
-
       return this.handleResponse<T>(response);
-    } catch (error: any) {
-      if (error.message === 'TOKEN_REFRESHED') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "TOKEN_REFRESHED") {
         const url = this.buildUrl(endpoint, options?.params);
         const response = await fetch(url, {
           ...options,
-          method: 'POST',
+          method: "POST",
           headers: this.getHeaders(options),
-          body: data ? JSON.stringify(data) : undefined,
+          body: data != null ? JSON.stringify(data) : undefined,
         });
         return this.handleResponse<T>(response);
       }
@@ -211,28 +178,24 @@ class ApiService {
     }
   }
 
-  /**
-   * Make PUT request
-   */
-  async put<T = any>(endpoint: string, data?: any, options?: ApiRequestOptions): Promise<T> {
+  async put<T = unknown>(endpoint: string, data?: unknown, options?: ApiRequestOptions): Promise<T> {
     try {
       const url = this.buildUrl(endpoint, options?.params);
       const response = await fetch(url, {
         ...options,
-        method: 'PUT',
+        method: "PUT",
         headers: this.getHeaders(options),
-        body: data ? JSON.stringify(data) : undefined,
+        body: data != null ? JSON.stringify(data) : undefined,
       });
-
       return this.handleResponse<T>(response);
-    } catch (error: any) {
-      if (error.message === 'TOKEN_REFRESHED') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "TOKEN_REFRESHED") {
         const url = this.buildUrl(endpoint, options?.params);
         const response = await fetch(url, {
           ...options,
-          method: 'PUT',
+          method: "PUT",
           headers: this.getHeaders(options),
-          body: data ? JSON.stringify(data) : undefined,
+          body: data != null ? JSON.stringify(data) : undefined,
         });
         return this.handleResponse<T>(response);
       }
@@ -240,28 +203,24 @@ class ApiService {
     }
   }
 
-  /**
-   * Make PATCH request
-   */
-  async patch<T = any>(endpoint: string, data?: any, options?: ApiRequestOptions): Promise<T> {
+  async patch<T = unknown>(endpoint: string, data?: unknown, options?: ApiRequestOptions): Promise<T> {
     try {
       const url = this.buildUrl(endpoint, options?.params);
       const response = await fetch(url, {
         ...options,
-        method: 'PATCH',
+        method: "PATCH",
         headers: this.getHeaders(options),
-        body: data ? JSON.stringify(data) : undefined,
+        body: data != null ? JSON.stringify(data) : undefined,
       });
-
       return this.handleResponse<T>(response);
-    } catch (error: any) {
-      if (error.message === 'TOKEN_REFRESHED') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "TOKEN_REFRESHED") {
         const url = this.buildUrl(endpoint, options?.params);
         const response = await fetch(url, {
           ...options,
-          method: 'PATCH',
+          method: "PATCH",
           headers: this.getHeaders(options),
-          body: data ? JSON.stringify(data) : undefined,
+          body: data != null ? JSON.stringify(data) : undefined,
         });
         return this.handleResponse<T>(response);
       }
@@ -269,25 +228,21 @@ class ApiService {
     }
   }
 
-  /**
-   * Make DELETE request
-   */
-  async delete<T = any>(endpoint: string, options?: ApiRequestOptions): Promise<T> {
+  async delete<T = unknown>(endpoint: string, options?: ApiRequestOptions): Promise<T> {
     try {
       const url = this.buildUrl(endpoint, options?.params);
       const response = await fetch(url, {
         ...options,
-        method: 'DELETE',
+        method: "DELETE",
         headers: this.getHeaders(options),
       });
-
       return this.handleResponse<T>(response);
-    } catch (error: any) {
-      if (error.message === 'TOKEN_REFRESHED') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "TOKEN_REFRESHED") {
         const url = this.buildUrl(endpoint, options?.params);
         const response = await fetch(url, {
           ...options,
-          method: 'DELETE',
+          method: "DELETE",
           headers: this.getHeaders(options),
         });
         return this.handleResponse<T>(response);

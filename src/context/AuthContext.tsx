@@ -10,6 +10,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
+import { API_BASE_URL } from "../config";
 import {
   AUTH_EXPIRED_EVENT,
   clearAuthStorage,
@@ -42,10 +43,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 function readUserName(): string | null {
   try {
-    return (
-      localStorage.getItem("fitopia_user_name") ||
-      sessionStorage.getItem("fitopia_user_name")
-    );
+    return localStorage.getItem("fitopia_user_name") || sessionStorage.getItem("fitopia_user_name");
   } catch {
     return null;
   }
@@ -53,10 +51,7 @@ function readUserName(): string | null {
 
 function readUserData(): string | null {
   try {
-    return (
-      localStorage.getItem("fitopia_user_data") ||
-      sessionStorage.getItem("fitopia_user_data")
-    );
+    return localStorage.getItem("fitopia_user_data") || sessionStorage.getItem("fitopia_user_data");
   } catch {
     return null;
   }
@@ -115,9 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           if (storedName) {
             const cleanNum = storedName.trim().replace(/[\s\-()]/g, "");
-            setDisplayName(
-              /^\+?\d+$/.test(cleanNum) ? "کاربر فیتوپیا" : storedName,
-            );
+            setDisplayName(/^\+?\d+$/.test(cleanNum) ? "کاربر فیتوپیا" : storedName);
           }
         } else {
           hardLogoutLocal();
@@ -172,7 +165,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    // Poll every 15s + on tab focus / visibility (covers manual URL while expired)
     const id = window.setInterval(checkExpiry, 15_000);
     const onFocus = () => checkExpiry();
     const onVis = () => {
@@ -201,29 +193,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRefreshToken(refreshTok);
     setUserData(data);
     setDisplayName(finalName);
-
     persistAuthTokens(accessTok, refreshTok, rememberMe, finalName, data);
   };
 
   const logout = async () => {
-    const currentRefresh =
-      refreshToken || getRefreshTokenFromStorage() || "";
+    const currentRefresh = refreshToken || getRefreshTokenFromStorage() || "";
     const currentAccess = token || getAccessTokenFromStorage() || "";
 
     try {
-      await fetch(
-        "https://fitopiaapi.pythonanywhere.com/api/accounts/logout/",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(currentAccess
-              ? { Authorization: `Bearer ${currentAccess}` }
-              : {}),
-          },
-          body: JSON.stringify({ refresh: currentRefresh }),
+      await fetch(`${API_BASE_URL}/accounts/logout/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(currentAccess ? { Authorization: `Bearer ${currentAccess}` } : {}),
         },
-      );
+        body: JSON.stringify({ refresh: currentRefresh }),
+      });
     } catch {
       /* still clear local */
     } finally {

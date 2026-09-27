@@ -4,7 +4,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://fitopiaapi.pythonanywhere.com/api}
+        # /api = nginx reverse-proxy (recommended). Full URL also works if CORS allows it.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
     image: fitopia-web:latest
     container_name: fitopia-web
     ports:
