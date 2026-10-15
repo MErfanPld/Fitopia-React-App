@@ -1,14 +1,8 @@
-/**
- * @file useGymAPI.ts
- * @description Custom hook for fetching gym-related data from FitopiaAPI
- * Handles categories, sports, and gym listings with error handling and caching
- */
-
 import { useState, useEffect } from "react";
+import { apiUrl } from "../config";
 
-const API_BASE_URL = "https://fitopiaapi.pythonanywhere.com/api/gym";
+const GYM_API = () => apiUrl("/gym");
 
-// Types
 export interface Sport {
   id: number;
   name: string;
@@ -94,9 +88,7 @@ export interface Gym {
   popularity_score: number;
   average_rating: number;
   is_popular: boolean;
-  /** API: women | men | both */
   gender?: string | null;
-  /** API: whether gym is currently open */
   is_open?: boolean | null;
   sports: Sport[];
   prices: Price[];
@@ -108,7 +100,6 @@ export interface Gym {
   reviews: Review[];
 }
 
-// Hook for categories
 export function useCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -118,26 +109,22 @@ export function useCategories() {
     const fetchCategories = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/categories/`);
+        const response = await fetch(`${GYM_API()}/categories/`);
         if (!response.ok) throw new Error("Failed to fetch categories");
-        const data = await response.json();
-        setCategories(data);
+        setCategories(await response.json());
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
-        console.error("Error fetching categories:", err);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchCategories();
+    void fetchCategories();
   }, []);
 
   return { categories, loading, error };
 }
 
-// Hook for sports
 export function useSports() {
   const [sports, setSports] = useState<Sport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -147,26 +134,22 @@ export function useSports() {
     const fetchSports = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/sports/`);
+        const response = await fetch(`${GYM_API()}/sports/`);
         if (!response.ok) throw new Error("Failed to fetch sports");
-        const data = await response.json();
-        setSports(data);
+        setSports(await response.json());
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
-        console.error("Error fetching sports:", err);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchSports();
+    void fetchSports();
   }, []);
 
   return { sports, loading, error };
 }
 
-// Hook for gyms
 export function useGyms() {
   const [gyms, setGyms] = useState<Gym[]>([]);
   const [loading, setLoading] = useState(true);
@@ -176,20 +159,17 @@ export function useGyms() {
     const fetchGyms = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/`);
+        const response = await fetch(`${GYM_API()}/`);
         if (!response.ok) throw new Error("Failed to fetch gyms");
-        const data = await response.json();
-        setGyms(data);
+        setGyms(await response.json());
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
-        console.error("Error fetching gyms:", err);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchGyms();
+    void fetchGyms();
   }, []);
 
   return { gyms, loading, error };
