@@ -1,13 +1,13 @@
 services:
-  fitopia-web:
+  fitopia-front:
     build:
       context: .
       dockerfile: Dockerfile
       args:
         # /api = nginx reverse-proxy (recommended). Full URL also works if CORS allows it.
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
-    image: fitopia-web:latest
-    container_name: fitopia-web
+    image: fitopia-front:latest
+    container_name: fitopia-front
     ports:
       - "${HOST_PORT:-80}:80"
     restart: unless-stopped
