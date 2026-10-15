@@ -27,6 +27,7 @@ import { BottomNavigation } from "../components/BottomNavigation";
 import { Header } from "../components/Header";
 import { SubmitButton } from "../components/SubmitButton";
 import api from "../services/api";
+import { apiUrl } from "../config";
 
 type ProfileForm = {
   username: string;
@@ -118,7 +119,7 @@ export function ProfilePage() {
       }
     };
 
-    load();
+    void load();
     return () => {
       mounted = false;
     };
@@ -146,16 +147,13 @@ export function ProfilePage() {
       form.append("birth_date", data.birth_date);
       if (avatarFile) form.append("avatar", avatarFile);
 
-      const response = await fetch(
-        "https://fitopiaapi.pythonanywhere.com/api/accounts/profile/",
-        {
-          method: "PUT",
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: form,
+      const response = await fetch(apiUrl("/accounts/profile/"), {
+        method: "PUT",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-      );
+        body: form,
+      });
 
       if (response.ok) {
         const updated = await response.json();
@@ -214,9 +212,7 @@ export function ProfilePage() {
             <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
               پروفایل
             </h1>
-            <p className="text-xs text-white/45 sm:text-sm">
-              اطلاعات حساب و تنظیمات شخصی
-            </p>
+            <p className="text-xs text-white/45 sm:text-sm">اطلاعات حساب و تنظیمات شخصی</p>
           </section>
 
           {fetching ? (
@@ -226,24 +222,14 @@ export function ProfilePage() {
               </div>
               <div className="skeleton h-12 w-full rounded-xl" />
               <div className="skeleton h-12 w-full rounded-xl" />
-              <div className="skeleton h-12 w-full rounded-xl" />
-              <div className="skeleton h-12 w-full rounded-xl" />
-              <div className="skeleton h-12 w-full rounded-xl" />
             </div>
           ) : (
             <>
               <section className="flex flex-col items-center gap-3">
                 <div className="relative">
-                  <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-primary/35 bg-[#121216] shadow-[0_0_24px_rgba(255,106,0,0.15)]">
+                  <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-primary/35 bg-[#121216]">
                     {avatarPreview ? (
-                      <img
-                        src={avatarPreview}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).style.display = "none";
-                        }}
-                      />
+                      <img src={avatarPreview} alt="" className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-[#121216]">
                         <span className="text-2xl font-black text-primary">{initials}</span>
@@ -252,17 +238,11 @@ export function ProfilePage() {
                   </div>
                   <label
                     htmlFor="avatar-input"
-                    className="absolute bottom-0 left-0 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#18181d] text-primary shadow-lg hover:bg-[#222]"
+                    className="absolute bottom-0 left-0 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#18181d] text-primary"
                     aria-label="تغییر تصویر پروفایل"
                   >
                     <Camera size={16} aria-hidden />
-                    <input
-                      id="avatar-input"
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={onFileChange}
-                    />
+                    <input id="avatar-input" type="file" accept="image/*" className="sr-only" onChange={onFileChange} />
                   </label>
                 </div>
                 <p className="text-sm font-bold text-white">
@@ -288,68 +268,33 @@ export function ProfilePage() {
                 </div>
               ) : null}
 
-              <form
-                onSubmit={handleSubmit(onSubmit)}
-                className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#121216] p-4 sm:p-5"
-                noValidate
-              >
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#121216] p-4 sm:p-5" noValidate>
                 <div className="field">
-                  <label htmlFor="username" className="field-label">
-                    نام کاربری
-                  </label>
+                  <label htmlFor="username" className="field-label">نام کاربری</label>
                   <div className="field-control">
                     <User size={18} className="text-white/35 shrink-0" aria-hidden />
-                    <input
-                      id="username"
-                      type="text"
-                      autoComplete="username"
-                      placeholder="نام کاربری"
-                      className="flex-1 bg-transparent outline-none text-white min-w-0"
-                      {...register("username")}
-                    />
+                    <input id="username" type="text" className="flex-1 bg-transparent outline-none text-white min-w-0" {...register("username")} />
                   </div>
                 </div>
-
                 <div className="field">
-                  <label htmlFor="full_name" className="field-label">
-                    نام کامل
-                  </label>
+                  <label htmlFor="full_name" className="field-label">نام کامل</label>
                   <div className="field-control">
                     <User size={18} className="text-white/35 shrink-0" aria-hidden />
-                    <input
-                      id="full_name"
-                      type="text"
-                      autoComplete="name"
-                      placeholder="نام و نام خانوادگی"
-                      className="flex-1 bg-transparent outline-none text-white min-w-0"
-                      {...register("full_name")}
-                    />
+                    <input id="full_name" type="text" className="flex-1 bg-transparent outline-none text-white min-w-0" {...register("full_name")} />
                   </div>
                 </div>
-
                 <div className="field">
-                  <label htmlFor="gender" className="field-label">
-                    جنسیت
-                  </label>
+                  <label htmlFor="gender" className="field-label">جنسیت</label>
                   <div className="field-control">
-                    <select
-                      id="gender"
-                      className="flex-1 bg-transparent outline-none text-white min-w-0 appearance-none"
-                      {...register("gender")}
-                    >
+                    <select id="gender" className="flex-1 bg-transparent outline-none text-white min-w-0 appearance-none" {...register("gender")}>
                       {GENDER_OPTIONS.map((o) => (
-                        <option key={o.value || "empty"} value={o.value} className="bg-[#121216]">
-                          {o.label}
-                        </option>
+                        <option key={o.value || "empty"} value={o.value} className="bg-[#121216]">{o.label}</option>
                       ))}
                     </select>
                   </div>
                 </div>
-
                 <div className="field">
-                  <label htmlFor="birth_date" className="field-label">
-                    تاریخ تولد
-                  </label>
+                  <label htmlFor="birth_date" className="field-label">تاریخ تولد</label>
                   <div className="field-control !py-0">
                     <Calendar size={18} className="text-white/35 shrink-0" aria-hidden />
                     <DatePicker
@@ -357,11 +302,7 @@ export function ProfilePage() {
                       onChange={(date: DateObject | DateObject[] | null) => {
                         const d = Array.isArray(date) ? date[0] : date;
                         setBirthDateValue(d || null);
-                        if (d) {
-                          setValue("birth_date", d.format("YYYY-MM-DD"));
-                        } else {
-                          setValue("birth_date", "");
-                        }
+                        setValue("birth_date", d ? d.format("YYYY-MM-DD") : "");
                       }}
                       calendar={persian}
                       locale={persian_fa}
@@ -373,42 +314,20 @@ export function ProfilePage() {
                   </div>
                   <input type="hidden" {...register("birth_date")} />
                 </div>
-
-                <SubmitButton loading={loading} label="save" className="mt-2">
-                  ذخیره تغییرات
-                </SubmitButton>
+                <SubmitButton loading={loading} label="save" className="mt-2">ذخیره تغییرات</SubmitButton>
               </form>
 
               <section className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => navigate("/subscriptions")}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85 hover:bg-white/[0.07]"
-                >
-                  <CreditCard size={16} className="text-primary" aria-hidden />
-                  اشتراک‌ها
+                <button type="button" onClick={() => navigate("/subscriptions")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85">
+                  <CreditCard size={16} className="text-primary" aria-hidden /> اشتراک‌ها
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/subscriptions/history")}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85 hover:bg-white/[0.07]"
-                >
-                  <History size={16} className="text-primary" aria-hidden />
-                  تاریخچه
+                <button type="button" onClick={() => navigate("/subscriptions/history")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85">
+                  <History size={16} className="text-primary" aria-hidden /> تاریخچه
                 </button>
               </section>
 
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 text-sm font-bold text-red-300 hover:bg-red-500/15 disabled:opacity-60"
-              >
-                {loggingOut ? (
-                  <Loader2 size={18} className="animate-spin" aria-hidden />
-                ) : (
-                  <LogOut size={18} aria-hidden />
-                )}
+              <button type="button" onClick={handleLogout} disabled={loggingOut} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 text-sm font-bold text-red-300 disabled:opacity-60">
+                {loggingOut ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <LogOut size={18} aria-hidden />}
                 خروج از حساب
               </button>
             </>
