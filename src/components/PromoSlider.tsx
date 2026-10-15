@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useHomeSliders } from "../hooks/useHomeSliders";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { mediaUrl } from "../config";
 
 type Props = { intervalMs?: number };
-
-const API_BASE_URL = "https://fitopiaapi.pythonanywhere.com";
 
 export default function PromoSlider({ intervalMs = 6000 }: Props) {
   const { sliders, loading, error } = useHomeSliders();
@@ -32,12 +31,7 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
   const prev = () => go(index - 1);
   const next = () => go(index + 1);
   const slide = sliders[index];
-
-  const imageUrl = (() => {
-    if (!slide.image) return null;
-    if (slide.image.startsWith("http")) return slide.image;
-    return `${API_BASE_URL}${slide.image}`;
-  })();
+  const imageUrl = mediaUrl(slide.image);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.changedTouches[0].clientX;
@@ -67,8 +61,7 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
             decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => {
-              const t = e.currentTarget;
-              t.style.display = "none";
+              e.currentTarget.style.display = "none";
             }}
           />
         ) : (
@@ -76,7 +69,6 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
         )}
 
         <div className="hero-overlay absolute inset-0" />
-        <div className="pointer-events-none absolute -left-10 top-0 h-40 w-40 rounded-full bg-primary-container/20 blur-3xl" />
 
         <div className="absolute inset-0 z-10 flex flex-col justify-end p-4 sm:p-5 md:p-6 text-right">
           <h3 className="text-white font-extrabold leading-snug line-clamp-2 text-[clamp(1rem,4.2vw,1.35rem)] max-w-[18rem] sm:max-w-md ms-auto">

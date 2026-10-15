@@ -1,10 +1,5 @@
-/**
- * Compact marketplace gym card — gender always visible (زنانه / مردانه / آقایان و بانوان).
- */
-
 import { MapPin, Star, Clock, Users } from "lucide-react";
-
-const API_BASE = "https://fitopiaapi.pythonanywhere.com";
+import { mediaUrl } from "../config";
 
 export type GymGender = "women" | "men" | "both" | "unknown";
 
@@ -29,82 +24,36 @@ interface GymCardProps {
   compact?: boolean;
 }
 
-function resolveCover(src?: string | null): string | null {
-  if (!src) return null;
-  if (src.startsWith("http://") || src.startsWith("https://")) return src;
-  return `${API_BASE}${src.startsWith("/") ? "" : "/"}${src}`;
-}
-
-/** Infer gender from API field or Persian keywords in name/description. */
 export function inferGymGender(gym: GymCardData): GymGender {
   const raw = (gym.gender || "").toString().toLowerCase().trim();
-  if (
-    raw === "women" ||
-    raw === "female" ||
-    raw === "زن" ||
-    raw === "زنانه" ||
-    raw === "بانوان"
-  ) {
-    return "women";
-  }
-  if (
-    raw === "men" ||
-    raw === "male" ||
-    raw === "مرد" ||
-    raw === "مردانه" ||
-    raw === "آقایان"
-  ) {
-    return "men";
-  }
-  if (
-    raw === "both" ||
-    raw === "mixed" ||
-    raw === "مختلط" ||
-    raw === "جفت" ||
-    raw === "جفتش" ||
-    raw === "همگانی" ||
-    raw.includes("آقایان") && raw.includes("بانوان")
-  ) {
-    return "both";
-  }
+  if (["women", "female", "زن", "زنانه", "بانوان"].includes(raw)) return "women";
+  if (["men", "male", "مرد", "مردانه", "آقایان"].includes(raw)) return "men";
+  if (["both", "mixed", "مختلط", "جفت", "همگانی"].includes(raw)) return "both";
 
-  const hay = `${gym.name || ""} ${gym.description || ""}`.toLowerCase();
-  const women = /زنانه|بانوان|خواهران|ladies|women|female/.test(hay);
-  const men = /مردانه|آقایان|برادران|\bmen\b|male only/.test(hay);
+  const hay = `${gym.name || ""} ${gym.description || ""}`;
+  const women = /زنانه|بانوان|خواهران|ladies|women|female/i.test(hay);
+  const men = /مردانه|آقایان|برادران|\bmen\b|male only/i.test(hay);
   if (women && !men) return "women";
   if (men && !women) return "men";
-  if (women && men) return "both";
-  // Default: mixed when API has no signal
   return "both";
 }
 
-export function inferIsOpen(
-  hours?: string | null,
-  explicit?: boolean | null,
-): boolean {
+export function inferIsOpen(hours?: string | null, explicit?: boolean | null): boolean {
   if (typeof explicit === "boolean") return explicit;
   if (!hours || !hours.trim()) return true;
-
   const text = hours.trim();
   if (/24\s*ساعت|شبانه\s*روزی|۲۴\s*ساعت/i.test(text)) return true;
-
   const now = new Date();
   const h = now.getHours() + now.getMinutes() / 60;
-
   const nums = [...text.matchAll(/(\d{1,2})(?::(\d{2}))?/g)].map((m) => {
     const hour = parseInt(m[1], 10);
     const min = m[2] ? parseInt(m[2], 10) : 0;
     return hour + min / 60;
   });
-
   if (nums.length < 2) return true;
-
   const open = nums[0];
   const close = nums[1];
-
-  if (close <= open) {
-    return h >= open || h < close;
-  }
+  if (close <= open) return h >= open || h < close;
   return h >= open && h < close;
 }
 
@@ -115,21 +64,17 @@ function genderText(g: GymGender): string {
 }
 
 export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
-  const cover = resolveCover(gym.cover_image);
-
+  const cover = mediaUrl(gym.cover_image);
   const rating =
     typeof gym.popularity_score === "number" && gym.popularity_score > 0
       ? gym.popularity_score.toFixed(1)
       : null;
-
   const hours =
     gym.working_hours && gym.working_hours.trim().length > 0
       ? gym.working_hours.trim()
       : null;
-
   const address =
     gym.address && gym.address.trim().length > 0 ? gym.address.trim() : null;
-
   const gender = inferGymGender(gym);
   const genderLabel = genderText(gender);
   const isOpen = inferIsOpen(gym.working_hours, gym.is_open);
@@ -159,7 +104,6 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
           <div className="absolute inset-0 bg-gradient-to-br from-[#1a1410] to-[#0e0e12]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-
         <div className="absolute top-1.5 inset-x-1.5 flex items-start justify-between gap-1">
           <div className="flex flex-wrap gap-1">
             {gym.is_popular ? (
@@ -191,8 +135,6 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
         <p className="text-[13px] font-bold text-white line-clamp-1 leading-snug tracking-tight">
           {gym.name}
         </p>
-
-        {/* Gender — always visible */}
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           <span
             className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -214,14 +156,12 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
             </span>
           ) : null}
         </div>
-
         {address ? (
           <p className="flex items-start justify-end gap-1 text-[10px] text-white/50 leading-snug">
             <span className="line-clamp-1 min-w-0">{address}</span>
             <MapPin size={11} className="shrink-0 mt-0.5 text-primary/80" aria-hidden />
           </p>
         ) : null}
-
         {hours ? (
           <p className="flex items-start justify-end gap-1 text-[10px] text-white/40 leading-snug">
             <span className="line-clamp-1 min-w-0">{hours}</span>

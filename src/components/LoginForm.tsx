@@ -6,6 +6,7 @@ import { PasswordInput } from "./PasswordInput";
 import { SubmitButton } from "./SubmitButton";
 import { User, AlertCircle, Check } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { apiUrl } from "../config";
 
 interface LoginFormValues {
   username: string;
@@ -42,20 +43,15 @@ export function LoginForm() {
     setApiError(null);
 
     try {
-      const response = await fetch(
-        "https://fitopiaapi.pythonanywhere.com/api/accounts/login/",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            username: data.username,
-            password: data.password,
-            remember_me: data.rememberMe,
-          }),
-        },
-      );
+      const response = await fetch(apiUrl("/accounts/login/"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: data.username,
+          password: data.password,
+          remember_me: data.rememberMe,
+        }),
+      });
 
       const responseData = await response.json().catch(() => null);
 
