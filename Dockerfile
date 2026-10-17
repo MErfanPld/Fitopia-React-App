@@ -8,16 +8,18 @@ RUN npm ci --include=dev
 
 COPY . .
 
-# Same-origin /api via nginx by default (override at build)
-ARG VITE_API_BASE_URL=/api
+# Public API base — browser calls this directly (must include scheme)
+ARG VITE_API_BASE_URL=http://188.121.112.17/api
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
-RUN npm run build
+RUN echo "Building with VITE_API_BASE_URL=$VITE_API_BASE_URL" \
+ && npm run build
 
-# ── Stage 2: Production nginx ───────────────────────────────────
+# ── Stage 2: SPA nginx ──────────────────────────────────────────
 FROM nginx:1.27-alpine AS production
 
-RUN rm -f /etc/nginx/conf.d/default.conf
+RUN apk add --no-cache wget \
+ && rm -f /etc/nginx/conf.d/default.conf
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html

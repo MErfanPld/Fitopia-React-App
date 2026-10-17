@@ -1,59 +1,38 @@
 # Fitopia User App — Deploy
 
-## پیش‌نیاز
-- Docker + Docker Compose
-- دامنه/پورت باز روی سرور
-- بک‌اند API در دسترس: `https://fitopiaapi.pythonanywhere.com/api`
+| Service | URL |
+|---------|-----|
+| User App | http://188.121.112.17:8082 |
+| API | http://188.121.112.17/api/ |
+| Domain | https://fitopia-app.com (when SSL ready) |
 
-## استقرار با Docker (پیشنهادی)
-
-```bash
-git clone https://github.com/MErfanPld/Fitopia-React-App.git
-cd Fitopia-React-App
-
-# اختیاری: تنظیم پورت و API
-cp .env.docker.example .env
-# HOST_PORT=80
-# VITE_API_BASE_URL=/api   ← همان‌origin از طریق nginx
-
-chmod +x docker-deploy.sh
-./docker-deploy.sh
-```
-
-یا:
+## Server
 
 ```bash
-docker compose build --no-cache
-docker compose up -d
+git pull origin main
+cp .env.example .env   # or use committed .env defaults
+
+# Edit .env if needed:
+# HOST_PORT=8082
+# VITE_API_BASE_URL=http://188.121.112.17/api
+
+docker compose down
+docker compose up -d --build
 ```
 
-- اپ: `http://SERVER_IP/` یا دامنه
-- Health: `http://SERVER_IP/health`
+**Important:** `VITE_API_BASE_URL` must start with `http://` or `https://`.
+Never use `host.docker.internal` or a bare IP without scheme.
 
-### API
-- در حالت پیش‌فرض Docker، فرانت با مسیر نسبی `/api` صحبت می‌کند و nginx به `fitopiaapi.pythonanywhere.com` پروکسی می‌کند (بدون CORS).
-- اگر می‌خواهید مستقیم به API وصل شوید:
+After changing env, always `--build` (Vite bakes the URL at build time).
 
-```bash
-VITE_API_BASE_URL=https://fitopiaapi.pythonanywhere.com/api docker compose build --no-cache
-docker compose up -d
+## Domain later
+
+```env
+VITE_API_BASE_URL=https://fitopia-app.com/api
 ```
 
-## بدون Docker
+Then rebuild. Point DNS + reverse proxy (Caddy/Nginx) to port 8082.
 
-```bash
-npm ci
-VITE_API_BASE_URL=https://fitopiaapi.pythonanywhere.com/api npm run build
-# سرو کردن پوشه dist با nginx/caddy
-```
+## CORS
 
-## چک‌لیست قبل از انتشار
-- [ ] `npm run lint` و `npm run build` بدون خطا
-- [ ] لاگین با remember_me و بدون آن
-- [ ] صفحه اعتبار، اشتراک، نقشه، باشگاه‌ها
-- [ ] `/health` روی کانتینر
-- [ ] HTTPS روی دامنه (ترجیحاً پشت reverse proxy سرور)
-
-## نکات
-- توکن‌ها: `localStorage` (مرا به خاطر بسپار) یا `sessionStorage`
-- PWA از طریق `vite-plugin-pwa` فعال است
+API must allow origin `http://188.121.112.17:8082` (and later the domain).
