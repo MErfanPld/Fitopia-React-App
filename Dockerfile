@@ -14,7 +14,7 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ARG VITE_NESHAN_API_KEY=
 ENV VITE_NESHAN_API_KEY=$VITE_NESHAN_API_KEY
 
-ARG VITE_NESHAN_MAP_STYLE=https://static.neshan.org/sdk/maplibre/styles/neshanNight.json
+ARG VITE_NESHAN_MAP_STYLE=https://static.neshan.org/sdk/maplibre/styles/dark.json
 ENV VITE_NESHAN_MAP_STYLE=$VITE_NESHAN_MAP_STYLE
 
 RUN echo "Building with VITE_API_BASE_URL=$VITE_API_BASE_URL" \

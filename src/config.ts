@@ -35,7 +35,7 @@ export function mediaUrl(src?: string | null): string | null {
 export const NESHAN_API_KEY =
   (import.meta.env.VITE_NESHAN_API_KEY as string | undefined)?.trim() || "";
 
-/** Neshan MapLibre style — night fits Fitopia dark UI */
+/** Neshan MapLibre style — dark fits Fitopia UI */
 export const NESHAN_MAP_STYLE =
   (import.meta.env.VITE_NESHAN_MAP_STYLE as string | undefined)?.trim() ||
-  "https://static.neshan.org/sdk/maplibre/styles/neshanNight.json";
+  "https://static.neshan.org/sdk/maplibre/styles/dark.json";
