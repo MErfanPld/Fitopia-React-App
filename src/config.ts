@@ -1,12 +1,6 @@
 /**
  * Central runtime config.
- * VITE_API_BASE_URL is baked at build time (Vite).
- *
- * Examples:
- *   VITE_API_BASE_URL=/api
- *   VITE_API_BASE_URL=https://your-api.example.com/api
- *
- * Fallback when unset: "/api" (same-origin; nginx or vite proxy).
+ * VITE_* vars are baked at build time (Vite).
  */
 
 function normalizeBase(url: string): string {
@@ -36,3 +30,12 @@ export function mediaUrl(src?: string | null): string | null {
   if (API_ORIGIN) return `${API_ORIGIN}${path}`;
   return path;
 }
+
+/** Neshan Maps Platform web API key (required for map tiles) */
+export const NESHAN_API_KEY =
+  (import.meta.env.VITE_NESHAN_API_KEY as string | undefined)?.trim() || "";
+
+/** Neshan MapLibre style — night fits Fitopia dark UI */
+export const NESHAN_MAP_STYLE =
+  (import.meta.env.VITE_NESHAN_MAP_STYLE as string | undefined)?.trim() ||
+  "https://static.neshan.org/sdk/maplibre/styles/neshanNight.json";

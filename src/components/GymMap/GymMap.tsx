@@ -1,11 +1,11 @@
 /**
- * Nearby gyms map — OpenStreetMap tiles + pin markers + nearby panel overlay
- * Map fills viewport; panel sits ON TOP of map (both always visible)
+ * Nearby gyms map — Neshan MapLibre tiles + pin markers + nearby panel
  */
 
-import { useCallback, useMemo, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Circle } from "react-leaflet";
-import L from "leaflet";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import maplibregl from "@neshan-maps-platform/maplibre-sdk";
+import "@neshan-maps-platform/maplibre-sdk/style.css";
 import {
   MapPin,
   RefreshCcw,
@@ -18,22 +18,60 @@ import {
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyGyms } from "../../hooks/useNearbyGyms";
 import type { Gym } from "../../types/gym";
-import GymMarker from "./GymMarker";
-import GymInfoPopup from "./GymInfoPopup";
+import { NESHAN_API_KEY, NESHAN_MAP_STYLE } from "../../config";
 import GymListView from "./GymListView";
-import MapResizeFix from "./MapResizeFix";
-import RecenterMap from "./RecenterMap";
-import FocusGym from "./FocusGym";
 import "./styles.css";
 
-const userIcon = L.divIcon({
-  className: "user-location-marker",
-  html: `<div class="user-dot-wrap"><div class="user-dot-pulse"></div><div class="user-dot"></div></div>`,
-  iconSize: [24, 24],
-  iconAnchor: [12, 12],
-});
+function gymPinHtml(gym: Gym, highlighted: boolean): string {
+  const popular = gym.is_popular;
+  const fill = highlighted ? "#FF8A4C" : "#FF6A00";
+  return `
+    <div class="gym-pin ${popular ? "is-popular" : ""} ${highlighted ? "is-active" : ""}">
+      <svg width="36" height="44" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M18 0C8.6 0 1 7.6 1 17c0 12.2 17 27 17 27s17-14.8 17-27C35 7.6 27.4 0 18 0z" fill="${fill}"/>
+        <path d="M18 0C8.6 0 1 7.6 1 17c0 12.2 17 27 17 27s17-14.8 17-27C35 7.6 27.4 0 18 0z" stroke="#fff" stroke-width="2" fill="none" opacity="0.35"/>
+        <circle cx="18" cy="16" r="6.5" fill="#fff"/>
+        <circle cx="18" cy="16" r="3.2" fill="${popular ? "#FF6A00" : "#121216"}"/>
+      </svg>
+      ${popular ? '<span class="gym-pin-badge">★</span>' : ""}
+    </div>`;
+}
+
+function userDotHtml(): string {
+  return `<div class="user-dot-wrap"><div class="user-dot-pulse"></div><div class="user-dot"></div></div>`;
+}
+
+function popupHtml(gym: Gym): string {
+  const score =
+    typeof gym.popularity_score === "number" && Number.isFinite(gym.popularity_score)
+      ? gym.popularity_score.toFixed(1)
+      : "";
+  const img = gym.cover_image
+    ? `<img src="${gym.cover_image}" alt="" class="fgp__img" loading="lazy" onerror="this.style.display='none'"/>`
+    : `<div class="fgp__img fgp__img--ph"></div>`;
+  return `
+    <div class="fgp" dir="rtl">
+      <div class="fgp__cover">
+        ${img}
+        <div class="fgp__cover-fade"></div>
+        ${gym.is_popular ? '<span class="fgp__badge">محبوب</span>' : ""}
+        ${score ? `<span class="fgp__score">★ ${score}</span>` : ""}
+      </div>
+      <div class="fgp__body">
+        <h3 class="fgp__name">${gym.name || ""}</h3>
+        ${gym.address ? `<p class="fgp__row"><span>${gym.address}</span></p>` : ""}
+        ${gym.working_hours ? `<p class="fgp__row"><span>${gym.working_hours}</span></p>` : ""}
+        ${gym.phone ? `<p class="fgp__row"><span dir="ltr">${gym.phone}</span></p>` : ""}
+        <div class="fgp__actions">
+          <button type="button" class="fgp__cta" data-gym-id="${gym.id}">مشاهده باشگاه</button>
+          ${gym.phone ? `<a href="tel:${gym.phone}" class="fgp__call">تماس</a>` : ""}
+        </div>
+      </div>
+    </div>`;
+}
 
 export default function GymMap() {
+  const navigate = useNavigate();
   const {
     location,
     loading: locLoading,
@@ -48,18 +86,17 @@ export default function GymMap() {
   );
 
   const [panel, setPanel] = useState<"collapsed" | "half" | "full">("half");
-  const [recenterNonce, setRecenterNonce] = useState(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [focusNonce, setFocusNonce] = useState(0);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const gymMarkersRef = useRef<Map<number, maplibregl.Marker>>(new Map());
+  const accuracySourceId = "user-accuracy";
 
   const center = useMemo(
-    (): [number, number] => [location.lat, location.lon],
+    (): [number, number] => [location.lon, location.lat],
     [location.lat, location.lon],
-  );
-
-  const selectedGym = useMemo(
-    () => gyms.find((g) => g.id === selectedId) || null,
-    [gyms, selectedId],
   );
 
   const handleRetry = () => {
@@ -69,14 +106,31 @@ export default function GymMap() {
 
   const handleLocate = () => {
     retryLocation();
-    setRecenterNonce((n) => n + 1);
+    const map = mapRef.current;
+    if (map) {
+      map.flyTo({ center, zoom: 14, essential: true });
+    }
   };
 
   const onSelectGym = useCallback(
     (gym: Gym) => {
       setSelectedId(gym.id);
-      setFocusNonce((n) => n + 1);
       if (panel === "collapsed") setPanel("half");
+      const map = mapRef.current;
+      if (
+        map &&
+        Number.isFinite(gym.latitude) &&
+        Number.isFinite(gym.longitude) &&
+        !(gym.latitude === 0 && gym.longitude === 0)
+      ) {
+        map.flyTo({
+          center: [gym.longitude, gym.latitude],
+          zoom: Math.max(map.getZoom(), 15),
+          essential: true,
+        });
+        const marker = gymMarkersRef.current.get(gym.id);
+        marker?.togglePopup();
+      }
     },
     [panel],
   );
@@ -86,6 +140,189 @@ export default function GymMap() {
       p === "collapsed" ? "half" : p === "half" ? "full" : "collapsed",
     );
   };
+
+  // Init Neshan map once
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+    if (!NESHAN_API_KEY) return;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: NESHAN_MAP_STYLE,
+      center,
+      zoom: 14,
+      minZoom: 4,
+      maxZoom: 20,
+      trackResize: true,
+      apiKey: NESHAN_API_KEY,
+      attributionControl: { compact: true },
+    });
+
+    map.addControl(
+      new maplibregl.NavigationControl({ showCompass: false }),
+      "bottom-left",
+    );
+
+    map.on("load", () => {
+      if (!map.getSource(accuracySourceId)) {
+        map.addSource(accuracySourceId, {
+          type: "geojson",
+          data: {
+            type: "Feature",
+            geometry: { type: "Point", coordinates: center },
+            properties: {},
+          },
+        });
+        map.addLayer({
+          id: "user-accuracy-circle",
+          type: "circle",
+          source: accuracySourceId,
+          paint: {
+            "circle-radius": {
+              stops: [
+                [10, 20],
+                [14, 60],
+                [16, 100],
+              ],
+            },
+            "circle-color": "#FF6A00",
+            "circle-opacity": 0.08,
+            "circle-stroke-width": 1,
+            "circle-stroke-color": "#FF6A00",
+            "circle-stroke-opacity": 0.35,
+          },
+        });
+      }
+    });
+
+    // Popup CTA → gym detail
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      const btn = t?.closest?.("[data-gym-id]") as HTMLElement | null;
+      if (!btn) return;
+      const id = btn.getAttribute("data-gym-id");
+      if (id) navigate(`/gym/${id}`);
+    };
+    containerRef.current.addEventListener("click", onClick);
+
+    mapRef.current = map;
+
+    return () => {
+      containerRef.current?.removeEventListener("click", onClick);
+      userMarkerRef.current?.remove();
+      gymMarkersRef.current.forEach((m) => m.remove());
+      gymMarkersRef.current.clear();
+      map.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [NESHAN_API_KEY]);
+
+  // Resize when panel changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const t = window.setTimeout(() => map.resize(), 280);
+    return () => window.clearTimeout(t);
+  }, [panel]);
+
+  // User marker + accuracy + recenter on location change
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!userMarkerRef.current) {
+      const el = document.createElement("div");
+      el.className = "user-location-marker";
+      el.innerHTML = userDotHtml();
+      userMarkerRef.current = new maplibregl.Marker({ element: el, anchor: "center" })
+        .setLngLat(center)
+        .setPopup(
+          new maplibregl.Popup({ offset: 12, closeButton: false }).setHTML(
+            `<div dir="rtl" style="text-align:center;font-size:13px;font-family:Vazirmatn,sans-serif">
+              <strong>${isFallback ? "موقعیت تقریبی (تهران)" : "موقعیت شما"}</strong>
+              <div dir="ltr" style="opacity:.7;font-size:11px;margin-top:4px">
+                ${location.lat.toFixed(5)}, ${location.lon.toFixed(5)}
+              </div>
+            </div>`,
+          ),
+        )
+        .addTo(map);
+    } else {
+      userMarkerRef.current.setLngLat(center);
+    }
+
+    const src = map.getSource(accuracySourceId) as maplibregl.GeoJSONSource | undefined;
+    if (src) {
+      src.setData({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: center },
+        properties: {},
+      });
+    }
+
+    map.easeTo({ center, duration: 600 });
+  }, [center, isFallback, location.lat, location.lon]);
+
+  // Gym markers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const nextIds = new Set<number>();
+
+    for (const gym of gyms) {
+      if (
+        !Number.isFinite(gym.latitude) ||
+        !Number.isFinite(gym.longitude) ||
+        (gym.latitude === 0 && gym.longitude === 0)
+      ) {
+        continue;
+      }
+      nextIds.add(gym.id);
+      const highlighted = selectedId === gym.id;
+      let marker = gymMarkersRef.current.get(gym.id);
+
+      if (!marker) {
+        const el = document.createElement("div");
+        el.className = "gym-pin-marker";
+        el.innerHTML = gymPinHtml(gym, highlighted);
+        el.style.cursor = "pointer";
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          setSelectedId(gym.id);
+        });
+
+        marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
+          .setLngLat([gym.longitude, gym.latitude])
+          .setPopup(
+            new maplibregl.Popup({
+              offset: 28,
+              maxWidth: "300px",
+              className: "fitopia-gym-popup",
+              closeButton: true,
+            }).setHTML(popupHtml(gym)),
+          )
+          .addTo(map);
+
+        gymMarkersRef.current.set(gym.id, marker);
+      } else {
+        marker.setLngLat([gym.longitude, gym.latitude]);
+        const el = marker.getElement();
+        if (el) el.innerHTML = gymPinHtml(gym, highlighted);
+      }
+    }
+
+    // remove stale
+    for (const [id, marker] of [...gymMarkersRef.current.entries()]) {
+      if (!nextIds.has(id)) {
+        marker.remove();
+        gymMarkersRef.current.delete(id);
+      }
+    }
+  }, [gyms, selectedId]);
+
+  const missingKey = !NESHAN_API_KEY;
 
   return (
     <div className={`gym-map-shell panel-${panel}`}>
@@ -97,62 +334,35 @@ export default function GymMap() {
       ) : null}
 
       <div className="gym-map-canvas">
-        <MapContainer
-          center={center}
-          zoom={14}
-          className="gym-map"
-          zoomControl={false}
-          style={{ height: "100%", width: "100%", background: "#e5e7eb" }}
-        >
-          <MapResizeFix panelKey={panel} />
-          <RecenterMap
-            lat={location.lat}
-            lon={location.lon}
-            zoom={14}
-            nonce={recenterNonce}
-          />
-          <FocusGym gym={selectedGym} nonce={focusNonce} />
-
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            maxZoom={19}
-          />
-
-          <Circle
-            center={center}
-            radius={isFallback ? 0 : 140}
-            pathOptions={{
-              color: "#FF6A00",
-              fillColor: "#FF6A00",
-              fillOpacity: 0.07,
-              weight: 1,
-              opacity: 0.4,
-            }}
-          />
-
-          <Marker position={center} icon={userIcon}>
-            <Popup>
-              <div dir="rtl" style={{ textAlign: "center", fontSize: 13 }}>
-                <strong>{isFallback ? "موقعیت تقریبی (تهران)" : "موقعیت شما"}</strong>
-                <div dir="ltr" style={{ opacity: 0.7, fontSize: 11, marginTop: 4 }}>
-                  {location.lat.toFixed(5)}, {location.lon.toFixed(5)}
-                </div>
-              </div>
-            </Popup>
-          </Marker>
-
-          {gyms.map((gym) => (
-            <GymMarker key={gym.id} gym={gym} highlighted={selectedId === gym.id}>
-              <GymInfoPopup gym={gym} />
-            </GymMarker>
-          ))}
-        </MapContainer>
+        {missingKey ? (
+          <div className="gym-map-loading">
+            <AlertCircle className="text-amber-400" size={28} aria-hidden />
+            <p className="text-sm font-bold text-white text-center px-4">
+              کلید API نشان تنظیم نشده است
+            </p>
+            <p className="text-xs text-white/60 text-center px-6 max-w-sm">
+              مقدار <code className="text-primary">VITE_NESHAN_API_KEY</code> را در
+              فایل <code>.env</code> بگذارید و اپ را دوباره build کنید.
+              کلید را از{" "}
+              <a
+                href="https://platform.neshan.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline"
+              >
+                platform.neshan.org
+              </a>{" "}
+              بگیرید (نوع: نقشه وب).
+            </p>
+          </div>
+        ) : (
+          <div ref={containerRef} className="gym-map neshan-map" />
+        )}
 
         <div className="gym-map-top">
           <div className="gym-map-status">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] text-white/45">OpenStreetMap</p>
+              <p className="text-[11px] text-white/45">نقشه نشان</p>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
                 <MapPin size={12} aria-hidden />
                 {isFallback ? "تقریبی" : "موقعیت شما"}
@@ -178,6 +388,7 @@ export default function GymMap() {
             onClick={handleLocate}
             className="gym-map-fab gym-map-fab--primary"
             aria-label="موقعیت من"
+            disabled={missingKey}
           >
             <Crosshair size={18} aria-hidden />
           </button>
