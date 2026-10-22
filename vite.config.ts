@@ -7,9 +7,10 @@ import fs from 'fs';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  // Local dev: browser hits /api → Vite proxies to this host (no CORS)
   const proxyTarget =
     env.VITE_API_PROXY_TARGET?.replace(/\/+$/, '') ||
-    'https://fitopiaapi.pythonanywhere.com';
+    'http://188.121.112.17';
 
   try {
     const logoSrc = path.resolve(__dirname, 'src/assets/images/fitopia_logo_1781635521671.jpg');
@@ -32,6 +33,9 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         injectRegister: false,
+        devOptions: {
+          enabled: false,
+        },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
         },
@@ -66,7 +70,7 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: proxyTarget,
           changeOrigin: true,
-          secure: true,
+          secure: false,
         },
       },
     },
