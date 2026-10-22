@@ -4,7 +4,7 @@ import App from "./App.tsx";
 import "./index.css";
 import "@fontsource/vazirmatn/400.css";
 import "@fontsource/vazirmatn/700.css";
-import "leaflet/dist/leaflet.css";
+
 /**
  * Main application entry point.
  * Bootstraps the React application by mounting the root App component
