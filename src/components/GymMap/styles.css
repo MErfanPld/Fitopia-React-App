@@ -1,4 +1,4 @@
-/* Map fills parent; panel overlays bottom — both always visible */
+/* Map fills parent; nearby list is a bottom sheet opened on demand */
 
 .gym-map-shell {
   position: relative;
@@ -91,7 +91,7 @@
 .gym-map-fabs {
   position: absolute;
   left: 0.75rem;
-  bottom: 13rem;
+  bottom: 5.25rem;
   z-index: 500;
   display: flex;
   flex-direction: column;
@@ -99,9 +99,12 @@
   transition: bottom 0.25s ease;
 }
 
-.panel-collapsed .gym-map-fabs { bottom: 4.5rem; }
-.panel-half .gym-map-fabs { bottom: calc(min(38vh, 20rem) + 0.75rem); }
-.panel-full .gym-map-fabs { bottom: calc(min(62vh, 32rem) + 0.75rem); }
+.panel-half .gym-map-fabs {
+  bottom: calc(min(38vh, 20rem) + 0.75rem);
+}
+.panel-full .gym-map-fabs {
+  bottom: calc(min(62vh, 32rem) + 0.75rem);
+}
 
 .gym-map-fab {
   display: flex;
@@ -126,6 +129,10 @@
 .gym-map-fab--primary {
   color: #ff6a00;
   border-color: rgba(255, 106, 0, 0.35);
+}
+
+.gym-map-fab--list {
+  color: #ff6a00;
 }
 
 .gym-pin-marker {
@@ -196,7 +203,6 @@
   100% { transform: scale(1.8); opacity: 0; }
 }
 
-/* MapLibre popup shell */
 .maplibregl-popup.fitopia-gym-popup .maplibregl-popup-content {
   padding: 0;
   border-radius: 14px;
@@ -218,30 +224,25 @@
   color: #fff;
   font-family: Vazirmatn, system-ui, sans-serif;
 }
-
 .fgp__cover {
   position: relative;
   height: 96px;
   background: #1a1a20;
 }
-
 .fgp__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-
 .fgp__img--ph {
   background: linear-gradient(135deg, #1f1f28, #2a2a35);
 }
-
 .fgp__cover-fade {
   position: absolute;
   inset: 0;
   background: linear-gradient(to top, rgba(18, 18, 22, 0.85), transparent 55%);
 }
-
 .fgp__badge {
   position: absolute;
   top: 8px;
@@ -253,7 +254,6 @@
   padding: 2px 8px;
   border-radius: 999px;
 }
-
 .fgp__score {
   position: absolute;
   top: 8px;
@@ -265,30 +265,23 @@
   padding: 2px 7px;
   border-radius: 999px;
 }
-
-.fgp__body {
-  padding: 10px 12px 12px;
-}
-
+.fgp__body { padding: 10px 12px 12px; }
 .fgp__name {
   margin: 0 0 6px;
   font-size: 14px;
   font-weight: 800;
 }
-
 .fgp__row {
   margin: 0 0 4px;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.65);
   line-height: 1.4;
 }
-
 .fgp__actions {
   display: flex;
   gap: 8px;
   margin-top: 10px;
 }
-
 .fgp__cta {
   flex: 1;
   border: 0;
@@ -301,7 +294,6 @@
   cursor: pointer;
   font-family: inherit;
 }
-
 .fgp__call {
   display: flex;
   align-items: center;
@@ -314,6 +306,41 @@
   font-weight: 700;
   padding: 8px 12px;
   text-decoration: none;
+}
+
+/* Thin bottom chip when panel is closed */
+.nearby-chip {
+  position: absolute;
+  left: 50%;
+  bottom: 0.65rem;
+  transform: translateX(-50%);
+  z-index: 520;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: min(92vw, 22rem);
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(12, 12, 16, 0.94);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  font-family: Vazirmatn, system-ui, sans-serif;
+}
+
+.nearby-chip__grip {
+  width: 1.25rem;
+  height: 0.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.nearby-chip__label {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .nearby-panel {
@@ -334,7 +361,6 @@
   backdrop-filter: blur(12px);
 }
 
-.nearby-panel--collapsed { height: 3.25rem; }
 .nearby-panel--half { height: min(38vh, 20rem); }
 .nearby-panel--full { height: min(62vh, 32rem); }
 
@@ -369,14 +395,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.65rem;
   border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.04);
   color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
   flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
 }
 
 .nearby-panel__body {
@@ -396,11 +425,6 @@
   border-radius: 6px;
   font-size: 12px;
   cursor: pointer;
-}
-
-@media (max-width: 379px) {
-  .nearby-panel--half { height: min(42vh, 18rem); }
-  .gym-map-status { max-width: 100%; }
 }
 
 @media (min-width: 768px) {

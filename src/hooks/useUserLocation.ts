@@ -1,5 +1,5 @@
 // src/hooks/useUserLocation.ts
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from "react";
 
 interface Location {
   lat: number;
@@ -14,7 +14,7 @@ interface UseUserLocationResult {
   isFallback: boolean;
 }
 
-// موقعیت پیش‌فرض (تهران)
+/** Fallback only if GPS fails — Tehran, NOT Europe */
 const DEFAULT_LOCATION: Location = {
   lat: 35.6892,
   lon: 51.389,
@@ -27,11 +27,11 @@ export function useUserLocation(): UseUserLocationResult {
   const [isFallback, setIsFallback] = useState<boolean>(false);
 
   const getLocation = useCallback(() => {
-    // اگر مرورگر از GeoLocation پشتیبانی نمی‌کند
     if (!navigator.geolocation) {
-      setError('مرورگر شما از موقعیت‌یابی پشتیبانی نمی‌کند.');
+      setError("مرورگر شما از موقعیت‌یابی پشتیبانی نمی‌کند.");
       setLoading(false);
       setIsFallback(true);
+      setLocation(DEFAULT_LOCATION);
       return;
     }
 
@@ -39,42 +39,41 @@ export function useUserLocation(): UseUserLocationResult {
     setError(null);
     setIsFallback(false);
 
-    // تنظیم تایم‌اوت برای درخواست موقعیت (۱۰ ثانیه)
-    const timeoutId = setTimeout(() => {
-      setError('درخواست موقعیت تایم‌اوت شد. استفاده از موقعیت پیش‌فرض.');
+    const timeoutId = window.setTimeout(() => {
+      setError("دریافت موقعیت طول کشید. نمایش تهران به‌صورت تقریبی.");
       setIsFallback(true);
       setLoading(false);
       setLocation(DEFAULT_LOCATION);
-    }, 10000);
+    }, 12000);
 
     navigator.geolocation.getCurrentPosition(
-      // موفقیت
       (position) => {
-        clearTimeout(timeoutId);
+        window.clearTimeout(timeoutId);
         setLocation({
           lat: position.coords.latitude,
           lon: position.coords.longitude,
         });
         setIsFallback(false);
         setLoading(false);
+        setError(null);
       },
-      // خطا
       (err) => {
-        clearTimeout(timeoutId);
-        let errorMessage = 'خطا در دریافت موقعیت. استفاده از موقعیت پیش‌فرض.';
-        
+        window.clearTimeout(timeoutId);
+        let errorMessage = "خطا در دریافت موقعیت. نمایش تهران به‌صورت تقریبی.";
+
         switch (err.code) {
           case err.PERMISSION_DENIED:
-            errorMessage = 'دسترسی به موقعیت رد شد. لطفاً دسترسی را در مرورگر فعال کنید.';
+            errorMessage =
+              "دسترسی موقعیت رد شد. در تنظیمات مرورگر اجازه بدهید یا از دکمه موقعیت من استفاده کنید.";
             break;
           case err.POSITION_UNAVAILABLE:
-            errorMessage = 'موقعیت در دسترس نیست. استفاده از موقعیت پیش‌فرض.';
+            errorMessage = "موقعیت در دسترس نیست. نمایش تهران به‌صورت تقریبی.";
             break;
           case err.TIMEOUT:
-            errorMessage = 'درخواست موقعیت تایم‌اوت شد. استفاده از موقعیت پیش‌فرض.';
+            errorMessage = "زمان دریافت موقعیت تمام شد. نمایش تهران به‌صورت تقریبی.";
             break;
         }
-        
+
         setError(errorMessage);
         setIsFallback(true);
         setLocation(DEFAULT_LOCATION);
@@ -82,9 +81,10 @@ export function useUserLocation(): UseUserLocationResult {
       },
       {
         enableHighAccuracy: true,
-        timeout: 8000, // ۸ ثانیه
-        maximumAge: 60000, // ۱ دقیقه کش
-      }
+        timeout: 10000,
+        // Do NOT reuse cached VPN/IP location from a previous session
+        maximumAge: 0,
+      },
     );
   }, []);
 

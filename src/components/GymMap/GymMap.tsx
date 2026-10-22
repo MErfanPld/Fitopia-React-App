@@ -1,5 +1,5 @@
 /**
- * Nearby gyms map — Neshan MapLibre tiles + pin markers + nearby panel
+ * Nearby gyms map — Neshan MapLibre + markers + collapsible nearby panel
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -12,8 +12,7 @@ import {
   Crosshair,
   AlertCircle,
   ChevronUp,
-  ChevronDown,
-  X,
+  List,
 } from "lucide-react";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyGyms } from "../../hooks/useNearbyGyms";
@@ -85,7 +84,8 @@ export default function GymMap() {
     location.lon,
   );
 
-  const [panel, setPanel] = useState<"collapsed" | "half" | "full">("half");
+  // Hidden by default — user opens when needed
+  const [panel, setPanel] = useState<"collapsed" | "half" | "full">("collapsed");
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -135,13 +135,10 @@ export default function GymMap() {
     [panel],
   );
 
-  const cyclePanel = () => {
-    setPanel((p) =>
-      p === "collapsed" ? "half" : p === "half" ? "full" : "collapsed",
-    );
-  };
+  const openPanel = () => setPanel("half");
+  const closePanel = () => setPanel("collapsed");
+  const expandPanel = () => setPanel((p) => (p === "half" ? "full" : "half"));
 
-  // Init Neshan map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     if (!NESHAN_API_KEY) return;
@@ -195,7 +192,6 @@ export default function GymMap() {
       }
     });
 
-    // Popup CTA → gym detail
     const onClick = (e: MouseEvent) => {
       const t = e.target as HTMLElement | null;
       const btn = t?.closest?.("[data-gym-id]") as HTMLElement | null;
@@ -218,7 +214,6 @@ export default function GymMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [NESHAN_API_KEY]);
 
-  // Resize when panel changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -226,7 +221,6 @@ export default function GymMap() {
     return () => window.clearTimeout(t);
   }, [panel]);
 
-  // User marker + accuracy + recenter on location change
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -264,7 +258,6 @@ export default function GymMap() {
     map.easeTo({ center, duration: 600 });
   }, [center, isFallback, location.lat, location.lon]);
 
-  // Gym markers
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -291,6 +284,7 @@ export default function GymMap() {
         el.addEventListener("click", (ev) => {
           ev.stopPropagation();
           setSelectedId(gym.id);
+          setPanel((p) => (p === "collapsed" ? "half" : p));
         });
 
         marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
@@ -313,7 +307,6 @@ export default function GymMap() {
       }
     }
 
-    // remove stale
     for (const [id, marker] of [...gymMarkersRef.current.entries()]) {
       if (!nextIds.has(id)) {
         marker.remove();
@@ -342,17 +335,7 @@ export default function GymMap() {
             </p>
             <p className="text-xs text-white/60 text-center px-6 max-w-sm">
               مقدار <code className="text-primary">VITE_NESHAN_API_KEY</code> را در
-              فایل <code>.env</code> بگذارید و اپ را دوباره build کنید.
-              کلید را از{" "}
-              <a
-                href="https://platform.neshan.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline"
-              >
-                platform.neshan.org
-              </a>{" "}
-              بگیرید (نوع: نقشه وب).
+              فایل <code>.env</code> بگذارید.
             </p>
           </div>
         ) : (
@@ -365,7 +348,7 @@ export default function GymMap() {
               <p className="text-[11px] text-white/45">نقشه نشان</p>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
                 <MapPin size={12} aria-hidden />
-                {isFallback ? "تقریبی" : "موقعیت شما"}
+                {isFallback ? "تقریبی (تهران)" : "موقعیت شما"}
               </span>
             </div>
             <p className="mt-0.5 text-xs font-bold text-white">
@@ -400,57 +383,82 @@ export default function GymMap() {
           >
             <RefreshCcw size={17} aria-hidden />
           </button>
+          {panel === "collapsed" ? (
+            <button
+              type="button"
+              onClick={openPanel}
+              className="gym-map-fab gym-map-fab--list"
+              aria-label="باشگاه‌های نزدیک"
+            >
+              <List size={17} aria-hidden />
+            </button>
+          ) : null}
         </div>
       </div>
 
-      <section
-        className={`nearby-panel nearby-panel--${panel}`}
-        aria-label="باشگاه‌های نزدیک"
-      >
-        <div className="nearby-panel__handle-row">
-          <button
-            type="button"
-            className="nearby-panel__handle"
-            onClick={cyclePanel}
-            aria-label="تغییر اندازه پنل"
-          >
-            <span className="nearby-panel__grip" />
-          </button>
-          <div className="nearby-panel__head">
+      {/* Collapsed = only a thin open chip; expanded = sheet */}
+      {panel === "collapsed" ? (
+        <button
+          type="button"
+          className="nearby-chip"
+          onClick={openPanel}
+          aria-label="باز کردن باشگاه‌های نزدیک"
+        >
+          <span className="nearby-chip__grip" />
+          <span className="nearby-chip__label">
+            باشگاه‌های نزدیک
+            {!gymsLoading && gyms.length > 0
+              ? ` · ${gyms.length.toLocaleString("fa-IR")}`
+              : ""}
+          </span>
+          <ChevronUp size={16} aria-hidden />
+        </button>
+      ) : (
+        <section
+          className={`nearby-panel nearby-panel--${panel}`}
+          aria-label="باشگاه‌های نزدیک"
+        >
+          <div className="nearby-panel__handle-row">
             <button
               type="button"
-              onClick={cyclePanel}
-              className="nearby-panel__chev"
-              aria-label={panel === "full" ? "کوچک کردن" : "بزرگ کردن"}
+              className="nearby-panel__handle"
+              onClick={closePanel}
+              aria-label="بستن پنل"
             >
-              {panel === "full" ? (
-                <ChevronDown size={18} aria-hidden />
-              ) : (
-                <ChevronUp size={18} aria-hidden />
-              )}
+              <span className="nearby-panel__grip" />
             </button>
-            <div className="min-w-0 flex-1 text-right">
-              <h2 className="text-sm font-extrabold text-white">باشگاه‌های نزدیک</h2>
-              <p className="text-[11px] text-white/40">
-                {gymsLoading
-                  ? "در حال بارگذاری…"
-                  : `${gyms.length.toLocaleString("fa-IR")} مورد`}
-              </p>
-            </div>
-            {panel !== "collapsed" ? (
+            <div className="nearby-panel__head">
+              <button
+                type="button"
+                onClick={expandPanel}
+                className="nearby-panel__chev"
+                aria-label={panel === "full" ? "کوچک کردن" : "بزرگ کردن"}
+              >
+                <ChevronUp
+                  size={18}
+                  className={panel === "full" ? "rotate-180" : ""}
+                  aria-hidden
+                />
+              </button>
+              <div className="min-w-0 flex-1 text-right">
+                <h2 className="text-sm font-extrabold text-white">باشگاه‌های نزدیک</h2>
+                <p className="text-[11px] text-white/40">
+                  {gymsLoading
+                    ? "در حال بارگذاری…"
+                    : `${gyms.length.toLocaleString("fa-IR")} مورد`}
+                </p>
+              </div>
               <button
                 type="button"
                 className="nearby-panel__close"
-                onClick={() => setPanel("collapsed")}
-                aria-label="جمع کردن"
+                onClick={closePanel}
+                aria-label="بستن"
               >
-                <X size={16} aria-hidden />
+                بستن
               </button>
-            ) : null}
+            </div>
           </div>
-        </div>
 
-        {panel !== "collapsed" ? (
           <div className="nearby-panel__body">
             <GymListView
               gyms={gyms}
@@ -461,8 +469,8 @@ export default function GymMap() {
               selectedId={selectedId}
             />
           </div>
-        ) : null}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

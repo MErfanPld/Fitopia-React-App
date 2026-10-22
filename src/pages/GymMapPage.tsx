@@ -1,7 +1,6 @@
 /**
  * Full-screen nearby gym map
  * Route: /gym-map
- * Layout: fixed viewport — map + overlay panel always together
  */
 
 import { useEffect } from "react";
@@ -17,12 +16,12 @@ export function GymMapPage() {
   return (
     <div className="home-with-rail relative bg-[#07070A]">
       <Header />
-      {/* Explicit viewport height so map never collapses to 0 */}
+      {/* Extra bottom padding so map clears the floating bottom nav cleanly */}
       <main
-        className="fixed inset-0 z-0 pt-14 pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))] md:pt-16 md:pb-3"
+        className="fixed inset-0 z-0 pt-14 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pt-16 md:pb-4"
         style={{ boxSizing: "border-box" }}
       >
-        <div className="relative h-full w-full overflow-hidden">
+        <div className="relative h-full w-full overflow-hidden rounded-none">
           <GymMap />
         </div>
       </main>
