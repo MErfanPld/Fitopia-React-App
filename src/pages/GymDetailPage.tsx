@@ -1,1 +1,1 @@
-PLACEHOLDER_READ_FROM_/tmp/GymDetailPage.tsx
+SEE_FILE_/tmp/GymDetailPage.tsx
