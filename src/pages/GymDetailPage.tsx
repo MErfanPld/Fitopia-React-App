@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { API_BASE_URL, API_ORIGIN, mediaUrl } from "../config";
 import {
   ArrowRight, Share2, MapPin, Clock, Star, Phone, Globe, Instagram,
   MessageCircle, Users, AlertCircle, ChevronLeft, ChevronRight, Check, Lock,
@@ -16,12 +17,10 @@ import { useGymAccess } from "../hooks/useGymAccess";
 import Toast from "../components/Toast";
 import { inferGymGender, type GymGender } from "../components/GymCard";
 
-const API_BASE = "https://fitopiaapi.pythonanywhere.com";
-
 function resolveMedia(src?: string | null): string | null {
   if (!src) return null;
   if (src.startsWith("http://") || src.startsWith("https://")) return src;
-  return `${API_BASE}${src.startsWith("/") ? "" : "/"}${src}`;
+  return mediaUrl(src) ?? `${API_ORIGIN}${src.startsWith("/") ? "" : "/"}${src}`;
 }
 
 function getYoutubeEmbed(url: string): string | null {
@@ -168,7 +167,7 @@ export function GymDetailPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${API_BASE}/api/gym/${gymId}/`);
+      const response = await fetch(`${API_BASE_URL}/gym/${gymId}/`);
       if (!response.ok) throw new Error("باشگاه یافت نشد");
       const data = await response.json();
       setGym(data);
@@ -273,7 +272,7 @@ export function GymDetailPage() {
       const token = localStorage.getItem("access") || localStorage.getItem("fitopia_auth_token") || "";
       const body = { comment: newComment.trim(), rating: commentRating, gym: Number(gymId) };
       let created: Record<string, unknown> | null = null;
-      for (const url of [`${API_BASE}/api/gym/${gymId}/reviews/`, `${API_BASE}/api/gym/${gymId}/review/`]) {
+      for (const url of [`${API_BASE_URL}/gym/${gymId}/reviews/`, `${API_BASE_URL}/gym/${gymId}/review/`]) {
         try {
           const res = await fetch(url, {
             method: "POST",
