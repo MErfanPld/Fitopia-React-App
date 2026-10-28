@@ -484,6 +484,35 @@ export function GymDetailPage() {
             </Card>
           )}
 
+          
+          {(gym.settlement_price_now != null || gym.is_peak_now != null) && (
+            <Card className="!p-3.5">
+              <div className="mb-2"><SectionTitle>قیمت ورود</SectionTitle></div>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-[11px] text-white/45">مبلغ تسویه فعلی</p>
+                  <p className="mt-0.5 text-xl font-black text-primary tabular-nums">
+                    {gym.settlement_price_now != null
+                      ? `${toPersianDigits(Number(gym.settlement_price_now).toLocaleString("en-US"))} تومان`
+                      : "—"}
+                  </p>
+                </div>
+                <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                  gym.is_peak_now
+                    ? "bg-amber-500/15 text-amber-200 border border-amber-500/30"
+                    : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                }`}>
+                  {gym.is_peak_now ? "ساعت شلوغ (Peak)" : "ساعت خلوت (Off-peak)"}
+                </span>
+              </div>
+              {gym.off_peak_percent != null && (
+                <p className="mt-2 text-[11px] text-white/45">
+                  تخفیف زمان خلوت: {toPersianDigits(gym.off_peak_percent)}٪
+                </p>
+              )}
+            </Card>
+          )}
+
           {gym.description && (
             <Card>
               <div className="mb-2"><SectionTitle>درباره</SectionTitle></div>

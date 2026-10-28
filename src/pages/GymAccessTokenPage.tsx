@@ -24,6 +24,7 @@ import {
 import { Header } from "../components/Header";
 import { BottomNavigation } from "../components/BottomNavigation";
 import apiService from "../services/api";
+import { tokenService } from "../services/tokenService";
 import { formatPersianNumber } from "../utils/formatting";
 
 interface Token {
@@ -127,7 +128,7 @@ export function GymAccessTokenPage() {
       setError(null);
       const subscription = await apiService.get<Subscription>("/subscriptions/my/");
       if (!subscription || !subscription.is_active) {
-        setError("هیچ اشتراک فعالی وجود ندارد");
+        setError("هیچ اشتراک فعالی وجود ندارد"); // UI below guides to /subscriptions
         setSubscriptionInfo(null);
         setAccessibleGyms([]);
         setActiveToken(null);
@@ -139,7 +140,17 @@ export function GymAccessTokenPage() {
         "/subscriptions/subscriptions/me/gyms/",
       );
       setAccessibleGyms(subscriptionGymsData?.gyms ?? []);
-      const tokens = await apiService.get<Token[]>("/tokens/my/");
+      let tokens: Token[] = [];
+      try {
+        const activeOnly = await tokenService.getActiveToken();
+        if (activeOnly) {
+          tokens = [activeOnly as Token];
+        } else {
+          tokens = await tokenService.getMyTokens();
+        }
+      } catch {
+        tokens = await apiService.get<Token[]>("/tokens/my/");
+      }
       const expanded: ExpandedToken[] = (tokens || []).map((token) => ({
         ...token,
         timeRemaining: calculateTimeRemaining(token.valid_until),
@@ -193,7 +204,7 @@ export function GymAccessTokenPage() {
       setError(null);
       let newToken: Token | null = null;
       try {
-        newToken = await apiService.post<Token>("/tokens/request/", {});
+        newToken = await tokenService.purchaseToken(null);
       } catch {
         if (accessibleGyms.length > 0) {
           newToken = await apiService.post<Token>("/tokens/request/", {
@@ -209,13 +220,7 @@ export function GymAccessTokenPage() {
         timeRemaining: calculateTimeRemaining(newToken.valid_until),
       };
       setActiveToken(expanded);
-      if (subscriptionInfo) {
-        setSubscriptionInfo({
-          ...subscriptionInfo,
-          tokens_remaining: Math.max(0, subscriptionInfo.tokens_remaining - 1),
-          tokens_used: subscriptionInfo.tokens_used + 1,
-        });
-      }
+      // credits decrease only after gym confirms (server)
       setShowQRModal(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "خطا در دریافت اعتبار";
@@ -285,7 +290,7 @@ export function GymAccessTokenPage() {
                   <RefreshCw size={16} aria-hidden /> تلاش مجدد
                 </button>
                 <button type="button" onClick={() => navigate("/subscriptions")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80">
-                  مشاهده اشتراک‌ها
+                  ورود به صفحه پلن‌ها
                 </button>
               </div>
             </div>
