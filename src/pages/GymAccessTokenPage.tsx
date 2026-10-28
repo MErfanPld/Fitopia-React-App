@@ -109,6 +109,14 @@ function statusMeta(status: string) {
   }
 }
 
+
+function isNoSubErr(err: unknown): boolean {
+  const e = err as { status?: number; message?: string; data?: { message?: string } };
+  if (e?.status === 404) return true;
+  const msg = `${e?.message || ""} ${e?.data?.message || ""}`;
+  return /اشتراک فعالی ندارید/i.test(msg);
+}
+
 export function GymAccessTokenPage() {
   const navigate = useNavigate();
   const [accessibleGyms, setAccessibleGyms] = useState<Gym[]>([]);
@@ -121,6 +129,7 @@ export function GymAccessTokenPage() {
   const [requesting, setRequesting] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [subscriptionInfo, setSubscriptionInfo] = useState<Subscription | null>(null);
+  const [noSubscription, setNoSubscription] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -128,7 +137,8 @@ export function GymAccessTokenPage() {
       setError(null);
       const subscription = await apiService.get<Subscription>("/subscriptions/my/");
       if (!subscription || !subscription.is_active) {
-        setError("هیچ اشتراک فعالی وجود ندارد"); // UI below guides to /subscriptions
+        setNoSubscription(true);
+        setError(null); // UI below guides to /subscriptions
         setSubscriptionInfo(null);
         setAccessibleGyms([]);
         setActiveToken(null);
@@ -281,7 +291,7 @@ export function GymAccessTokenPage() {
             </div>
           ) : null}
 
-          {!loading && error && !subscriptionInfo ? (
+          {!loading && error && !subscriptionInfo && !noSubscription ? (
             <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-10 text-center space-y-4">
               <AlertCircle className="mx-auto h-10 w-10 text-red-300/80" aria-hidden />
               <p className="text-sm font-semibold text-white">{error}</p>
