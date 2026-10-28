@@ -12,6 +12,7 @@ interface RegisterFormValues {
   fullName: string;
   username: string;
   phoneNumber: string;
+  gender: "male" | "female" | "";
   password?: string;
   confirmPassword?: string;
   terms: boolean;
@@ -37,6 +38,7 @@ export function RegisterForm() {
       fullName: "",
       username: "",
       phoneNumber: "",
+      gender: "",
       password: "",
       confirmPassword: "",
       terms: false,
@@ -75,6 +77,7 @@ export function RegisterForm() {
           username: data.username,
           full_name: data.fullName,
           password: data.password,
+            gender: data.gender,
         }),
       });
 
@@ -108,6 +111,7 @@ export function RegisterForm() {
             username: "نام کاربری",
             full_name: "نام کامل",
             password: "رمز عبور",
+              gender: "جنسیت",
             non_field_errors: "خطا",
             detail: "جزئیات",
           };
@@ -207,6 +211,58 @@ export function RegisterForm() {
             })}
             error={errors.phoneNumber?.message}
           />
+
+          
+          <div className="flex flex-col gap-1.5" id="gender-field">
+            <span className="text-xs font-semibold text-on-surface-variant">
+              جنسیت <span className="text-primary">*</span>
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <label
+                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors ${
+                  watch("gender") === "male"
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/20"
+                }`}
+              >
+                <input
+                  type="radio"
+                  value="male"
+                  className="sr-only"
+                  {...register("gender", {
+                    required: "انتخاب جنسیت الزامی است",
+                    validate: (v) =>
+                      v === "male" || v === "female" || "انتخاب جنسیت الزامی است",
+                  })}
+                />
+                آقا
+              </label>
+              <label
+                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors ${
+                  watch("gender") === "female"
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/20"
+                }`}
+              >
+                <input
+                  type="radio"
+                  value="female"
+                  className="sr-only"
+                  {...register("gender", {
+                    required: "انتخاب جنسیت الزامی است",
+                    validate: (v) =>
+                      v === "male" || v === "female" || "انتخاب جنسیت الزامی است",
+                  })}
+                />
+                خانم
+              </label>
+            </div>
+            {errors.gender?.message && (
+              <p className="text-[11px] text-red-400" role="alert">
+                {errors.gender.message}
+              </p>
+            )}
+          </div>
 
           <PasswordInput
             id="password"
