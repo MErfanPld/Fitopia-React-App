@@ -47,6 +47,28 @@ export class TokenRequestError extends Error {
   }
 }
 
+/** Django often returns scalar fields as single-element arrays */
+function firstOf(v: unknown): unknown {
+  if (Array.isArray(v)) return v.length > 0 ? v[0] : undefined;
+  return v;
+}
+
+function asString(v: unknown): string | null {
+  const x = firstOf(v);
+  if (typeof x === "string" && x.trim()) return x;
+  if (typeof x === "number") return String(x);
+  return null;
+}
+
+function asNumber(v: unknown): number | null {
+  const x = firstOf(v);
+  if (typeof x === "number" && Number.isFinite(x)) return x;
+  if (typeof x === "string" && x.trim() && !Number.isNaN(Number(x))) {
+    return Number(x);
+  }
+  return null;
+}
+
 async function parseError(response: Response): Promise<TokenRequestError> {
   let errorData: Record<string, unknown> = {};
   try {
@@ -55,21 +77,32 @@ async function parseError(response: Response): Promise<TokenRequestError> {
     errorData = {};
   }
 
+  const nested =
+    errorData.errors && typeof errorData.errors === "object"
+      ? (errorData.errors as Record<string, unknown>)
+      : {};
+
   const message =
-    (typeof errorData.message === "string" && errorData.message) ||
-    (typeof errorData.detail === "string" && errorData.detail) ||
-    (Array.isArray(errorData.non_field_errors) &&
-      String(errorData.non_field_errors[0])) ||
+    asString(errorData.message) ||
+    asString(nested.message) ||
+    asString(errorData.detail) ||
+    asString(errorData.non_field_errors) ||
     (response.status === 401
       ? "لطفاً دوباره وارد حساب کاربری خود شوید."
       : response.status === 403
         ? "اجازه صدور اعتبار ندارید."
         : "امکان دریافت اعتبار نیست.");
 
-  let code = (errorData.code as TokenErrorCode | undefined) || undefined;
+  let code =
+    (asString(errorData.code) as TokenErrorCode | null) ||
+    (asString(nested.code) as TokenErrorCode | null) ||
+    undefined;
+
   if (
     !code &&
-    /۴\s*ساعت|4\s*hour|ساعت.*صدور|صدور.*ساعت|cooldown|too soon/i.test(message)
+    /۴\s*ساعت|4\s*ساعت|4\s*hour|ساعت.*صدور|صدور.*ساعت|cooldown|too soon/i.test(
+      message,
+    )
   ) {
     code = "cooldown";
   }
@@ -80,24 +113,21 @@ async function parseError(response: Response): Promise<TokenRequestError> {
     code = "no_tokens";
   }
 
-  const ra =
-    errorData.retry_after_seconds ??
-    errorData.retry_after ??
-    errorData.seconds_remaining ??
-    errorData.wait_seconds;
+  const seconds_remaining =
+    asNumber(errorData.seconds_remaining) ??
+    asNumber(nested.seconds_remaining) ??
+    asNumber(errorData.retry_after_seconds) ??
+    asNumber(errorData.retry_after) ??
+    asNumber(errorData.wait_seconds);
 
-  let seconds_remaining: number | null = null;
-  if (typeof ra === "number" && ra > 0) seconds_remaining = ra;
-  if (typeof ra === "string" && !Number.isNaN(Number(ra))) {
-    seconds_remaining = Number(ra);
-  }
+  const unlock_at =
+    asString(errorData.unlock_at) || asString(nested.unlock_at) || null;
 
   return new TokenRequestError(message, {
     status: response.status,
     code,
     seconds_remaining,
-    unlock_at:
-      typeof errorData.unlock_at === "string" ? errorData.unlock_at : null,
+    unlock_at,
     data: errorData,
   });
 }
@@ -129,10 +159,6 @@ export const tokenService = {
     return [];
   },
 
-  /**
-   * GET /api/tokens/my/active/
-   * Single object or list of active tokens.
-   */
   async getActiveToken(): Promise<Token | null> {
     const token = getAuthToken();
     const response = await fetch(`${API_BASE_URL}/tokens/my/active/`, {
@@ -167,13 +193,6 @@ export const tokenService = {
     return first ? unwrapToken(first) : null;
   },
 
-  /**
-   * POST /api/tokens/request/
-   * - {} → universal
-   * - { gym_id } → gym-specific
-   * 200 = existing active, 201 = new
-   * 400 = business error (cooldown, no tokens, …) — throws TokenRequestError
-   */
   async purchaseToken(gymId?: number | null): Promise<{ token: Token; status: number }> {
     const token = getAuthToken();
     const body: Record<string, unknown> =
