@@ -4,7 +4,7 @@
  */
 
 import apiClient from './apiClient';
-import { SubscriptionPlan } from '../types/subscription';
+import { SubscriptionPlan, normalizeMySubscription, type MySubscription } from '../types/subscription';
 
 export interface SubscriptionHistoryItem {
   id: number;
@@ -23,14 +23,7 @@ export interface SubscriptionHistoryItem {
   created_at: string;
 }
 
-export interface MySubscription extends SubscriptionHistoryItem {
-  discount_remaining?: number;
-}
-
 class SubscriptionHistoryService {
-  /**
-   * Get subscription history
-   */
   async getHistory(): Promise<SubscriptionHistoryItem[]> {
     try {
       const response = await apiClient.get<SubscriptionHistoryItem[]>(
@@ -43,29 +36,24 @@ class SubscriptionHistoryService {
     }
   }
 
-  /**
-   * Get current active subscription
-   */
   async getMySubscription(): Promise<MySubscription | null> {
     try {
-      const response = await apiClient.get<MySubscription[]>(
+      const response = await apiClient.get(
         '/subscriptions/my/'
       );
-      
-      // API returns array, get the first active one
-      if (Array.isArray(response.data) && response.data.length > 0) {
-        return response.data[0];
+      return normalizeMySubscription(response.data) as MySubscription | null;
+    } catch (error: unknown) {
+      const ax = error as { response?: { status?: number; data?: { message?: string } }; message?: string };
+      const status = ax.response?.status;
+      const msg = String(ax.response?.data?.message || ax.message || '');
+      if (status === 404 || /اشتراک فعالی ندارید/i.test(msg)) {
+        return null;
       }
-      return null;
-    } catch (error) {
       console.error('Error fetching current subscription:', error);
       throw error;
     }
   }
 
-  /**
-   * Get discount information
-   */
   async getMyDiscount(): Promise<{ discount_amount: number }> {
     try {
       const response = await apiClient.get<{ discount_amount: number }>(
@@ -78,9 +66,6 @@ class SubscriptionHistoryService {
     }
   }
 
-  /**
-   * Purchase a subscription plan
-   */
   async purchasePlan(planId: number, useDiscount: boolean = false): Promise<any> {
     try {
       const response = await apiClient.post('/subscriptions/purchase/', {
@@ -94,9 +79,6 @@ class SubscriptionHistoryService {
     }
   }
 
-  /**
-   * Expire/cancel a subscription
-   */
   async expireSubscription(subscriptionId: number): Promise<any> {
     try {
       const response = await apiClient.post(
