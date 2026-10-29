@@ -41,7 +41,7 @@ export function useTokens(): UseTokensResult {
   const purchaseToken = useCallback(
     async (gymId?: number | null): Promise<Token | null> => {
       try {
-        const newToken = await tokenService.purchaseToken(gymId);
+        const { token: newToken } = await tokenService.purchaseToken(gymId);
         await fetchTokens();
         return newToken;
       } catch (err) {

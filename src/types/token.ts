@@ -18,9 +18,3 @@ export interface Token {
   /** Server countdown (prefer over client clock when present) */
   seconds_remaining?: number | null;
 }
-
-export interface TokenRequestError {
-  message: string;
-  /** Seconds until user can request again (4h cooldown after gym confirm) */
-  retry_after_seconds?: number | null;
-}
