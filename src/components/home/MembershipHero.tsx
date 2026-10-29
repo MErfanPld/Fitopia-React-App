@@ -33,11 +33,7 @@ export function MembershipHero() {
         <p className="mt-2 text-sm text-white/55 leading-relaxed">
           با تهیه اشتراک به باشگاه‌ها و اعتبار دسترسی وصل شو.
         </p>
-        <button
-          type="button"
-          onClick={() => navigate("/subscriptions")}
-          className="btn btn-primary mt-4 min-h-12 px-5 text-sm"
-        >
+        <button type="button" onClick={() => navigate("/subscriptions")} className="btn btn-primary mt-4 min-h-12 px-5 text-sm">
           مشاهده اشتراک‌ها
         </button>
       </section>
@@ -59,42 +55,26 @@ export function MembershipHero() {
           const end = new Date(subscription.end_date).getTime();
           const now = Date.now();
           if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
-          return Math.min(100, Math.max(0, ((end - now) / (end - start)) * 100);
+          return Math.min(100, Math.max(0, ((end - now) / (end - start)) * 100));
         })()
       : null;
 
   const stats: { label: string; value: string | number }[] = [];
-  if (days !== null) {
-    stats.push({ label: "روز باقی‌مانده", value: Math.max(0, days) });
-  }
-  if (tokensRem !== null && Number.isFinite(tokensRem)) {
+  if (days !== null) stats.push({ label: "روز باقی‌مانده", value: Math.max(0, days) });
+  if (tokensRem !== null && Number.isFinite(tokensRem))
     stats.push({ label: "اعتبار اشتراک", value: Math.max(0, tokensRem) });
-  }
-  if (typeof activeCount === "number") {
-    stats.push({ label: "اعتبار فعال", value: activeCount });
-  }
+  if (typeof activeCount === "number") stats.push({ label: "اعتبار فعال", value: activeCount });
 
   return (
-    <section
-      className="relative w-full overflow-hidden rounded-2xl border border-primary-container/25 bg-[#121216] p-4 sm:p-5 text-right"
-      aria-label="وضعیت اشتراک"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-8 top-0 h-32 w-32 rounded-full bg-primary-container/15 blur-3xl"
-      />
-
+    <section className="relative w-full overflow-hidden rounded-2xl border border-primary-container/25 bg-[#121216] p-4 sm:p-5 text-right" aria-label="وضعیت اشتراک">
+      <div aria-hidden className="pointer-events-none absolute -left-8 top-0 h-32 w-32 rounded-full bg-primary-container/15 blur-3xl" />
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-        <span
-          className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${
-            statusActive
-              ? "bg-emerald-500/15 text-emerald-300"
-              : "bg-white/8 text-white/60"
-          }`}
-        >
+        <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${
+          statusActive ? "bg-emerald-500/15 text-emerald-300" : "bg-white/8 text-white/60"
+        }`}>
           {statusActive
             ? isStacked || Number(subscription.stacked_count) > 1
-              ? `چند پلن فعال`
+              ? "چند پلن فعال"
               : "اشتراک فعال"
             : subscription.status === "expired"
               ? "منقضی"
@@ -106,44 +86,20 @@ export function MembershipHero() {
           </span>
         )}
       </div>
-
-      <h2 className="relative z-10 mt-3 text-[clamp(1.05rem,4vw,1.25rem)] font-extrabold text-white leading-snug">
-        {planName}
-      </h2>
-
+      <h2 className="relative z-10 mt-3 text-[clamp(1.05rem,4vw,1.25rem)] font-extrabold text-white leading-snug">{planName}</h2>
       {progress !== null && (
         <div className="relative z-10 mt-3">
-          <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
-            role="progressbar"
-            aria-valuenow={Math.round(progress)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="مانده اشتراک"
-          >
-            <div
-              className="h-full rounded-full bg-gradient-to-l from-[#FF6A00] to-[#FF8A4C] transition-[width] duration-300"
-              style={{ width: `${progress}%` }}
-            />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="مانده اشتراک">
+            <div className="h-full rounded-full bg-gradient-to-l from-[#FF6A00] to-[#FF8A4C] transition-[width] duration-300" style={{ width: `${progress}%` }} />
           </div>
         </div>
       )}
-
       {stats.length > 0 && (
-        <div
-          className={`relative z-10 mt-4 grid gap-2 ${
-            stats.length === 1
-              ? "grid-cols-1"
-              : stats.length === 2
-                ? "grid-cols-2"
-                : "grid-cols-3"
-          }`}
-        >
+        <div className={`relative z-10 mt-4 grid gap-2 ${
+          stats.length === 1 ? "grid-cols-1" : stats.length === 2 ? "grid-cols-2" : "grid-cols-3"
+        }`}>
           {stats.map((s) => (
-            <div
-              key={s.label}
-              className="rounded-xl border border-white/[0.06] bg-black/25 px-2.5 py-2.5 text-center"
-            >
+            <div key={s.label} className="rounded-xl border border-white/[0.06] bg-black/25 px-2.5 py-2.5 text-center">
               <p className="text-[10px] text-white/45">{s.label}</p>
               <p className="mt-0.5 text-base font-black text-white tabular-nums">
                 {typeof s.value === "number" ? s.value.toLocaleString("fa-IR") : s.value}
@@ -152,12 +108,7 @@ export function MembershipHero() {
           ))}
         </div>
       )}
-
-      <button
-        type="button"
-        onClick={() => navigate("/subscriptions")}
-        className="relative z-10 mt-4 w-full min-h-11 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/80 hover:bg-white/[0.07] transition-colors"
-      >
+      <button type="button" onClick={() => navigate("/subscriptions")} className="relative z-10 mt-4 w-full min-h-11 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/80 hover:bg-white/[0.07] transition-colors">
         مدیریت اشتراک
       </button>
     </section>
