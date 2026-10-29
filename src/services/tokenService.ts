@@ -1,43 +1,105 @@
+// src/services/tokenService.ts
 import type { Token } from "../types/token";
 import { API_BASE_URL } from "../config";
 
-const getAuthToken = (): string =>
-  localStorage.getItem("accessToken") ||
-  localStorage.getItem("access") ||
-  localStorage.getItem("fitopia_auth_token") ||
-  localStorage.getItem("fitopia_access_token") ||
-  "";
+const getAuthToken = (): string => {
+  return (
+    localStorage.getItem("accessToken") ||
+    localStorage.getItem("access") ||
+    localStorage.getItem("fitopia_auth_token") ||
+    localStorage.getItem("fitopia_access_token") ||
+    ""
+  );
+};
 
-async function parseError(response: Response): Promise<Error> {
-  let errorMessage = "مشکلی در ارتباط با سرور پیش آمده است.";
-  let retryAfter: number | null = null;
+export type TokenErrorCode =
+  | "cooldown"
+  | "no_tokens"
+  | "no_subscription"
+  | "gym_not_in_plan"
+  | "plan_has_no_gyms"
+  | string;
+
+export class TokenRequestError extends Error {
+  status: number;
+  code?: TokenErrorCode;
+  seconds_remaining?: number | null;
+  unlock_at?: string | null;
+  data?: unknown;
+
+  constructor(
+    message: string,
+    opts: {
+      status: number;
+      code?: TokenErrorCode;
+      seconds_remaining?: number | null;
+      unlock_at?: string | null;
+      data?: unknown;
+    },
+  ) {
+    super(message);
+    this.name = "TokenRequestError";
+    this.status = opts.status;
+    this.code = opts.code;
+    this.seconds_remaining = opts.seconds_remaining ?? null;
+    this.unlock_at = opts.unlock_at ?? null;
+    this.data = opts.data;
+  }
+}
+
+async function parseError(response: Response): Promise<TokenRequestError> {
+  let errorData: Record<string, unknown> = {};
   try {
-    const errorData = await response.json();
-    if (typeof errorData.detail === "string") errorMessage = errorData.detail;
-    else if (typeof errorData.message === "string") errorMessage = errorData.message;
-    else if (Array.isArray(errorData.non_field_errors))
-      errorMessage = errorData.non_field_errors.join(" ");
-    const ra =
-      errorData.retry_after_seconds ??
-      errorData.retry_after ??
-      errorData.seconds_remaining ??
-      errorData.wait_seconds;
-    if (typeof ra === "number" && ra > 0) retryAfter = ra;
-    if (typeof ra === "string" && !Number.isNaN(Number(ra))) retryAfter = Number(ra);
+    errorData = await response.json();
   } catch {
-    if (response.status === 401) errorMessage = "لطفاً دوباره وارد حساب کاربری خود شوید.";
-    else if (response.status === 404) errorMessage = "اعتباری یافت نشد.";
-    else if (response.status === 403) errorMessage = "اجازه صدور اعتبار ندارید.";
+    errorData = {};
   }
-  if (/۴\s*ساعت|4\s*hour|ساعت.*صدور|صدور.*ساعت|cooldown|too soon/i.test(errorMessage)) {
-    if (!/ساعت|دقیقه|minute|hour/i.test(errorMessage)) {
-      errorMessage = "پس از تأیید باشگاه، تا ۴ ساعت امکان صدور اعتبار جدید وجود ندارد.";
-    }
+
+  const message =
+    (typeof errorData.message === "string" && errorData.message) ||
+    (typeof errorData.detail === "string" && errorData.detail) ||
+    (Array.isArray(errorData.non_field_errors) &&
+      String(errorData.non_field_errors[0])) ||
+    (response.status === 401
+      ? "لطفاً دوباره وارد حساب کاربری خود شوید."
+      : response.status === 403
+        ? "اجازه صدور اعتبار ندارید."
+        : "امکان دریافت اعتبار نیست.");
+
+  let code = (errorData.code as TokenErrorCode | undefined) || undefined;
+  if (
+    !code &&
+    /۴\s*ساعت|4\s*hour|ساعت.*صدور|صدور.*ساعت|cooldown|too soon/i.test(message)
+  ) {
+    code = "cooldown";
   }
-  const err = new Error(errorMessage) as Error & { retry_after_seconds?: number | null; status?: number };
-  err.retry_after_seconds = retryAfter;
-  err.status = response.status;
-  return err;
+  if (!code && /اشتراک|subscription/i.test(message) && /ندار|no /i.test(message)) {
+    code = "no_subscription";
+  }
+  if (!code && /اعتبار|token/i.test(message) && /ندار|کافی|no /i.test(message)) {
+    code = "no_tokens";
+  }
+
+  const ra =
+    errorData.retry_after_seconds ??
+    errorData.retry_after ??
+    errorData.seconds_remaining ??
+    errorData.wait_seconds;
+
+  let seconds_remaining: number | null = null;
+  if (typeof ra === "number" && ra > 0) seconds_remaining = ra;
+  if (typeof ra === "string" && !Number.isNaN(Number(ra))) {
+    seconds_remaining = Number(ra);
+  }
+
+  return new TokenRequestError(message, {
+    status: response.status,
+    code,
+    seconds_remaining,
+    unlock_at:
+      typeof errorData.unlock_at === "string" ? errorData.unlock_at : null,
+    data: errorData,
+  });
 }
 
 function unwrapToken(data: unknown): Token | null {
@@ -51,8 +113,13 @@ function unwrapToken(data: unknown): Token | null {
 
 export const tokenService = {
   async getMyTokens(): Promise<Token[]> {
+    const token = getAuthToken();
     const response = await fetch(`${API_BASE_URL}/tokens/my/`, {
-      headers: { Authorization: `Bearer ${getAuthToken()}`, Accept: "application/json" },
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+      },
     });
     if (!response.ok) throw await parseError(response);
     const data = await response.json();
@@ -62,44 +129,71 @@ export const tokenService = {
     return [];
   },
 
+  /**
+   * GET /api/tokens/my/active/
+   * Single object or list of active tokens.
+   */
   async getActiveToken(): Promise<Token | null> {
+    const token = getAuthToken();
     const response = await fetch(`${API_BASE_URL}/tokens/my/active/`, {
-      headers: { Authorization: `Bearer ${getAuthToken()}`, Accept: "application/json" },
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+      },
     });
     if (response.status === 404) return null;
     if (!response.ok) {
       if (response.status === 405 || response.status === 501) return null;
       throw await parseError(response);
     }
-    return unwrapToken(await response.json());
-  },
-
-  async getActiveTokensCount(): Promise<number> {
-    try {
-      if (await this.getActiveToken()) return 1;
-      const tokens = await this.getMyTokens();
-      return tokens.filter((t) => t.status === "active" && (t.is_valid === undefined || t.is_valid)).length;
-    } catch {
-      return 0;
+    const data = await response.json();
+    if (Array.isArray(data)) {
+      return this.pickActive(data);
     }
+    if (data && Array.isArray(data.results)) return this.pickActive(data.results);
+    if (data && Array.isArray(data.tokens)) return this.pickActive(data.tokens);
+    return unwrapToken(data);
   },
 
-  async purchaseToken(gymId?: number | null): Promise<Token> {
+  pickActive(list: Token[]): Token | null {
+    const first = list.find(
+      (x) =>
+        x &&
+        x.token_code &&
+        (x.status === "active" || x.is_valid !== false) &&
+        (typeof x.seconds_remaining !== "number" || x.seconds_remaining > 0),
+    );
+    return first ? unwrapToken(first) : null;
+  },
+
+  /**
+   * POST /api/tokens/request/
+   * - {} → universal
+   * - { gym_id } → gym-specific
+   * 200 = existing active, 201 = new
+   * 400 = business error (cooldown, no tokens, …) — throws TokenRequestError
+   */
+  async purchaseToken(gymId?: number | null): Promise<{ token: Token; status: number }> {
+    const token = getAuthToken();
     const body: Record<string, unknown> =
       gymId === undefined || gymId === null ? {} : { gym_id: gymId };
+
     const response = await fetch(`${API_BASE_URL}/tokens/request/`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${getAuthToken()}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
         Accept: "application/json",
       },
       body: JSON.stringify(body),
     });
+
     if (!response.ok) throw await parseError(response);
-    const parsed = unwrapToken(await response.json());
+    const data = await response.json();
+    const parsed = unwrapToken(data);
     if (!parsed) throw new Error("پاسخ نامعتبر از سرور");
-    return parsed;
+    return { token: parsed, status: response.status };
   },
 };
 
