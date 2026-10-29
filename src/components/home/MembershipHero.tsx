@@ -14,7 +14,7 @@ function daysLabel(days: number | string | undefined): number | null {
 
 export function MembershipHero() {
   const navigate = useNavigate();
-  const { subscription, loading: subLoading, hasSubscription } = useUserSubscription();
+  const { subscription, loading: subLoading, hasSubscription, isStacked } = useUserSubscription();
   const { activeCount, loading: tokLoading } = useTokens();
 
   if (subLoading || tokLoading) {
@@ -59,7 +59,7 @@ export function MembershipHero() {
           const end = new Date(subscription.end_date).getTime();
           const now = Date.now();
           if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
-          return Math.min(100, Math.max(0, ((end - now) / (end - start)) * 100));
+          return Math.min(100, Math.max(0, ((end - now) / (end - start)) * 100);
         })()
       : null;
 
@@ -92,7 +92,13 @@ export function MembershipHero() {
               : "bg-white/8 text-white/60"
           }`}
         >
-          {statusActive ? "اشتراک فعال" : subscription.status === "expired" ? "منقضی" : "غیرفعال"}
+          {statusActive
+            ? isStacked || Number(subscription.stacked_count) > 1
+              ? `چند پلن فعال`
+              : "اشتراک فعال"
+            : subscription.status === "expired"
+              ? "منقضی"
+              : "غیرفعال"}
         </span>
         {days !== null && (
           <span className="text-xs font-semibold text-primary">
@@ -133,36 +139,27 @@ export function MembershipHero() {
                 : "grid-cols-3"
           }`}
         >
-          {stats.map((item) => (
+          {stats.map((s) => (
             <div
-              key={item.label}
-              className="rounded-xl border border-white/[0.08] bg-black/25 px-2.5 py-3 text-center"
+              key={s.label}
+              className="rounded-xl border border-white/[0.06] bg-black/25 px-2.5 py-2.5 text-center"
             >
-              <p className="text-[clamp(1.15rem,4.5vw,1.4rem)] font-extrabold tabular-nums text-white leading-none">
-                {item.value}
+              <p className="text-[10px] text-white/45">{s.label}</p>
+              <p className="mt-0.5 text-base font-black text-white tabular-nums">
+                {typeof s.value === "number" ? s.value.toLocaleString("fa-IR") : s.value}
               </p>
-              <p className="mt-1.5 text-[10px] font-medium text-white/50 leading-tight">{item.label}</p>
             </div>
           ))}
         </div>
       )}
 
-      <div className="relative z-10 mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => navigate("/subscriptions")}
-          className="btn btn-primary min-h-11 px-4 text-sm"
-        >
-          مدیریت اشتراک
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate("/gym-access/tokens")}
-          className="btn btn-secondary min-h-11 px-4 text-sm"
-        >
-          اعتبار
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => navigate("/subscriptions")}
+        className="relative z-10 mt-4 w-full min-h-11 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/80 hover:bg-white/[0.07] transition-colors"
+      >
+        مدیریت اشتراک
+      </button>
     </section>
   );
 }
