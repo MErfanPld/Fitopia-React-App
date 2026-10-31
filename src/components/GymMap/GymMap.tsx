@@ -13,6 +13,9 @@ import {
   AlertCircle,
   ChevronUp,
   List,
+  Search,
+  X,
+  Star,
 } from "lucide-react";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyGyms } from "../../hooks/useNearbyGyms";
@@ -36,6 +39,27 @@ function gymPinHtml(gym: Gym, highlighted: boolean): string {
     </div>`;
 }
 
+/** Gym data comes from the API and is injected via setHTML — always escape it. */
+function esc(v: unknown): string {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Normalize Persian/Arabic variants and digits so search matches either spelling. */
+function normalizeFa(v: string): string {
+  return v
+    .toLowerCase()
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .trim();
+}
+
 function userDotHtml(): string {
   return `<div class="user-dot-wrap"><div class="user-dot-pulse"></div><div class="user-dot"></div></div>`;
 }
@@ -46,7 +70,7 @@ function popupHtml(gym: Gym): string {
       ? gym.popularity_score.toFixed(1)
       : "";
   const img = gym.cover_image
-    ? `<img src="${gym.cover_image}" alt="" class="fgp__img" loading="lazy" onerror="this.style.display='none'"/>`
+    ? `<img src="${esc(gym.cover_image)}" alt="" class="fgp__img" loading="lazy" onerror="this.style.display='none'"/>`
     : `<div class="fgp__img fgp__img--ph"></div>`;
   return `
     <div class="fgp" dir="rtl">
@@ -57,13 +81,13 @@ function popupHtml(gym: Gym): string {
         ${score ? `<span class="fgp__score">★ ${score}</span>` : ""}
       </div>
       <div class="fgp__body">
-        <h3 class="fgp__name">${gym.name || ""}</h3>
-        ${gym.address ? `<p class="fgp__row"><span>${gym.address}</span></p>` : ""}
-        ${gym.working_hours ? `<p class="fgp__row"><span>${gym.working_hours}</span></p>` : ""}
-        ${gym.phone ? `<p class="fgp__row"><span dir="ltr">${gym.phone}</span></p>` : ""}
+        <h3 class="fgp__name">${esc(gym.name)}</h3>
+        ${gym.address ? `<p class="fgp__row"><span>${esc(gym.address)}</span></p>` : ""}
+        ${gym.working_hours ? `<p class="fgp__row"><span>${esc(gym.working_hours)}</span></p>` : ""}
+        ${gym.phone ? `<p class="fgp__row"><span dir="ltr">${esc(gym.phone)}</span></p>` : ""}
         <div class="fgp__actions">
-          <button type="button" class="fgp__cta" data-gym-id="${gym.id}">مشاهده باشگاه</button>
-          ${gym.phone ? `<a href="tel:${gym.phone}" class="fgp__call">تماس</a>` : ""}
+          <button type="button" class="fgp__cta" data-gym-id="${esc(gym.id)}">مشاهده باشگاه</button>
+          ${gym.phone ? `<a href="tel:${esc(String(gym.phone).replace(/\s/g, ""))}" class="fgp__call">تماس</a>` : ""}
         </div>
       </div>
     </div>`;
@@ -87,12 +111,31 @@ export default function GymMap() {
   // Hidden by default — user opens when needed
   const [panel, setPanel] = useState<"collapsed" | "half" | "full">("collapsed");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [onlyPopular, setOnlyPopular] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+  const [mapError, setMapError] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
   const gymMarkersRef = useRef<Map<number, maplibregl.Marker>>(new Map());
   const accuracySourceId = "user-accuracy";
+
+  // Only filters the API data actually supports: name/address text + is_popular
+  const visibleGyms = useMemo(() => {
+    const q = normalizeFa(query);
+    return gyms.filter((g) => {
+      if (onlyPopular && !g.is_popular) return false;
+      if (!q) return true;
+      return normalizeFa(`${g.name ?? ""} ${g.address ?? ""}`).includes(q);
+    });
+  }, [gyms, query, onlyPopular]);
+  const hasFilters = query.trim() !== "" || onlyPopular;
+  const clearFilters = () => {
+    setQuery("");
+    setOnlyPopular(false);
+  };
 
   const center = useMemo(
     (): [number, number] => [location.lon, location.lat],
@@ -129,7 +172,7 @@ export default function GymMap() {
           essential: true,
         });
         const marker = gymMarkersRef.current.get(gym.id);
-        marker?.togglePopup();
+        if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup();
       }
     },
     [panel],
@@ -160,7 +203,14 @@ export default function GymMap() {
       "bottom-left",
     );
 
+    map.on("error", () => {
+      // Tile hiccups after load are non-fatal; only surface failures before the first render
+      if (!map.loaded()) setMapError("بارگذاری نقشه با خطا مواجه شد.");
+    });
+
     map.on("load", () => {
+      setMapReady(true);
+      setMapError(null);
       if (!map.getSource(accuracySourceId)) {
         map.addSource(accuracySourceId, {
           type: "geojson",
@@ -265,7 +315,7 @@ export default function GymMap() {
 
     const nextIds = new Set<number>();
 
-    for (const gym of gyms) {
+    for (const gym of visibleGyms) {
       if (
         !Number.isFinite(gym.latitude) ||
         !Number.isFinite(gym.longitude) ||
@@ -282,10 +332,24 @@ export default function GymMap() {
         el.className = "gym-pin-marker";
         el.innerHTML = gymPinHtml(gym, highlighted);
         el.style.cursor = "pointer";
-        el.addEventListener("click", (ev) => {
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("aria-label", `باشگاه ${gym.name}`);
+        const activate = (ev: Event) => {
           ev.stopPropagation();
+          // Keep the sheet as the user left it so the popup stays visible on small screens
           setSelectedId(gym.id);
-          setPanel((p) => (p === "collapsed" ? "half" : p));
+          const m = mapRef.current;
+          const mk = gymMarkersRef.current.get(gym.id);
+          if (m) m.flyTo({ center: [gym.longitude, gym.latitude], zoom: Math.max(m.getZoom(), 15), essential: true });
+          if (mk && !mk.getPopup()?.isOpen()) mk.togglePopup();
+        };
+        el.addEventListener("click", activate);
+        el.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            activate(ev);
+          }
         });
 
         marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
@@ -314,7 +378,7 @@ export default function GymMap() {
         gymMarkersRef.current.delete(id);
       }
     }
-  }, [gyms, selectedId]);
+  }, [visibleGyms, selectedId]);
 
   const missingKey = !NESHAN_API_KEY;
 
@@ -343,24 +407,85 @@ export default function GymMap() {
           <div ref={containerRef} className="gym-map neshan-map" />
         )}
 
+        {!missingKey && !mapReady && !mapError && !locLoading ? (
+          <div className="gym-map-loading" aria-busy="true">
+            <div className="fitopia-loader-ring" aria-label="در حال بارگذاری نقشه" />
+            <p className="text-sm font-bold text-white">در حال بارگذاری نقشه…</p>
+          </div>
+        ) : null}
+
+        {mapError ? (
+          <div className="gym-map-loading" role="alert">
+            <AlertCircle className="text-amber-400" size={28} aria-hidden />
+            <p className="text-sm font-bold text-white text-center px-4">{mapError}</p>
+            <button type="button" className="gym-map-btn" onClick={() => window.location.reload()}>
+              <RefreshCcw size={15} aria-hidden /> تلاش مجدد
+            </button>
+          </div>
+        ) : null}
+
         <div className="gym-map-top">
           <div className="gym-map-status">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] text-white/45">نقشه نشان</p>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h1 className="text-sm sm:text-base font-extrabold text-white">نقشه باشگاه‌ها</h1>
+                <p className="hidden sm:block mt-0.5 text-[11px] text-white/50">
+                  باشگاه‌های نزدیک را روی نقشه ببینید و جزئیاتشان را باز کنید.
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-primary">
                 <MapPin size={12} aria-hidden />
                 {isFallback ? "تقریبی (تهران)" : "موقعیت شما"}
               </span>
             </div>
-            <p className="mt-0.5 text-xs font-bold text-white">
-              {gymsLoading
-                ? "جستجوی باشگاه‌های نزدیک…"
-                : `${gyms.length.toLocaleString("fa-IR")} باشگاه نزدیک`}
-            </p>
+
+            <div className="gym-map-search">
+              <Search size={16} className="gym-map-search__icon" aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="جستجوی نام یا آدرس باشگاه"
+                aria-label="جستجوی باشگاه‌های نزدیک"
+                className="gym-map-search__input"
+                enterKeyHint="search"
+                autoComplete="off"
+              />
+              {query ? (
+                <button type="button" className="gym-map-search__clear" onClick={() => setQuery("")} aria-label="پاک کردن جستجو">
+                  <X size={14} aria-hidden />
+                </button>
+              ) : null}
+            </div>
+
+            <div className="gym-map-filters" role="group" aria-label="فیلترها">
+              <button
+                type="button"
+                className={`gym-map-chip ${onlyPopular ? "is-on" : ""}`}
+                aria-pressed={onlyPopular}
+                onClick={() => setOnlyPopular((v) => !v)}
+              >
+                <Star size={12} aria-hidden /> محبوب‌ها
+              </button>
+              {hasFilters ? (
+                <button type="button" className="gym-map-chip gym-map-chip--clear" onClick={clearFilters}>
+                  <X size={12} aria-hidden /> پاک کردن فیلترها
+                </button>
+              ) : null}
+              <span className="gym-map-count" aria-live="polite">
+                {gymsLoading
+                  ? "جستجوی باشگاه‌های نزدیک…"
+                  : hasFilters
+                    ? `${visibleGyms.length.toLocaleString("fa-IR")} از ${gyms.length.toLocaleString("fa-IR")} باشگاه`
+                    : `${gyms.length.toLocaleString("fa-IR")} باشگاه نزدیک`}
+              </span>
+            </div>
+
             {locError || gymsError ? (
-              <p className="mt-1 flex items-start gap-1 text-[11px] text-amber-200/90">
+              <p className="mt-1.5 flex items-start gap-1 text-[11px] text-amber-200/90" role="status">
                 <AlertCircle size={12} className="shrink-0 mt-0.5" aria-hidden />
-                <span>{locError || gymsError}</span>
+                <span className="flex-1">{locError || gymsError}</span>
+                <button type="button" className="gym-map-link" onClick={handleRetry}>تلاش مجدد</button>
               </p>
             ) : null}
           </div>
@@ -409,7 +534,7 @@ export default function GymMap() {
           <span className="nearby-chip__label">
             باشگاه‌های نزدیک
             {!gymsLoading && gyms.length > 0
-              ? ` · ${gyms.length.toLocaleString("fa-IR")}`
+              ? ` · ${visibleGyms.length.toLocaleString("fa-IR")}`
               : ""}
           </span>
           <ChevronUp size={16} aria-hidden />
@@ -446,7 +571,7 @@ export default function GymMap() {
                 <p className="text-[11px] text-white/40">
                   {gymsLoading
                     ? "در حال بارگذاری…"
-                    : `${gyms.length.toLocaleString("fa-IR")} مورد`}
+                    : `${visibleGyms.length.toLocaleString("fa-IR")} مورد`}
                 </p>
               </div>
               <button
@@ -462,8 +587,10 @@ export default function GymMap() {
 
           <div className="nearby-panel__body">
             <GymListView
-              gyms={gyms}
+              gyms={visibleGyms}
               loading={gymsLoading}
+              filtered={hasFilters && gyms.length > 0}
+              onClearFilters={clearFilters}
               error={gymsError}
               onRetry={handleRetry}
               onSelectGym={onSelectGym}

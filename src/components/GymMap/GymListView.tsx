@@ -24,6 +24,9 @@ interface GymListViewProps {
   onRetry?: () => void;
   onSelectGym?: (gym: Gym) => void;
   selectedId?: number | null;
+  /** True when the list is empty because of the user's search/filters (not because nothing is nearby) */
+  filtered?: boolean;
+  onClearFilters?: () => void;
 }
 
 function GymListView({
@@ -33,6 +36,8 @@ function GymListView({
   onRetry,
   onSelectGym,
   selectedId,
+  filtered,
+  onClearFilters,
 }: GymListViewProps) {
   const navigate = useNavigate();
 
@@ -65,6 +70,21 @@ function GymListView({
             </div>
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (!gyms.length && filtered) {
+    return (
+      <div className="nearby-state">
+        <Dumbbell size={28} className="text-white/25" strokeWidth={1.5} aria-hidden />
+        <p className="nearby-state__title">نتیجه‌ای پیدا نشد</p>
+        <p className="nearby-state__desc">با جستجو یا فیلتر فعلی باشگاهی مطابقت ندارد.</p>
+        {onClearFilters ? (
+          <button type="button" className="nearby-retry" onClick={onClearFilters}>
+            پاک کردن فیلترها
+          </button>
+        ) : null}
       </div>
     );
   }

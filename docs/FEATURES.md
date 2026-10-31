@@ -50,7 +50,10 @@
 - بدون pagination سمت کلاینت.
 
 ## ۶. نقشه
-- `/gym-map` · `GymMapPage`, `components/GymMap/GymMap.tsx`, `GymListView`. Neshan MapLibre (`VITE_NESHAN_API_KEY`)، `useUserLocation`, `useNearbyGyms`. بدون کلید، نقشه بارگذاری نمی‌شود.
+- `/gym-map` · `GymMapPage`, `components/GymMap/GymMap.tsx`, `GymListView`. Neshan MapLibre (`VITE_NESHAN_API_KEY`)، `useUserLocation`, `useNearbyGyms` (`GET /gym/nearby/`). بدون کلید، نقشه بارگذاری نمی‌شود.
+- هدر نقشه: عنوان، جستجوی نام/آدرس (سمت کلاینت روی نتایج نزدیک؛ نرمال‌سازی ی/ک و ارقام)، فیلتر «محبوب‌ها» (`is_popular`)، نمایش تعداد، پاک‌کردن فیلترها. تنها فیلترهای پشتیبانی‌شده‌ی داده‌اند؛ فیلتر قیمت/امتیاز/ورزش وجود ندارد.
+- مارکر قابل فوکوس با کیبورد؛ مارکر انتخاب‌شده برجسته؛ پاپ‌آپ با دکمه‌ی «مشاهده باشگاه» → `/gym/:id`. موبایل: پنل پایینی (bottom sheet)، دسکتاپ ≥۱۰۲۴px: پنل کناری. حالت‌ها: بارگذاری نقشه، خطای نقشه، بارگذاری/خطا/خالی/بدون‌نتیجه‌ی لیست، رد مجوز موقعیت (با تلاش مجدد). محتوای پاپ‌آپ escape می‌شود.
+- محدودیت: «امتیاز» نمایشی همان `popularity_score` است (نه امتیاز کاربران).
 
 ## ۷. جزئیات باشگاه
 - `/gym/:gymId` · `GymDetailPage` (۷۴۰ خط). `GET /gym/{id}/`، `/gym/{id}/sports-access/`، `.../sport/{sid}/coaches/`، `.../schedule/` (`useGymAccess`). گالری، ورزش‌ها، مربی‌ها، امکانات، قیمت peak، شبکه‌های اجتماعی، اشتراک‌گذاری.
@@ -70,7 +73,7 @@
 
 ## ۱۲. اعتبار ورود (توکن)
 - `/gym-access/tokens` · `GymAccessTokenPage`، `tokenService`. `GET /subscriptions/my/`, `/subscriptions/subscriptions/me/gyms/`, `/tokens/my/active/`, `/tokens/my/`, `POST /tokens/request/`.
-- بدون اشتراک فعال → راهنمایی به `/subscriptions`. خطاها با `TokenRequestError` (`cooldown`, `no_tokens`, `no_subscription`, ...). نمایش QR یا کد، شمارش معکوس، کپی.
+- بدون اشتراک فعال (۴۰۴ یا `is_active` غیرفعال، قاعده‌ی هم‌سان با `useUserSubscription`) → کارت «مشاهده پلن‌ها» (→ `/subscriptions`) و «بازگشت به خانه»؛ UI توکن نمایش داده نمی‌شود. خطای شبکه/سرور = وضعیت **نامشخص** (تلاش مجدد، نه «بدون اشتراک»)؛ ۴۰۱ = «نشست منقضی» با «ورود مجدد». خطاها با `TokenRequestError` (`cooldown`, `no_tokens`, `no_subscription`, ...). نمایش QR یا کد، شمارش معکوس، کپی.
 - محدودیت: `TokensPage` و `TokenCard` به هیچ مسیری وصل نیستند (کد مرده، جایگزین: `GymAccessTokenPage`).
 
 ## ۱۳. پروفایل

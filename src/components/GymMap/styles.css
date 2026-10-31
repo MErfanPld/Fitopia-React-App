@@ -439,3 +439,143 @@
     margin-inline-end: auto;
   }
 }
+
+/* ── Search / filters (map header) ───────────────────────────── */
+.gym-map-status { max-width: min(26rem, 100%); }
+
+.gym-map-search {
+  position: relative;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+.gym-map-search__icon {
+  position: absolute;
+  inset-inline-start: 0.7rem;
+  color: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+.gym-map-search__input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  padding-inline: 2.2rem 2.4rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px; /* prevents iOS zoom on focus */
+  text-align: right;
+}
+.gym-map-search__input::placeholder { color: rgba(255, 255, 255, 0.4); font-size: 13px; }
+.gym-map-search__clear {
+  position: absolute;
+  inset-inline-end: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+
+.gym-map-filters {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.gym-map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.8);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gym-map-chip.is-on {
+  border-color: rgba(255, 106, 0, 0.6);
+  background: rgba(255, 106, 0, 0.16);
+  color: #ff8a4c;
+}
+.gym-map-chip--clear { color: rgba(255, 255, 255, 0.65); }
+.gym-map-count { margin-inline-start: auto; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
+
+.gym-map-link {
+  border: 0;
+  background: transparent;
+  color: #ff8a4c;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.2rem 0.3rem;
+}
+.gym-map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: #ff6a00;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Visible keyboard focus */
+.gym-map-search__input:focus-visible,
+.gym-map-chip:focus-visible,
+.gym-map-search__clear:focus-visible,
+.gym-map-fab:focus-visible,
+.gym-map-btn:focus-visible,
+.gym-map-link:focus-visible,
+.nearby-chip:focus-visible,
+.nearby-panel__handle:focus-visible,
+.nearby-panel__chev:focus-visible,
+.nearby-panel__close:focus-visible,
+.gym-pin-marker:focus-visible {
+  outline: 2px solid #ff8a4c;
+  outline-offset: 2px;
+}
+
+/* Desktop: results as a side panel instead of a bottom sheet */
+@media (min-width: 1024px) {
+  .nearby-panel,
+  .nearby-panel--half,
+  .nearby-panel--full {
+    top: 0;
+    right: 0;
+    left: auto;
+    bottom: 0;
+    width: 24rem;
+    height: auto;
+    max-height: none;
+    border-radius: 0;
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .panel-half .gym-map-fabs,
+  .panel-full .gym-map-fabs { bottom: 5.25rem; }
+  .panel-half .gym-map-top,
+  .panel-full .gym-map-top { padding-right: 24.75rem; }
+  .gym-map-status { margin-inline: 0; margin-inline-end: auto; }
+}

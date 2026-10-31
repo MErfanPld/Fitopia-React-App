@@ -27,6 +27,7 @@ import apiService from "../services/api";
 import { tokenService, TokenRequestError } from "../services/tokenService";
 import type { Token } from "../types/token";
 import { formatPersianNumber } from "../utils/formatting";
+import { emitAuthExpired } from "../utils/jwt";
 
 interface ExpandedToken extends Token {
   timeRemaining: string;
@@ -115,13 +116,20 @@ export function GymAccessTokenPage() {
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [subscriptionInfo, setSubscriptionInfo] = useState<Subscription | null>(null);
   const [noSubscription, setNoSubscription] = useState(false);
+  const [authExpired, setAuthExpired] = useState(false);
 
   const loadData = useCallback(async () => {
+    // Once the subscription is confirmed active, later failures (e.g. /tokens/my/ 404) must not flip to "no subscription"
+    let subscriptionConfirmed = false;
     try {
       setLoading(true);
       setError(null);
+      setNoSubscription(false);
+      setAuthExpired(false);
       const subscription = await apiService.get<Subscription>("/subscriptions/my/");
-      if (!subscription || !subscription.is_active) {
+      // Same eligibility rule as useUserSubscription: explicit is_active, else presence of tokens_remaining
+      const isActive = subscription?.is_active ?? subscription?.tokens_remaining != null;
+      if (!subscription || !isActive) {
         setNoSubscription(true);
         setError(null); // UI below guides to /subscriptions
         setSubscriptionInfo(null);
@@ -130,6 +138,7 @@ export function GymAccessTokenPage() {
         setPastTokens([]);
         return;
       }
+      subscriptionConfirmed = true;
       setSubscriptionInfo(subscription);
       const subscriptionGymsData = await apiService.get<{ gyms?: Gym[] }>(
         "/subscriptions/subscriptions/me/gyms/",
@@ -158,8 +167,19 @@ export function GymAccessTokenPage() {
       setActiveToken(active);
       setPastTokens(past);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "خطا در بارگذاری اطلاعات";
-      setError(msg);
+      if (!subscriptionConfirmed && isNoSubErr(err)) {
+        // 404 / «اشتراک فعالی ندارید» = definitively no subscription
+        setNoSubscription(true);
+        setSubscriptionInfo(null);
+        setAccessibleGyms([]);
+        setActiveToken(null);
+        setPastTokens([]);
+      } else if (!subscriptionConfirmed && (err as { status?: number })?.status === 401) {
+        setAuthExpired(true);
+      } else {
+        // Network/server failure: subscription status is UNKNOWN — never treat as "no subscription"
+        setError((err as { message?: string })?.message || "خطا در بارگذاری اطلاعات");
+      }
     } finally {
       setLoading(false);
     }
@@ -279,7 +299,40 @@ export function GymAccessTokenPage() {
             </div>
           ) : null}
 
-          {!loading && error && !subscriptionInfo && !noSubscription ? (
+          {!loading && noSubscription ? (
+            <section
+              className="rounded-2xl border border-primary/30 bg-gradient-to-b from-primary/[0.10] to-[#121216] px-5 py-9 text-center space-y-4"
+              aria-labelledby="no-sub-title"
+            >
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10">
+                <Ticket className="h-7 w-7 text-primary" aria-hidden />
+              </div>
+              <div className="space-y-1.5">
+                <h2 id="no-sub-title" className="text-base font-extrabold text-white">برای دریافت اعتبار ورود، اشتراک فعال لازم است</h2>
+                <p className="text-xs sm:text-sm leading-relaxed text-white/55">
+                  شما در حال حاضر اشتراک فعالی ندارید. یکی از پلن‌ها را فعال کنید تا بتوانید اعتبار ورود به باشگاه‌ها را دریافت کنید.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:justify-center">
+                <button type="button" onClick={() => navigate("/subscriptions")} className="btn btn-primary min-h-12 px-6 text-sm font-bold inline-flex items-center justify-center gap-2">
+                  <CreditCard size={16} aria-hidden /> مشاهده پلن‌ها
+                </button>
+                <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80 hover:bg-white/[0.08] transition-colors">
+                  بازگشت به خانه
+                </button>
+              </div>
+            </section>
+          ) : null}
+
+          {!loading && authExpired ? (
+            <div role="alert" className="rounded-2xl border border-amber-500/25 bg-amber-500/5 px-5 py-9 text-center space-y-4">
+              <AlertCircle className="mx-auto h-10 w-10 text-amber-300/80" aria-hidden />
+              <p className="text-sm font-semibold text-white">نشست شما منقضی شده است. لطفاً دوباره وارد شوید.</p>
+              <button type="button" onClick={() => emitAuthExpired()} className="btn btn-primary min-h-12 px-6 text-sm">ورود مجدد</button>
+            </div>
+          ) : null}
+
+          {!loading && error && !subscriptionInfo && !noSubscription && !authExpired ? (
             <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-10 text-center space-y-4">
               <AlertCircle className="mx-auto h-10 w-10 text-red-300/80" aria-hidden />
               <p className="text-sm font-semibold text-white">{error}</p>
@@ -287,8 +340,8 @@ export function GymAccessTokenPage() {
                 <button type="button" onClick={loadData} className="btn btn-primary min-h-12 px-5 text-sm inline-flex items-center justify-center gap-2">
                   <RefreshCw size={16} aria-hidden /> تلاش مجدد
                 </button>
-                <button type="button" onClick={() => navigate("/subscriptions")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80">
-                  ورود به صفحه پلن‌ها
+                <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80">
+                  بازگشت به خانه
                 </button>
               </div>
             </div>
