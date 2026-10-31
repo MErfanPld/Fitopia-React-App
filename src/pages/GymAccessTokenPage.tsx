@@ -28,6 +28,7 @@ import { tokenService, TokenRequestError } from "../services/tokenService";
 import type { Token } from "../types/token";
 import { formatPersianNumber } from "../utils/formatting";
 import { emitAuthExpired } from "../utils/jwt";
+import { mediaUrl } from "../config";
 
 interface ExpandedToken extends Token {
   /** absolute expiry in ms (see expiryMs) */
@@ -126,7 +127,7 @@ export function GymAccessTokenPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showQRModal, setShowQRModal] = useState(false);
-  const [showCopyModal, setShowCopyModal] = useState(false);
+  const [qrFailed, setQrFailed] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [subscriptionInfo, setSubscriptionInfo] = useState<Subscription | null>(null);
@@ -247,12 +248,9 @@ export function GymAccessTokenPage() {
   }, [hasActiveToken, loadData]);
 
   useEffect(() => {
-    if (!showQRModal && !showCopyModal) return;
+    if (!showQRModal) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setShowQRModal(false);
-        setShowCopyModal(false);
-      }
+      if (e.key === "Escape") setShowQRModal(false);
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -261,7 +259,7 @@ export function GymAccessTokenPage() {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [showQRModal, showCopyModal]);
+  }, [showQRModal]);
 
   const requestUniversalToken = async () => {
     try {
@@ -303,24 +301,45 @@ export function GymAccessTokenPage() {
     }
   };
 
+  /** Copy immediately. navigator.clipboard needs HTTPS; fall back to execCommand on plain-HTTP origins. */
   const copyToClipboard = async () => {
     if (!activeToken) return;
+    const text = activeToken.token_code;
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(activeToken.token_code);
-      setCopyFeedback(true);
-      window.setTimeout(() => {
-        setCopyFeedback(false);
-        setShowCopyModal(false);
-      }, 1400);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
     } catch {
-      /* ignore */
+      /* try fallback */
     }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+    }
+    setCopyFeedback(ok);
+    if (!ok) setError("کپی انجام نشد؛ کد را به‌صورت دستی وارد کنید.");
+    window.setTimeout(() => setCopyFeedback(false), 1500);
   };
 
   const downloadQr = (token: ExpandedToken) => {
     if (!token.qr_code) return;
     const link = document.createElement("a");
-    link.href = token.qr_code;
+    link.href = mediaUrl(token.qr_code) ?? token.qr_code;
+    link.target = "_blank";
+    link.rel = "noopener";
     link.download = `credit-${token.token_code}.png`;
     link.click();
   };
@@ -464,18 +483,18 @@ export function GymAccessTokenPage() {
                   </div>
                   <div className="rounded-2xl bg-black/40 border border-white/[0.08] px-3 py-5 text-center">
                     <p className="text-[11px] text-white/45 mb-2">کد اعتبار شما</p>
-                    <code className="block text-4xl sm:text-5xl font-black font-mono text-white tracking-[0.35em] ps-[0.35em]" dir="ltr" aria-label={`کد ${activeToken.token_code}`}>{toFaDigits(activeToken.token_code)}</code>
+                    <code className="block text-4xl sm:text-5xl font-black font-mono text-white tracking-[0.35em] ps-[0.35em]" dir="ltr" aria-label={`کد ${activeToken.token_code}`}>{activeToken.token_code}</code>
                   </div>
                   <p className="text-[12px] text-white/50 text-center leading-relaxed px-2">
                     این کد را به باشگاه‌دار بدهید. تا زمانی که باشگاه تأیید نکند، از تعداد اعتبار شما کم نمی‌شود. این کد تا پایان زمان بالا معتبر است.
                   </p>
                   <div className={`grid gap-2.5 ${activeToken.qr_code ? "grid-cols-3" : "grid-cols-1"}`}>
-                    <button type="button" onClick={() => setShowCopyModal(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-black shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform">
-                      <Copy size={18} aria-hidden /> کپی کد
+                    <button type="button" onClick={copyToClipboard} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-black shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform" aria-live="polite">
+                      {copyFeedback ? (<><CheckCircle2 size={18} aria-hidden /> کپی شد</>) : (<><Copy size={18} aria-hidden /> کپی کد</>)}
                     </button>
                     {activeToken.qr_code ? (
                       <>
-                        <button type="button" onClick={() => setShowQRModal(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85">
+                        <button type="button" onClick={() => { setQrFailed(false); setShowQRModal(true); }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85">
                           <QrCode size={18} aria-hidden /> QR
                         </button>
                         <button type="button" onClick={() => downloadQr(activeToken)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85" aria-label="دانلود QR">
@@ -555,43 +574,35 @@ export function GymAccessTokenPage() {
       </main>
 
       {showQRModal && activeToken ? (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-          <button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-label="بستن" onClick={() => setShowQRModal(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-white/10 bg-[#121216] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="کد QR اعتبار">
+          <button type="button" className="absolute inset-0 bg-black/75 backdrop-blur-sm" aria-label="بستن" onClick={() => setShowQRModal(false)} />
+          <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/10 bg-[#121216] p-5 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold text-white">کد QR اعتبار</h2>
-              <button type="button" onClick={() => setShowQRModal(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-white/50" aria-label="بستن">
+              <button type="button" onClick={() => setShowQRModal(false)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/60" aria-label="بستن">
                 <X size={18} />
               </button>
             </div>
-            <div className="bg-white rounded-2xl p-4 mb-4">
-              {activeToken.qr_code ? (
-                <img src={activeToken.qr_code} alt="QR Code" className="w-full max-w-[260px] mx-auto" />
+            <div className="mx-auto flex aspect-square w-full max-w-[280px] items-center justify-center rounded-2xl bg-white p-3">
+              {activeToken.qr_code && !qrFailed ? (
+                <img
+                  src={mediaUrl(activeToken.qr_code) ?? activeToken.qr_code}
+                  alt="QR Code"
+                  className="h-full w-full object-contain"
+                  onError={() => setQrFailed(true)}
+                />
               ) : (
-                <p className="py-8 text-center font-mono text-lg font-bold text-black" dir="ltr">{activeToken.token_code}</p>
+                <p className="px-2 text-center text-sm font-semibold text-black/70">QR در دسترس نیست؛ کد زیر را به باشگاه‌دار بدهید.</p>
               )}
             </div>
-            <p className="text-center text-xs text-white/50 mb-4">این کد را برای ورود به باشگاه نشان دهید</p>
-            <button type="button" onClick={() => setShowQRModal(false)} className="btn btn-primary w-full min-h-12">بستن</button>
-          </div>
-        </div>
-      ) : null}
-
-      {showCopyModal && activeToken ? (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-          <button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-label="بستن" onClick={() => setShowCopyModal(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-white/10 bg-[#121216] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-white">کپی کد اعتبار</h2>
-              <button type="button" onClick={() => setShowCopyModal(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-white/50" aria-label="بستن">
-                <X size={18} />
+            <code className="mt-4 block text-center font-mono text-3xl font-black tracking-[0.3em] text-white" dir="ltr">{activeToken.token_code}</code>
+            <p className="mt-3 text-center text-xs text-white/50">این کد را برای ورود به باشگاه نشان دهید</p>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button type="button" onClick={copyToClipboard} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-black">
+                {copyFeedback ? (<><CheckCircle2 size={18} aria-hidden /> کپی شد</>) : (<><Copy size={18} aria-hidden /> کپی کد</>)}
               </button>
+              <button type="button" onClick={() => setShowQRModal(false)} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85">بستن</button>
             </div>
-            <code className="block w-full rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-center font-mono text-sm text-white" dir="ltr">{activeToken.token_code}</code>
-            <button type="button" onClick={copyToClipboard} className="btn btn-primary w-full min-h-12 inline-flex items-center justify-center gap-2">
-              <Copy size={16} aria-hidden />
-              {copyFeedback ? "کپی شد!" : "کپی کد"}
-            </button>
           </div>
         </div>
       ) : null}
