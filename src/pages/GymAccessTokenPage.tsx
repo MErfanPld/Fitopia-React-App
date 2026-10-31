@@ -24,24 +24,9 @@ import {
 import { Header } from "../components/Header";
 import { BottomNavigation } from "../components/BottomNavigation";
 import apiService from "../services/api";
-import { tokenService } from "../services/tokenService";
+import { tokenService, TokenRequestError } from "../services/tokenService";
+import type { Token } from "../types/token";
 import { formatPersianNumber } from "../utils/formatting";
-
-interface Token {
-  id: number;
-  token_code: string;
-  user: string;
-  gym: number | null;
-  gym_name?: string;
-  gym_address?: string;
-  status: "active" | "used" | "expired";
-  is_valid: boolean;
-  issued_at: string;
-  valid_until: string;
-  used_at: string | null;
-  qr_code: string;
-  is_universal?: boolean;
-}
 
 interface ExpandedToken extends Token {
   timeRemaining: string;
@@ -214,8 +199,11 @@ export function GymAccessTokenPage() {
       setError(null);
       let newToken: Token | null = null;
       try {
-        newToken = await tokenService.purchaseToken(null);
-      } catch {
+        newToken = (await tokenService.purchaseToken(null)).token;
+      } catch (purchaseErr) {
+        // Business errors (cooldown, no credits, no subscription…) must reach the user,
+        // not be retried against another gym.
+        if (purchaseErr instanceof TokenRequestError && purchaseErr.code) throw purchaseErr;
         if (accessibleGyms.length > 0) {
           newToken = await apiService.post<Token>("/tokens/request/", {
             gym_id: accessibleGyms[0].id,
@@ -454,7 +442,11 @@ export function GymAccessTokenPage() {
               </button>
             </div>
             <div className="bg-white rounded-2xl p-4 mb-4">
-              <img src={activeToken.qr_code} alt="QR Code" className="w-full max-w-[260px] mx-auto" />
+              {activeToken.qr_code ? (
+                <img src={activeToken.qr_code} alt="QR Code" className="w-full max-w-[260px] mx-auto" />
+              ) : (
+                <p className="py-8 text-center font-mono text-lg font-bold text-black" dir="ltr">{activeToken.token_code}</p>
+              )}
             </div>
             <p className="text-center text-xs text-white/50 mb-4">این کد را برای ورود به باشگاه نشان دهید</p>
             <button type="button" onClick={() => setShowQRModal(false)} className="btn btn-primary w-full min-h-12">بستن</button>

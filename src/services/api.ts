@@ -6,7 +6,7 @@ import { API_BASE_URL } from "../config";
 import {
   getAccessTokenFromStorage,
   getRefreshTokenFromStorage,
-  getRememberMeFromStorage,
+  tryRefreshAccessToken,
 } from "../utils/jwt";
 
 export { API_BASE_URL };
@@ -42,9 +42,9 @@ class ApiService {
   }
 
   private getHeaders(options?: ApiRequestOptions): HeadersInit {
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      ...(options?.headers || {}),
+      ...((options?.headers as Record<string, string> | undefined) || {}),
     };
 
     const token = this.getToken();
@@ -100,34 +100,9 @@ class ApiService {
   }
 
   private async refreshAccessToken(): Promise<boolean> {
-    try {
-      const refreshToken = this.getRefreshToken();
-      if (!refreshToken) return false;
-
-      const response = await fetch(`${API_BASE_URL}/accounts/token/refresh/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh: refreshToken }),
-      });
-
-      if (!response.ok) return false;
-
-      const data = await response.json();
-      if (!data?.access) return false;
-
-      const remember = getRememberMeFromStorage();
-      const store = remember ? localStorage : sessionStorage;
-      store.setItem("access", data.access);
-      store.setItem("fitopia_auth_token", data.access);
-      if (data.refresh) {
-        store.setItem("refresh", data.refresh);
-        store.setItem("fitopia_refresh_token", data.refresh);
-      }
-
-      return true;
-    } catch {
-      return false;
-    }
+    const refreshToken = this.getRefreshToken();
+    if (!refreshToken) return false;
+    return (await tryRefreshAccessToken(refreshToken)) !== null;
   }
 
   async get<T = unknown>(endpoint: string, options?: ApiRequestOptions): Promise<T> {

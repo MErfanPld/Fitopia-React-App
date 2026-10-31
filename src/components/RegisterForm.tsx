@@ -94,7 +94,7 @@ export function RegisterForm() {
           responseData?.refresh ||
           responseData?.refresh_token ||
           responseData?.refreshToken ||
-          "fallback_refresh_token";
+          "";
 
         if (token) {
           login(token, refresh, responseData, data.fullName);

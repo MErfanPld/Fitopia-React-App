@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { API_BASE_URL, API_ORIGIN, mediaUrl } from "../config";
+import { getFreshAccessToken } from "../utils/jwt";
 import {
   ArrowRight, Share2, MapPin, Clock, Star, Phone, Globe, Instagram,
   MessageCircle, Users, AlertCircle, ChevronLeft, ChevronRight, Check, Lock,
@@ -269,7 +270,7 @@ export function GymDetailPage() {
     if (!newComment.trim() || !gymId || commentSubmitting) return;
     setCommentSubmitting(true);
     try {
-      const token = localStorage.getItem("access") || localStorage.getItem("fitopia_auth_token") || "";
+      const token = (await getFreshAccessToken()) ?? "";
       const body = { comment: newComment.trim(), rating: commentRating, gym: Number(gymId) };
       let created: Record<string, unknown> | null = null;
       for (const url of [`${API_BASE_URL}/gym/${gymId}/reviews/`, `${API_BASE_URL}/gym/${gymId}/review/`]) {
@@ -286,6 +287,10 @@ export function GymDetailPage() {
           }
           if (res.ok) { created = await res.json(); break; }
         } catch { /* next */ }
+      }
+      if (!created) {
+        setToast({ message: "ثبت نظر انجام نشد؛ دوباره تلاش کنید", type: "error" });
+        return;
       }
       setComments((prev) => [{
         id: Number(created?.id ?? Date.now()),

@@ -128,20 +128,22 @@ export function clearAuthStorage(): void {
   });
 }
 
-export async function tryRefreshAccessToken(refreshToken: string): Promise<string | null> {
-  const paths = [
-    "/accounts/token/refresh/",
-    "/token/refresh/",
-    "/auth/token/refresh/",
-  ];
+const REFRESH_PATHS = [
+  "/accounts/token/refresh/",
+  "/token/refresh/",
+  "/auth/token/refresh/",
+];
 
-  for (const path of paths) {
+async function doRefresh(refreshToken: string): Promise<string | null> {
+  for (const path of REFRESH_PATHS) {
     try {
       const res = await fetch(`${API_BASE_URL}${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ refresh: refreshToken }),
       });
+      // Invalid/expired refresh token: other paths cannot succeed either.
+      if (res.status === 400 || res.status === 401) return null;
       if (!res.ok) continue;
       const data = await res.json();
       if (data?.access) {
@@ -162,9 +164,44 @@ export async function tryRefreshAccessToken(refreshToken: string): Promise<strin
   return null;
 }
 
+let refreshInFlight: Promise<string | null> | null = null;
+
+/**
+ * Refresh the access token. Concurrent callers (interceptors, ProtectedRoute,
+ * AuthContext) share one in-flight request so a rotated refresh token is never
+ * spent twice.
+ */
+export function tryRefreshAccessToken(refreshToken: string): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = doRefresh(refreshToken).finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
 export const AUTH_EXPIRED_EVENT = "fitopia:auth-expired";
 
 export function emitAuthExpired(): void {
   clearAuthStorage();
   window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
+}
+
+/**
+ * Returns a non-expired access token (refreshing if needed), or null after
+ * emitting the auth-expired event. Use before any authenticated request that
+ * does not go through apiClient.
+ */
+export async function getFreshAccessToken(): Promise<string | null> {
+  const token = getAccessTokenFromStorage();
+  if (token && !isAccessTokenExpired(token)) return token;
+
+  const refresh = getRefreshTokenFromStorage();
+  if (!refresh) {
+    emitAuthExpired();
+    return null;
+  }
+  const fresh = await tryRefreshAccessToken(refresh);
+  if (!fresh) emitAuthExpired();
+  return fresh;
 }

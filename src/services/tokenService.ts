@@ -1,16 +1,10 @@
 // src/services/tokenService.ts
 import type { Token } from "../types/token";
 import { API_BASE_URL } from "../config";
+import { getFreshAccessToken } from "../utils/jwt";
 
-const getAuthToken = (): string => {
-  return (
-    localStorage.getItem("accessToken") ||
-    localStorage.getItem("access") ||
-    localStorage.getItem("fitopia_auth_token") ||
-    localStorage.getItem("fitopia_access_token") ||
-    ""
-  );
-};
+/** Fresh (auto-refreshed) access token from either storage; "" if the session is gone. */
+const getAuthToken = async (): Promise<string> => (await getFreshAccessToken()) ?? "";
 
 export type TokenErrorCode =
   | "cooldown"
@@ -143,7 +137,7 @@ function unwrapToken(data: unknown): Token | null {
 
 export const tokenService = {
   async getMyTokens(): Promise<Token[]> {
-    const token = getAuthToken();
+    const token = await getAuthToken();
     const response = await fetch(`${API_BASE_URL}/tokens/my/`, {
       method: "GET",
       headers: {
@@ -160,7 +154,7 @@ export const tokenService = {
   },
 
   async getActiveToken(): Promise<Token | null> {
-    const token = getAuthToken();
+    const token = await getAuthToken();
     const response = await fetch(`${API_BASE_URL}/tokens/my/active/`, {
       method: "GET",
       headers: {
@@ -194,7 +188,7 @@ export const tokenService = {
   },
 
   async purchaseToken(gymId?: number | null): Promise<{ token: Token; status: number }> {
-    const token = getAuthToken();
+    const token = await getAuthToken();
     const body: Record<string, unknown> =
       gymId === undefined || gymId === null ? {} : { gym_id: gymId };
 

@@ -175,13 +175,14 @@ export default function GymMap() {
           type: "circle",
           source: accuracySourceId,
           paint: {
-            "circle-radius": {
-              stops: [
-                [10, 20],
-                [14, 60],
-                [16, 100],
-              ],
-            },
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              10, 20,
+              14, 60,
+              16, 100,
+            ],
             "circle-color": "#FF6A00",
             "circle-opacity": 0.08,
             "circle-stroke-width": 1,

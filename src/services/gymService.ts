@@ -1,9 +1,8 @@
 import { Gym } from "../types/gym";
 import { apiUrl } from "../config";
+import { getFreshAccessToken } from "../utils/jwt";
 
-const getAuthToken = (): string => {
-  return localStorage.getItem("access") || sessionStorage.getItem("access") || "";
-};
+const getAuthToken = async (): Promise<string> => (await getFreshAccessToken()) ?? "";
 
 const handleApiError = async (response: Response): Promise<never> => {
   let errorMessage = "مشکلی در ارتباط با سرور پیش آمده است.";
@@ -21,7 +20,7 @@ const handleApiError = async (response: Response): Promise<never> => {
 
 export const gymService = {
   async getNearbyGyms(lat: number, lon: number, radius: number = 10): Promise<Gym[]> {
-    const token = getAuthToken();
+    const token = await getAuthToken();
     const response = await fetch(
       apiUrl(`/gym/nearby/?lat=${lat}&lon=${lon}&radius=${radius}`),
       {
@@ -38,7 +37,7 @@ export const gymService = {
   },
 
   async getGymById(gymId: number): Promise<Gym> {
-    const token = getAuthToken();
+    const token = await getAuthToken();
     const response = await fetch(apiUrl(`/gym/${gymId}/`), {
       method: "GET",
       headers: {
@@ -52,7 +51,7 @@ export const gymService = {
   },
 
   async searchGyms(query: string): Promise<Gym[]> {
-    const token = getAuthToken();
+    const token = await getAuthToken();
     const response = await fetch(apiUrl(`/gym/search/?q=${encodeURIComponent(query)}`), {
       method: "GET",
       headers: {
