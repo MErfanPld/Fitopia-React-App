@@ -5,6 +5,7 @@ import { OfflineIndicator } from "./components/OfflineIndicator";
 import { MobileOnlyGate } from "./components/MobileOnlyGate";
 import { AddToHomeScreen } from "./components/AddToHomeScreen";
 import { PageLoader } from "./components/PageLoader";
+import { isEmbedded } from "./utils/embed";
 
 // Asynchronously load routes with named export resolution for optimal performance
 const HomePage = lazy(() => import("./pages/HomePage").then((module) => ({ default: module.HomePage })));
@@ -95,14 +96,19 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <MobileOnlyGate>
-          {/* 1. Global Offline Connectivity Tracker */}
-          <OfflineIndicator />
+          {/* Global chrome is skipped inside the map's gym-detail iframe (?embed=1) */}
+          {!isEmbedded() ? (
+            <>
+              {/* 1. Global Offline Connectivity Tracker */}
+              <OfflineIndicator />
 
-          {/* 2. Global Hot Service Worker Dynamic Updater Toast */}
-          <UpdatePrompt />
+              {/* 2. Global Hot Service Worker Dynamic Updater Toast */}
+              <UpdatePrompt />
 
-          {/* 3. Add to Home Screen banner + guide */}
-          <AddToHomeScreen />
+              {/* 3. Add to Home Screen banner + guide */}
+              <AddToHomeScreen />
+            </>
+          ) : null}
 
           {/* 4. Suspense Lazy Route Code Splitting Wrapper with Auth State Loading Barrier */}
           <AppContent />

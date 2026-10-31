@@ -71,3 +71,8 @@ Base: `VITE_API_BASE_URL` (پیش‌فرض `/api`؛ dev از طریق proxy وی
 ## تغییرات audit (ساختاری)
 - حذف `services/authService.ts` (بلااستفاده، endpointهای متفاوت) و فایل‌های Leaflet مرده در `components/GymMap/` (`FocusGym`, `GymInfoPopup`, `GymMarker`, `MapResizeFix`, `RecenterMap`, `popup.css`) که `react-leaflet`/`leaflet` را import می‌کردند ولی در dependencies نیستند و `tsc` را می‌شکستند. نقشه‌ی فعلی فقط Neshan MapLibre است.
 - `jwt.ts`: refresh واحد + `getFreshAccessToken`.
+
+## نقشه و حالت embed
+- `components/GymMap/MapSheet.tsx`: bottom sheet کشیدنی (snap: collapsed/half/full)؛ `GymMap.tsx` دو حالت `list` و `detail` دارد. حالت detail صفحه‌ی `/gym/:id?embed=1` را در iframe نشان می‌دهد.
+- `utils/embed.ts#isEmbedded()`: در حالت embed `App` بنرهای PWA/آفلاین را رندر نمی‌کند و `GymDetailPage` نوار پایین و دکمه‌ی بازگشت را پنهان می‌کند.
+- `BottomNavigation` پراپ `glass` دارد (فقط پیل موبایل؛ روی `/gym-map`).

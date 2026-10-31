@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { API_BASE_URL } from "../config";
+import { isEmbedded } from "../utils/embed";
 import {
   AUTH_EXPIRED_EVENT,
   clearAuthStorage,
@@ -137,7 +138,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         path !== "/register" &&
         path !== "/offline"
       ) {
-        window.location.replace("/welcome");
+        // Inside the map's gym-detail iframe, leave the whole app, not just the frame
+        (isEmbedded() && window.top ? window.top : window).location.replace("/welcome");
       }
     };
     window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);

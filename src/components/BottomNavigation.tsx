@@ -74,7 +74,7 @@ function isActive(match: NavItem["match"], pathname: string) {
   return match(pathname);
 }
 
-function MobileBottomNav() {
+function MobileBottomNav({ glass = false }: { glass?: boolean }) {
   const location = useLocation();
 
   return (
@@ -84,7 +84,11 @@ function MobileBottomNav() {
       aria-label="منوی اصلی"
     >
       <div
-        className="pointer-events-auto relative flex items-end justify-between w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] px-1.5 pb-1.5 rounded-full border border-white/[0.07] bg-[rgba(18,18,22,0.94)] shadow-[0_10px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
+        className={`pointer-events-auto relative flex items-end justify-between w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] px-1.5 pb-1.5 rounded-full border shadow-[0_10px_32px_rgba(0,0,0,0.45)] ${
+          glass
+            ? "border-white/[0.16] bg-[rgba(24,24,30,0.38)] backdrop-blur-xl backdrop-saturate-150"
+            : "border-white/[0.07] bg-[rgba(18,18,22,0.94)] backdrop-blur-md"
+        }`}
         role="list"
       >
         {primaryNav.map(({ id, to, label, icon: Icon, match, primary }) => {
@@ -419,10 +423,11 @@ function RailLink({
   );
 }
 
-export function BottomNavigation() {
+/** `glass`: translucent blurred mobile pill, used where the nav floats over a full-bleed map */
+export function BottomNavigation({ glass = false }: { glass?: boolean }) {
   return (
     <>
-      <MobileBottomNav />
+      <MobileBottomNav glass={glass} />
       <DesktopNavRail />
     </>
   );

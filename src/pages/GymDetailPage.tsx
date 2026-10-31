@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { API_BASE_URL, API_ORIGIN, mediaUrl } from "../config";
 import { getFreshAccessToken } from "../utils/jwt";
+import { isEmbedded } from "../utils/embed";
 import {
   ArrowRight, Share2, MapPin, Clock, Star, Phone, Globe, Instagram,
   MessageCircle, Users, AlertCircle, ChevronLeft, ChevronRight, Check, Lock,
@@ -263,7 +264,7 @@ export function GymDetailPage() {
       window.open(`https://www.google.com/maps?q=${gym.latitude},${gym.longitude}`, "_blank", "noopener,noreferrer");
       return;
     }
-    navigate("/gym-map");
+    if (!isEmbedded()) navigate("/gym-map");
   };
 
   const handleAddComment = async () => {
@@ -317,11 +318,12 @@ export function GymDetailPage() {
             <RefreshCw size={16} aria-hidden /> تلاش مجدد
           </button>
         </div>
-        <BottomNavigation />
+        {!isEmbedded() ? <BottomNavigation /> : null}
       </div>
     );
   }
 
+  const embedded = isEmbedded();
   const phoneDisplay = gym.phone ? toPersianDigits(gym.phone) : null;
   const phoneHref = gym.phone ? `tel:${String(gym.phone).replace(/\s/g, "")}` : null;
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
@@ -330,9 +332,13 @@ export function GymDetailPage() {
     <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#07070A]/88 backdrop-blur-md">
         <div className="home-shell home-pad flex items-center justify-between gap-3 py-2.5 pt-[max(0.5rem,env(safe-area-inset-top))]">
-          <button type="button" onClick={() => navigate(-1)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت">
-            <ArrowRight size={20} aria-hidden />
-          </button>
+          {embedded ? (
+            <span className="min-h-11 min-w-11" aria-hidden />
+          ) : (
+            <button type="button" onClick={() => navigate(-1)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت">
+              <ArrowRight size={20} aria-hidden />
+            </button>
+          )}
           <h1 className="min-w-0 flex-1 truncate text-center text-sm font-bold text-white/90">{gym.name}</h1>
           <button type="button" onClick={() => setShareOpen(true)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="اشتراک‌گذاری">
             <Share2 size={18} aria-hidden />
@@ -340,7 +346,7 @@ export function GymDetailPage() {
         </div>
       </header>
 
-      <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
+      <main className={`relative z-10 home-shell home-pad ${embedded ? "pb-6" : "pb-[calc(6.75rem+env(safe-area-inset-bottom))]"} md:pb-12`}>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 sm:gap-6 lg:max-w-4xl">
           <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216]">
             <div
@@ -739,7 +745,7 @@ export function GymDetailPage() {
       </BottomSheet>
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
-      <BottomNavigation />
+      {!embedded ? <BottomNavigation /> : null}
     </div>
   );
 }

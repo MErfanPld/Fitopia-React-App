@@ -30,7 +30,8 @@ import { formatPersianNumber } from "../utils/formatting";
 import { emitAuthExpired } from "../utils/jwt";
 
 interface ExpandedToken extends Token {
-  timeRemaining: string;
+  /** absolute expiry in ms (see expiryMs) */
+  expiresAt: number;
 }
 
 interface Gym {
@@ -51,19 +52,33 @@ interface Subscription {
   days_remaining: number;
 }
 
-function calculateTimeRemaining(validUntil: string): string {
-  try {
-    const now = new Date();
-    const expiryTime = new Date(validUntil);
-    const diff = expiryTime.getTime() - now.getTime();
-    if (diff <= 0) return "منقضی شده";
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-    return `${formatPersianNumber(hours)}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-  } catch {
-    return "—";
+/** Rule from product spec: after the gym confirms a token, a new one is blocked for 4 hours. Server stays the authority (cooldown error). */
+const COOLDOWN_MS = 4 * 60 * 60 * 1000;
+
+/** Absolute expiry (ms). Prefer the server countdown (no client-clock skew), else valid_until. */
+function expiryMs(token: Token): number {
+  if (typeof token.seconds_remaining === "number" && token.seconds_remaining >= 0) {
+    return Date.now() + token.seconds_remaining * 1000;
   }
+  const t = new Date(token.valid_until).getTime();
+  return Number.isFinite(t) ? t : 0;
+}
+
+/** Digit-for-digit conversion (keeps leading zeros and ":" — formatPersianNumber would parse it as a number) */
+function toFaDigits(v: string): string {
+  return v.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+}
+
+/** mm:ss (or h:mm:ss when ≥ 1h) in Persian digits */
+function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(sec).padStart(2, "0");
+  const txt = h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  return toFaDigits(txt);
 }
 
 function statusMeta(status: string) {
@@ -117,15 +132,19 @@ export function GymAccessTokenPage() {
   const [subscriptionInfo, setSubscriptionInfo] = useState<Subscription | null>(null);
   const [noSubscription, setNoSubscription] = useState(false);
   const [authExpired, setAuthExpired] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     // Once the subscription is confirmed active, later failures (e.g. /tokens/my/ 404) must not flip to "no subscription"
     let subscriptionConfirmed = false;
     try {
-      setLoading(true);
-      setError(null);
-      setNoSubscription(false);
-      setAuthExpired(false);
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+        setNoSubscription(false);
+        setAuthExpired(false);
+      }
       const subscription = await apiService.get<Subscription>("/subscriptions/my/");
       // Same eligibility rule as useUserSubscription: explicit is_active, else presence of tokens_remaining
       const isActive = subscription?.is_active ?? subscription?.tokens_remaining != null;
@@ -157,9 +176,17 @@ export function GymAccessTokenPage() {
       }
       const expanded: ExpandedToken[] = (tokens || []).map((token) => ({
         ...token,
-        timeRemaining: calculateTimeRemaining(token.valid_until),
+        expiresAt: expiryMs(token),
       }));
-      const active = expanded.find((t) => t.status === "active" && t.is_valid) || null;
+      // is_valid may be absent in the payload; only an explicit false disqualifies a token
+      const active =
+        expanded.find((t) => t.status === "active" && t.is_valid !== false && t.expiresAt > Date.now()) || null;
+      // 4h cooldown starts when the gym confirmed (used_at) the most recent token
+      const lastUsed = expanded
+        .map((t) => (t.used_at ? new Date(t.used_at).getTime() : NaN))
+        .filter((t) => Number.isFinite(t))
+        .sort((x, y) => y - x)[0];
+      setCooldownUntil(lastUsed && lastUsed + COOLDOWN_MS > Date.now() ? lastUsed + COOLDOWN_MS : null);
       const past = expanded
         .filter((t) => t.status !== "active")
         .sort((a, b) => new Date(b.issued_at).getTime() - new Date(a.issued_at).getTime())
@@ -167,6 +194,7 @@ export function GymAccessTokenPage() {
       setActiveToken(active);
       setPastTokens(past);
     } catch (err: unknown) {
+      if (silent) return; // background refresh: keep the current UI
       if (!subscriptionConfirmed && isNoSubErr(err)) {
         // 404 / «اشتراک فعالی ندارید» = definitively no subscription
         setNoSubscription(true);
@@ -181,20 +209,42 @@ export function GymAccessTokenPage() {
         setError((err as { message?: string })?.message || "خطا در بارگذاری اطلاعات");
       }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
+  // Initial load (also runs again when the user navigates away and comes back → token stays visible)
   useEffect(() => {
     document.title = "FITOPIA | اعتبار ورود";
     loadData();
-    const interval = window.setInterval(() => {
-      setActiveToken((prev) =>
-        prev ? { ...prev, timeRemaining: calculateTimeRemaining(prev.valid_until) } : null,
-      );
-    }, 10000);
-    return () => window.clearInterval(interval);
   }, [loadData]);
+
+  // Tick every second only while something is counting down
+  const counting = activeToken !== null || cooldownUntil !== null;
+  useEffect(() => {
+    if (!counting) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [counting]);
+
+  // Token expired locally → resync with the server
+  useEffect(() => {
+    if (activeToken && activeToken.expiresAt <= now) {
+      setActiveToken(null);
+      loadData(true);
+    }
+    if (cooldownUntil !== null && cooldownUntil <= now) setCooldownUntil(null);
+  }, [now, activeToken, cooldownUntil, loadData]);
+
+  // While a token waits for the gym's confirmation, poll quietly to notice it (starts the cooldown)
+  const hasActiveToken = activeToken !== null;
+  useEffect(() => {
+    if (!hasActiveToken) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") loadData(true);
+    }, 15000);
+    return () => window.clearInterval(id);
+  }, [hasActiveToken, loadData]);
 
   useEffect(() => {
     if (!showQRModal && !showCopyModal) return;
@@ -233,14 +283,19 @@ export function GymAccessTokenPage() {
         }
       }
       if (!newToken) throw new Error("پاسخ نامعتبر از سرور");
-      const expanded: ExpandedToken = {
-        ...newToken,
-        timeRemaining: calculateTimeRemaining(newToken.valid_until),
-      };
+      const expanded: ExpandedToken = { ...newToken, expiresAt: expiryMs(newToken) };
       setActiveToken(expanded);
-      // credits decrease only after gym confirms (server)
-      setShowQRModal(true);
+      setNow(Date.now());
+      // Credits are NOT changed locally: the server decrements only after the gym confirms.
     } catch (err: unknown) {
+      if (err instanceof TokenRequestError && err.code === "cooldown") {
+        const until = err.unlock_at
+          ? new Date(err.unlock_at).getTime()
+          : err.seconds_remaining != null
+            ? Date.now() + err.seconds_remaining * 1000
+            : NaN;
+        if (Number.isFinite(until)) setCooldownUntil(until);
+      }
       const msg = err instanceof Error ? err.message : "خطا در دریافت اعتبار";
       setError(msg);
     } finally {
@@ -271,7 +326,9 @@ export function GymAccessTokenPage() {
   };
 
   const remaining = subscriptionInfo?.tokens_remaining ?? 0;
-  const canGenerate = remaining > 0 && !activeToken && !requesting;
+  const cooldownMs = cooldownUntil !== null ? cooldownUntil - now : 0;
+  const inCooldown = cooldownMs > 0;
+  const canGenerate = remaining > 0 && !activeToken && !requesting && !inCooldown;
 
   return (
     <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
@@ -286,7 +343,7 @@ export function GymAccessTokenPage() {
               <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">اعتبار ورود</h1>
               <p className="text-[11px] sm:text-xs text-white/45 mt-0.5 truncate">یک اعتبار برای همه باشگاه‌های قابل دسترس</p>
             </div>
-            <button type="button" onClick={loadData} disabled={loading} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/80 disabled:opacity-50 hover:bg-white/[0.08] transition-colors" aria-label="بروزرسانی">
+            <button type="button" onClick={() => loadData()} disabled={loading} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/80 disabled:opacity-50 hover:bg-white/[0.08] transition-colors" aria-label="بروزرسانی">
               <RefreshCw size={18} className={loading ? "animate-spin" : ""} aria-hidden />
             </button>
           </div>
@@ -337,7 +394,7 @@ export function GymAccessTokenPage() {
               <AlertCircle className="mx-auto h-10 w-10 text-red-300/80" aria-hidden />
               <p className="text-sm font-semibold text-white">{error}</p>
               <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-2 pt-1">
-                <button type="button" onClick={loadData} className="btn btn-primary min-h-12 px-5 text-sm inline-flex items-center justify-center gap-2">
+                <button type="button" onClick={() => loadData()} className="btn btn-primary min-h-12 px-5 text-sm inline-flex items-center justify-center gap-2">
                   <RefreshCw size={16} aria-hidden /> تلاش مجدد
                 </button>
                 <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80">
@@ -348,8 +405,7 @@ export function GymAccessTokenPage() {
           ) : null}
 
           {!loading && subscriptionInfo ? (
-            <section className="relative overflow-hidden rounded-2xl border border-primary/35 bg-gradient-to-br from-primary/[0.14] via-[#141418] to-[#101014] p-4 sm:p-5">
-              <div aria-hidden className="pointer-events-none absolute -left-8 -top-8 h-28 w-28 rounded-full bg-primary/25 blur-3xl" />
+            <section className="relative overflow-hidden rounded-2xl p-1 sm:p-2">
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
                   <Ticket size={12} aria-hidden />
@@ -362,15 +418,15 @@ export function GymAccessTokenPage() {
                 ) : null}
               </div>
               <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-                <div className="rounded-xl bg-black/30 border border-white/[0.06] px-2 py-3 text-center">
+                <div className="rounded-xl bg-white/[0.04] px-2 py-3 text-center">
                   <p className="text-[10px] sm:text-[11px] text-white/45">باقی‌مانده</p>
                   <p className="mt-1 text-xl sm:text-2xl font-black text-primary tabular-nums">{formatPersianNumber(subscriptionInfo.tokens_remaining ?? 0)}</p>
                 </div>
-                <div className="rounded-xl bg-black/30 border border-white/[0.06] px-2 py-3 text-center">
+                <div className="rounded-xl bg-white/[0.04] px-2 py-3 text-center">
                   <p className="text-[10px] sm:text-[11px] text-white/45">مصرف‌شده</p>
                   <p className="mt-1 text-xl sm:text-2xl font-black text-white tabular-nums">{formatPersianNumber(subscriptionInfo.tokens_used ?? 0)}</p>
                 </div>
-                <div className="rounded-xl bg-black/30 border border-white/[0.06] px-2 py-3 text-center">
+                <div className="rounded-xl bg-white/[0.04] px-2 py-3 text-center">
                   <p className="text-[10px] sm:text-[11px] text-white/45">کل اعتبار</p>
                   <p className="mt-1 text-xl sm:text-2xl font-black text-white tabular-nums">{formatPersianNumber(subscriptionInfo.tokens_total ?? 0)}</p>
                 </div>
@@ -378,7 +434,7 @@ export function GymAccessTokenPage() {
               <button
                 type="button"
                 onClick={() => navigate("/subscriptions")}
-                className="relative z-10 mt-4 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/15 px-4 text-sm font-bold text-primary hover:bg-primary/25 active:scale-[0.98] transition-all"
+                className="relative z-10 mt-4 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-primary/15 px-4 text-sm font-bold text-primary hover:bg-primary/25 active:scale-[0.98] transition-all"
               >
                 <CreditCard size={18} aria-hidden />
                 مشاهده پلن‌ها
@@ -400,24 +456,33 @@ export function GymAccessTokenPage() {
                 <article className="rounded-2xl border border-emerald-500/35 bg-gradient-to-b from-emerald-500/[0.08] to-[#121216] p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden /> اعتبار فعال
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden /> در انتظار تأیید باشگاه
                     </span>
-                    <span className="font-mono text-xs sm:text-sm text-white/75 tabular-nums" dir="ltr">{activeToken.timeRemaining}</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-sm font-bold text-white/85 tabular-nums" dir="ltr" aria-label="زمان باقی‌مانده اعتبار">
+                      <Clock size={13} aria-hidden /> {formatCountdown(activeToken.expiresAt - now)}
+                    </span>
                   </div>
-                  <p className="text-[12px] text-white/50 text-center leading-relaxed px-2">این اعتبار در همه باشگاه‌های قابل دسترس شما معتبر است</p>
-                  <div className="flex items-center gap-2 rounded-xl bg-black/40 border border-white/[0.08] px-3 py-3">
-                    <code className="flex-1 min-w-0 truncate text-sm sm:text-base font-mono text-white text-left tracking-wide" dir="ltr">{activeToken.token_code}</code>
-                    <button type="button" onClick={() => setShowCopyModal(true)} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-primary hover:bg-white/5 transition-colors" aria-label="کپی اعتبار">
-                      <Copy size={18} aria-hidden />
-                    </button>
+                  <div className="rounded-2xl bg-black/40 border border-white/[0.08] px-3 py-5 text-center">
+                    <p className="text-[11px] text-white/45 mb-2">کد اعتبار شما</p>
+                    <code className="block text-4xl sm:text-5xl font-black font-mono text-white tracking-[0.35em] ps-[0.35em]" dir="ltr" aria-label={`کد ${activeToken.token_code}`}>{toFaDigits(activeToken.token_code)}</code>
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button type="button" onClick={() => setShowQRModal(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-black shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform">
-                      <QrCode size={18} aria-hidden /> نمایش QR
+                  <p className="text-[12px] text-white/50 text-center leading-relaxed px-2">
+                    این کد را به باشگاه‌دار بدهید. تا زمانی که باشگاه تأیید نکند، از تعداد اعتبار شما کم نمی‌شود. این کد تا پایان زمان بالا معتبر است.
+                  </p>
+                  <div className={`grid gap-2.5 ${activeToken.qr_code ? "grid-cols-3" : "grid-cols-1"}`}>
+                    <button type="button" onClick={() => setShowCopyModal(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-black shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform">
+                      <Copy size={18} aria-hidden /> کپی کد
                     </button>
-                    <button type="button" onClick={() => downloadQr(activeToken)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85 hover:bg-white/[0.08] transition-colors">
-                      <Download size={18} aria-hidden /> دانلود
-                    </button>
+                    {activeToken.qr_code ? (
+                      <>
+                        <button type="button" onClick={() => setShowQRModal(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85">
+                          <QrCode size={18} aria-hidden /> QR
+                        </button>
+                        <button type="button" onClick={() => downloadQr(activeToken)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85" aria-label="دانلود QR">
+                          <Download size={18} aria-hidden />
+                        </button>
+                      </>
+                    ) : null}
                   </div>
                 </article>
               ) : (
@@ -427,10 +492,15 @@ export function GymAccessTokenPage() {
                   </div>
                   <div className="space-y-1.5 px-1">
                     <h2 className="text-base sm:text-lg font-extrabold text-white">صدور اعتبار ورود</h2>
-                    <p className="text-xs sm:text-[13px] text-white/50 leading-relaxed max-w-sm mx-auto">یک اعتبار صادر می‌شود و در همه باشگاه‌های اشتراک شما قابل استفاده است.</p>
+                    <p className="text-xs sm:text-[13px] text-white/50 leading-relaxed max-w-sm mx-auto">با زدن دکمه، یک کد اعتبار ۱۵ دقیقه‌ای صادر می‌شود. پس از تأیید باشگاه، تا ۴ ساعت نمی‌توانید کد جدید بگیرید.</p>
+                    {inCooldown ? (
+                      <p className="text-xs font-bold text-amber-300 tabular-nums" role="status">
+                        دریافت بعدی تا <span dir="ltr">{formatCountdown(cooldownMs)}</span> دیگر
+                      </p>
+                    ) : null}
                   </div>
                   <button type="button" onClick={requestUniversalToken} disabled={!canGenerate} className="btn btn-primary w-full min-h-14 text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 disabled:opacity-45 shadow-lg shadow-primary/20">
-                    {requesting ? (<><Loader2 size={20} className="animate-spin" aria-hidden /> در حال صدور…</>) : remaining <= 0 ? ("اعتبار باقی‌مانده ندارید") : (<><Ticket size={20} aria-hidden /> صدور اعتبار ورود</>)}
+                    {requesting ? (<><Loader2 size={20} className="animate-spin" aria-hidden /> در حال صدور…</>) : inCooldown ? ("در بازه‌ی انتظار ۴ ساعته") : remaining <= 0 ? ("اعتبار باقی‌مانده ندارید") : (<><Ticket size={20} aria-hidden /> دریافت کد اعتبار</>)}
                   </button>
                 </article>
               )}
@@ -438,7 +508,7 @@ export function GymAccessTokenPage() {
           ) : null}
 
           {!loading && subscriptionInfo ? (
-            <section className="rounded-2xl border border-white/[0.08] bg-[#121216] p-4">
+            <section className="rounded-2xl p-1 sm:p-2">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <h3 className="text-sm font-bold text-white">باشگاه‌های قابل دسترس</h3>
                 <span className="text-[11px] text-white/45">{accessibleGyms.length > 0 ? `${formatPersianNumber(accessibleGyms.length)} باشگاه` : "—"}</span>
@@ -448,14 +518,14 @@ export function GymAccessTokenPage() {
               ) : (
                 <ul className="space-y-2 max-h-40 overflow-y-auto">
                   {accessibleGyms.slice(0, 8).map((g) => (
-                    <li key={g.id} className="flex items-center gap-2 rounded-xl bg-black/25 border border-white/[0.05] px-3 py-2">
+                    <li key={g.id} className="flex items-center gap-2 rounded-xl bg-white/[0.04] px-3 py-2">
                       <Building2 size={14} className="text-primary shrink-0" aria-hidden />
                       <span className="text-xs text-white/85 truncate">{g.name}</span>
                     </li>
                   ))}
                 </ul>
               )}
-              <button type="button" onClick={() => navigate("/gym/all?access=mine")} className="mt-3 w-full min-h-11 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white/80 hover:bg-white/[0.07] transition-colors inline-flex items-center justify-center gap-1.5">
+              <button type="button" onClick={() => navigate("/gym/all?access=mine")} className="mt-3 w-full min-h-11 rounded-xl bg-white/[0.05] text-xs font-semibold text-white/80 hover:bg-white/[0.07] transition-colors inline-flex items-center justify-center gap-1.5">
                 مشاهده همه <ChevronLeft size={14} aria-hidden />
               </button>
             </section>
@@ -469,7 +539,7 @@ export function GymAccessTokenPage() {
                   const meta = statusMeta(t.status);
                   const StatusIcon = meta.Icon;
                   return (
-                    <li key={t.id} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#121216] px-3.5 py-3">
+                    <li key={t.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3.5 py-3">
                       <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.className}`}>
                         <StatusIcon size={11} aria-hidden />
                         {meta.label}

@@ -1,5 +1,5 @@
 /**
- * Full-screen nearby gym map — bottom nav only (no header)
+ * Full-bleed nearby gym map — glass bottom nav floats over the map (no header)
  * Route: /gym-map
  */
 
@@ -14,16 +14,16 @@ export function GymMapPage() {
 
   return (
     <div className="home-with-rail relative bg-[#07070A]">
-      {/* Full viewport under status bar; clear floating bottom nav */}
+      {/* Full-bleed map down to the screen bottom; the glass nav floats over it */}
       <main
-        className="fixed inset-0 z-0 pt-[env(safe-area-inset-top,0px)] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-4"
+        className="fixed inset-0 z-0 pt-[env(safe-area-inset-top,0px)]"
         style={{ boxSizing: "border-box" }}
       >
         <div className="relative h-full w-full overflow-hidden">
           <GymMap />
         </div>
       </main>
-      <BottomNavigation />
+      <BottomNavigation glass />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Nearby gyms map — Neshan MapLibre + markers + collapsible nearby panel
+ * Nearby gyms map — Neshan MapLibre + markers + draggable bottom sheet (list ⇄ gym detail iframe)
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,12 +16,16 @@ import {
   Search,
   X,
   Star,
+  ArrowRight,
+  ExternalLink,
+  Loader2,
 } from "lucide-react";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyGyms } from "../../hooks/useNearbyGyms";
 import type { Gym } from "../../types/gym";
 import { NESHAN_API_KEY, NESHAN_MAP_STYLE } from "../../config";
 import GymListView from "./GymListView";
+import MapSheet, { snapHeight, type SheetSnap } from "./MapSheet";
 import "./styles.css";
 
 function gymPinHtml(gym: Gym, highlighted: boolean): string {
@@ -39,16 +43,6 @@ function gymPinHtml(gym: Gym, highlighted: boolean): string {
     </div>`;
 }
 
-/** Gym data comes from the API and is injected via setHTML — always escape it. */
-function esc(v: unknown): string {
-  return String(v ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 /** Normalize Persian/Arabic variants and digits so search matches either spelling. */
 function normalizeFa(v: string): string {
   return v
@@ -62,35 +56,6 @@ function normalizeFa(v: string): string {
 
 function userDotHtml(): string {
   return `<div class="user-dot-wrap"><div class="user-dot-pulse"></div><div class="user-dot"></div></div>`;
-}
-
-function popupHtml(gym: Gym): string {
-  const score =
-    typeof gym.popularity_score === "number" && Number.isFinite(gym.popularity_score)
-      ? gym.popularity_score.toFixed(1)
-      : "";
-  const img = gym.cover_image
-    ? `<img src="${esc(gym.cover_image)}" alt="" class="fgp__img" loading="lazy" onerror="this.style.display='none'"/>`
-    : `<div class="fgp__img fgp__img--ph"></div>`;
-  return `
-    <div class="fgp" dir="rtl">
-      <div class="fgp__cover">
-        ${img}
-        <div class="fgp__cover-fade"></div>
-        ${gym.is_popular ? '<span class="fgp__badge">محبوب</span>' : ""}
-        ${score ? `<span class="fgp__score">★ ${score}</span>` : ""}
-      </div>
-      <div class="fgp__body">
-        <h3 class="fgp__name">${esc(gym.name)}</h3>
-        ${gym.address ? `<p class="fgp__row"><span>${esc(gym.address)}</span></p>` : ""}
-        ${gym.working_hours ? `<p class="fgp__row"><span>${esc(gym.working_hours)}</span></p>` : ""}
-        ${gym.phone ? `<p class="fgp__row"><span dir="ltr">${esc(gym.phone)}</span></p>` : ""}
-        <div class="fgp__actions">
-          <button type="button" class="fgp__cta" data-gym-id="${esc(gym.id)}">مشاهده باشگاه</button>
-          ${gym.phone ? `<a href="tel:${esc(String(gym.phone).replace(/\s/g, ""))}" class="fgp__call">تماس</a>` : ""}
-        </div>
-      </div>
-    </div>`;
 }
 
 export default function GymMap() {
@@ -108,9 +73,15 @@ export default function GymMap() {
     location.lon,
   );
 
-  // Hidden by default — user opens when needed
-  const [panel, setPanel] = useState<"collapsed" | "half" | "full">("collapsed");
+  // Sheet: "list" of nearby gyms, or "detail" (gym detail page in an iframe). Hidden by default.
+  const [snap, setSnap] = useState<SheetSnap>("collapsed");
+  const [mode, setMode] = useState<"list" | "detail">("list");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [sheetPx, setSheetPx] = useState(0);
+  const [shellH, setShellH] = useState(0);
+  const [frameLoaded, setFrameLoaded] = useState(false);
+  const [locHint, setLocHint] = useState<string | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const [query, setQuery] = useState("");
   const [onlyPopular, setOnlyPopular] = useState(false);
   const [mapReady, setMapReady] = useState(false);
@@ -147,18 +118,31 @@ export default function GymMap() {
     refetch();
   };
 
-  const handleLocate = () => {
-    retryLocation();
-    const map = mapRef.current;
-    if (map) {
-      map.flyTo({ center, zoom: 14, essential: true });
+  /** "موقعیت من": (re)request geolocation permission, then fly to the user */
+  const handleLocate = async () => {
+    setLocHint(null);
+    try {
+      const status = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
+      if (status?.state === "denied") {
+        setLocHint("دسترسی موقعیت در مرورگر مسدود است. از تنظیمات سایت (آیکن قفل کنار آدرس) آن را مجاز کنید.");
+      }
+    } catch {
+      /* Permissions API unavailable — the request below still prompts where supported */
     }
+    retryLocation(); // triggers navigator.geolocation.getCurrentPosition → browser permission prompt
+    mapRef.current?.flyTo({ center, zoom: 14, essential: true });
   };
 
-  const onSelectGym = useCallback(
+  const gymById = useCallback((id: number | null) => gyms.find((g) => g.id === id) ?? null, [gyms]);
+  const selectedGym = gymById(selectedId);
+
+  /** Select a gym: highlight it, center it above the sheet, and show its detail page in the sheet */
+  const openDetail = useCallback(
     (gym: Gym) => {
+      setFrameLoaded(false);
       setSelectedId(gym.id);
-      if (panel === "collapsed") setPanel("half");
+      setMode("detail");
+      setSnap((p) => (p === "collapsed" ? "half" : p));
       const map = mapRef.current;
       if (
         map &&
@@ -169,18 +153,52 @@ export default function GymMap() {
         map.flyTo({
           center: [gym.longitude, gym.latitude],
           zoom: Math.max(map.getZoom(), 15),
+          padding: { bottom: Math.round(snapHeight("half", shellH)), top: 0, left: 0, right: 0 },
           essential: true,
         });
-        const marker = gymMarkersRef.current.get(gym.id);
-        if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup();
       }
     },
-    [panel],
+    [shellH],
   );
+  const openDetailRef = useRef(openDetail);
+  openDetailRef.current = openDetail;
 
-  const openPanel = () => setPanel("half");
-  const closePanel = () => setPanel("collapsed");
-  const expandPanel = () => setPanel((p) => (p === "half" ? "full" : "half"));
+  const backToList = () => {
+    setMode("list");
+    setSelectedId(null);
+    mapRef.current?.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 });
+  };
+
+  const onSheetSnap = (next: SheetSnap) => {
+    setSnap(next);
+    if (next === "collapsed" && mode === "detail") backToList();
+  };
+
+  const openList = () => {
+    setMode("list");
+    setSnap("half");
+  };
+
+  useEffect(() => {
+    if (mode !== "detail") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") backToList();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+
+  // Track the map shell height (sheet sizes are fractions of it)
+  useEffect(() => {
+    const el = shellRef.current;
+    if (!el) return;
+    const update = () => setShellH(el.clientHeight);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -243,19 +261,9 @@ export default function GymMap() {
       }
     });
 
-    const onClick = (e: MouseEvent) => {
-      const t = e.target as HTMLElement | null;
-      const btn = t?.closest?.("[data-gym-id]") as HTMLElement | null;
-      if (!btn) return;
-      const id = btn.getAttribute("data-gym-id");
-      if (id) navigate(`/gym/${id}`);
-    };
-    containerRef.current.addEventListener("click", onClick);
-
     mapRef.current = map;
 
     return () => {
-      containerRef.current?.removeEventListener("click", onClick);
       userMarkerRef.current?.remove();
       gymMarkersRef.current.forEach((m) => m.remove());
       gymMarkersRef.current.clear();
@@ -270,7 +278,7 @@ export default function GymMap() {
     if (!map) return;
     const t = window.setTimeout(() => map.resize(), 280);
     return () => window.clearTimeout(t);
-  }, [panel]);
+  }, [snap]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -337,12 +345,7 @@ export default function GymMap() {
         el.setAttribute("aria-label", `باشگاه ${gym.name}`);
         const activate = (ev: Event) => {
           ev.stopPropagation();
-          // Keep the sheet as the user left it so the popup stays visible on small screens
-          setSelectedId(gym.id);
-          const m = mapRef.current;
-          const mk = gymMarkersRef.current.get(gym.id);
-          if (m) m.flyTo({ center: [gym.longitude, gym.latitude], zoom: Math.max(m.getZoom(), 15), essential: true });
-          if (mk && !mk.getPopup()?.isOpen()) mk.togglePopup();
+          openDetailRef.current(gym);
         };
         el.addEventListener("click", activate);
         el.addEventListener("keydown", (ev) => {
@@ -354,14 +357,6 @@ export default function GymMap() {
 
         marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
           .setLngLat([gym.longitude, gym.latitude])
-          .setPopup(
-            new maplibregl.Popup({
-              offset: 28,
-              maxWidth: "300px",
-              className: "fitopia-gym-popup",
-              closeButton: true,
-            }).setHTML(popupHtml(gym)),
-          )
           .addTo(map);
 
         gymMarkersRef.current.set(gym.id, marker);
@@ -383,7 +378,7 @@ export default function GymMap() {
   const missingKey = !NESHAN_API_KEY;
 
   return (
-    <div className={`gym-map-shell panel-${panel}`}>
+    <div ref={shellRef} className="gym-map-shell">
       {locLoading ? (
         <div className="gym-map-loading">
           <div className="fitopia-loader-ring" aria-label="در حال دریافت موقعیت" />
@@ -424,7 +419,7 @@ export default function GymMap() {
           </div>
         ) : null}
 
-        <div className="gym-map-top">
+        <div className="gym-map-top" hidden={mode === "detail"}>
           <div className="gym-map-status">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -491,15 +486,26 @@ export default function GymMap() {
           </div>
         </div>
 
-        <div className="gym-map-fabs">
+        <div
+          className={`gym-map-fabs ${snap === "full" ? "is-hidden" : ""}`}
+          style={{
+            bottom:
+              sheetPx > 0
+                ? `calc(${sheetPx}px + 0.75rem)`
+                : "calc(9.25rem + env(safe-area-inset-bottom, 0px))",
+          }}
+        >
+          {locHint ? (
+            <p className="gym-map-hint" role="status">{locHint}</p>
+          ) : null}
           <button
             type="button"
             onClick={handleLocate}
-            className="gym-map-fab gym-map-fab--primary"
-            aria-label="موقعیت من"
+            className="gym-map-locate"
             disabled={missingKey}
           >
-            <Crosshair size={18} aria-hidden />
+            <Crosshair size={16} aria-hidden />
+            موقعیت من
           </button>
           <button
             type="button"
@@ -509,28 +515,18 @@ export default function GymMap() {
           >
             <RefreshCcw size={17} aria-hidden />
           </button>
-          {panel === "collapsed" ? (
-            <button
-              type="button"
-              onClick={openPanel}
-              className="gym-map-fab gym-map-fab--list"
-              aria-label="باشگاه‌های نزدیک"
-            >
-              <List size={17} aria-hidden />
-            </button>
-          ) : null}
         </div>
       </div>
 
-      {/* Collapsed = only a thin open chip; expanded = sheet */}
-      {panel === "collapsed" ? (
+      {snap === "collapsed" ? (
         <button
           type="button"
           className="nearby-chip"
-          onClick={openPanel}
+          onClick={openList}
           aria-label="باز کردن باشگاه‌های نزدیک"
         >
           <span className="nearby-chip__grip" />
+          <List size={15} aria-hidden />
           <span className="nearby-chip__label">
             باشگاه‌های نزدیک
             {!gymsLoading && gyms.length > 0
@@ -539,53 +535,68 @@ export default function GymMap() {
           </span>
           <ChevronUp size={16} aria-hidden />
         </button>
-      ) : (
-        <section
-          className={`nearby-panel nearby-panel--${panel}`}
-          aria-label="باشگاه‌های نزدیک"
-        >
-          <div className="nearby-panel__handle-row">
-            <button
-              type="button"
-              className="nearby-panel__handle"
-              onClick={closePanel}
-              aria-label="بستن پنل"
-            >
-              <span className="nearby-panel__grip" />
-            </button>
-            <div className="nearby-panel__head">
-              <button
-                type="button"
-                onClick={expandPanel}
-                className="nearby-panel__chev"
-                aria-label={panel === "full" ? "کوچک کردن" : "بزرگ کردن"}
-              >
-                <ChevronUp
-                  size={18}
-                  className={panel === "full" ? "rotate-180" : ""}
-                  aria-hidden
-                />
+      ) : null}
+
+      <MapSheet
+        snap={snap}
+        onSnap={onSheetSnap}
+        containerHeight={shellH}
+        onHeightChange={setSheetPx}
+        label={mode === "detail" ? "جزئیات باشگاه" : "باشگاه‌های نزدیک"}
+        header={
+          mode === "detail" ? (
+            <>
+              <button type="button" className="nearby-panel__chev" onClick={backToList} aria-label="بازگشت به لیست باشگاه‌ها">
+                <ArrowRight size={18} aria-hidden />
               </button>
+              <div className="min-w-0 flex-1 text-right">
+                <h2 className="truncate text-sm font-extrabold text-white">{selectedGym?.name || "جزئیات باشگاه"}</h2>
+                <p className="text-[11px] text-white/40">جزئیات باشگاه</p>
+              </div>
+              {selectedId !== null ? (
+                <button
+                  type="button"
+                  className="nearby-panel__chev"
+                  onClick={() => navigate(`/gym/${selectedId}`)}
+                  aria-label="باز کردن صفحه کامل باشگاه"
+                >
+                  <ExternalLink size={16} aria-hidden />
+                </button>
+              ) : null}
+            </>
+          ) : (
+            <>
               <div className="min-w-0 flex-1 text-right">
                 <h2 className="text-sm font-extrabold text-white">باشگاه‌های نزدیک</h2>
                 <p className="text-[11px] text-white/40">
-                  {gymsLoading
-                    ? "در حال بارگذاری…"
-                    : `${visibleGyms.length.toLocaleString("fa-IR")} مورد`}
+                  {gymsLoading ? "در حال بارگذاری…" : `${visibleGyms.length.toLocaleString("fa-IR")} مورد`}
                 </p>
               </div>
-              <button
-                type="button"
-                className="nearby-panel__close"
-                onClick={closePanel}
-                aria-label="بستن"
-              >
+              <button type="button" className="nearby-panel__close" onClick={() => onSheetSnap("collapsed")} aria-label="بستن">
                 بستن
               </button>
-            </div>
+            </>
+          )
+        }
+      >
+        {mode === "detail" && selectedId !== null ? (
+          <div className="map-sheet__frame-wrap">
+            {!frameLoaded ? (
+              <div className="map-sheet__frame-loading" aria-busy="true">
+                <Loader2 size={22} className="animate-spin text-primary" aria-hidden />
+                <span className="text-xs text-white/60">در حال بارگذاری جزئیات…</span>
+              </div>
+            ) : null}
+            <iframe
+              key={selectedId}
+              title={selectedGym ? `جزئیات ${selectedGym.name}` : "جزئیات باشگاه"}
+              src={`/gym/${selectedId}?embed=1`}
+              className="map-sheet__frame"
+              onLoad={() => setFrameLoaded(true)}
+            />
           </div>
-
-          <div className="nearby-panel__body">
+        ) : (
+          <div className="map-sheet__list">
             <GymListView
               gyms={visibleGyms}
               loading={gymsLoading}
@@ -593,12 +604,12 @@ export default function GymMap() {
               onClearFilters={clearFilters}
               error={gymsError}
               onRetry={handleRetry}
-              onSelectGym={onSelectGym}
+              onSelectGym={openDetail}
               selectedId={selectedId}
             />
           </div>
-        </section>
-      )}
+        )}
+      </MapSheet>
     </div>
   );
 }
