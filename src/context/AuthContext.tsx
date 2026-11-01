@@ -136,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         path !== "/welcome" &&
         path !== "/login" &&
         path !== "/register" &&
+        path !== "/forgot-password" &&
         path !== "/offline"
       ) {
         // Inside the map's gym-detail iframe, leave the whole app, not just the frame

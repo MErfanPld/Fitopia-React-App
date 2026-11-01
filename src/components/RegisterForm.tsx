@@ -1,320 +1,341 @@
-import { useState, useEffect } from "react";
+/**
+ * Registration — two steps:
+ *  1) phone → POST /accounts/otp/send/ {phone_number, purpose:"register"}
+ *  2) 5-digit code + profile → POST /accounts/register/ → { tokens, user } (201)
+ * Password is optional (≥ 8 chars). Without a password the user signs in with an SMS code.
+ */
+
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { FormInput } from "./FormInput";
 import { PasswordInput } from "./PasswordInput";
 import { SubmitButton } from "./SubmitButton";
-import { Smartphone, User, Sparkles, AlertCircle } from "lucide-react";
+import { OtpVerifyPanel } from "./auth/OtpVerifyPanel";
+import { Smartphone, User, AlertCircle } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { apiUrl } from "../config";
+import { useOtpTimers } from "../hooks/useOtpTimers";
+import { authApi, AuthApiError, describeAuthError, isOtpCodeError } from "../services/authApi";
+import { OTP_LENGTH, normalizeIranMobile, toLatinDigits } from "../utils/phone";
+
+const MAX_OTP_ATTEMPTS = 5;
 
 interface RegisterFormValues {
   fullName: string;
   username: string;
-  phoneNumber: string;
   gender: "male" | "female" | "";
-  password?: string;
-  confirmPassword?: string;
+  password: string;
+  confirmPassword: string;
   terms: boolean;
 }
 
 export function RegisterForm() {
   const navigate = useNavigate();
   const { login } = useAuth();
+
+  const [step, setStep] = useState<"phone" | "details">("phone");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [phone, setPhone] = useState(""); // normalized 09xxxxxxxxx
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [phoneTaken, setPhoneTaken] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const [otp, setOtp] = useState("");
+  const [attempts, setAttempts] = useState(0);
+  const timers = useOtpTimers();
+
   const [isLoading, setIsLoading] = useState(false);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState<number>(8);
 
   const {
     register,
     handleSubmit,
     watch,
+    setError,
     formState: { errors, isValid },
-    reset,
   } = useForm<RegisterFormValues>({
     mode: "onTouched",
-    defaultValues: {
-      fullName: "",
-      username: "",
-      phoneNumber: "",
-      gender: "",
-      password: "",
-      confirmPassword: "",
-      terms: false,
-    },
+    defaultValues: { fullName: "", username: "", gender: "", password: "", confirmPassword: "", terms: false },
   });
-
   const passwordVal = watch("password");
+  const gender = watch("gender");
 
-  useEffect(() => {
-    if (successMsg) {
-      const interval = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(interval);
-            navigate("/login");
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(interval);
+  const sendCode = async (normalized: string) => {
+    setSending(true);
+    setPhoneError(null);
+    setPhoneTaken(false);
+    try {
+      const r = await authApi.sendOtp(normalized, "register");
+      timers.start(r);
+      setPhone(normalized);
+      setOtp("");
+      setAttempts(0);
+      setApiError(null);
+      setStep("details");
+    } catch (err) {
+      if (err instanceof AuthApiError && err.status === 400 && err.fields.phone_number) {
+        // Already registered (or invalid): show the server message and offer sign-in
+        setPhoneTaken(true);
+        setPhoneError(err.fields.phone_number);
+      } else {
+        setPhoneError(describeAuthError(err, "ارسال کد انجام نشد."));
+      }
+    } finally {
+      setSending(false);
     }
-  }, [successMsg, navigate]);
+  };
+
+  const onPhoneSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = normalizeIranMobile(phoneInput);
+    if (!normalized) {
+      setPhoneTaken(false);
+      setPhoneError("یک شماره موبایل معتبر ایران وارد کنید (مثلاً ۰۹۱۲۳۴۵۶۷۸۹).");
+      return;
+    }
+    void sendCode(normalized);
+  };
+
+  const resend = async () => {
+    setSending(true);
+    setApiError(null);
+    try {
+      const r = await authApi.sendOtp(phone, "register");
+      timers.start(r);
+      setOtp("");
+      setAttempts(0);
+    } catch (err) {
+      setApiError(describeAuthError(err, "ارسال مجدد کد انجام نشد."));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const locked = attempts >= MAX_OTP_ATTEMPTS;
+  const otpReady = otp.length === OTP_LENGTH && !locked && timers.expiresIn > 0;
 
   const onSubmit = async (data: RegisterFormValues) => {
+    if (!otpReady || (data.gender !== "male" && data.gender !== "female")) return;
     setIsLoading(true);
     setApiError(null);
-    setSuccessMsg(null);
 
     try {
-      const response = await fetch(apiUrl("/accounts/register/"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone_number: data.phoneNumber,
-          username: data.username,
-          full_name: data.fullName,
-          password: data.password,
-            gender: data.gender,
-        }),
+      const res = await authApi.register({
+        phone_number: phone,
+        otp_code: otp,
+        gender: data.gender,
+        ...(data.fullName.trim() ? { full_name: data.fullName.trim() } : {}),
+        ...(data.username.trim() ? { username: data.username.trim() } : {}),
+        ...(data.password ? { password: data.password } : {}),
       });
 
-      const responseData = await response.json().catch(() => null);
-
-      if (response.ok) {
-        setSuccessMsg(
-          `تبریک ${data.fullName}! حساب کاربری شما با نام کاربری ${data.username} ثبت شد.`,
-        );
-
-        const token =
-          responseData?.token || responseData?.access || responseData?.auth_token;
-        const refresh =
-          responseData?.refresh ||
-          responseData?.refresh_token ||
-          responseData?.refreshToken ||
-          "";
-
-        if (token) {
-          login(token, refresh, responseData, data.fullName);
-          setTimeout(() => navigate("/home"), 2000);
-        } else {
-          localStorage.setItem("fitopia_user_name", data.fullName);
-          setTimeout(() => navigate("/login"), 2000);
-        }
-        reset();
+      const access = res.tokens?.access;
+      const refresh = res.tokens?.refresh;
+      if (access && refresh) {
+        const user = res.user as { full_name?: string; username?: string } | undefined;
+        login(access, refresh, res.user ?? null, user?.full_name || data.fullName.trim() || user?.username || "کاربر عزیز", true);
+        navigate("/home", { replace: true });
       } else {
-        if (responseData && typeof responseData === "object") {
-          const fieldTranslations: Record<string, string> = {
-            phone_number: "شماره موبایل",
-            username: "نام کاربری",
-            full_name: "نام کامل",
-            password: "رمز عبور",
-              gender: "جنسیت",
-            non_field_errors: "خطا",
-            detail: "جزئیات",
-          };
-          const errorsList = Object.keys(responseData).map((key) => {
-            const val = responseData[key];
-            const displayField = fieldTranslations[key] || key;
-            if (Array.isArray(val)) return `${displayField}: ${val.join(" ")}`;
-            if (typeof val === "string") return `${displayField}: ${val}`;
-            return `${displayField}: خطا`;
-          });
-          setApiError(errorsList.join(" | ") || "خطا در ثبت‌نام");
-        } else {
-          setApiError(`خطای سرور ${response.status}`);
-        }
+        navigate("/login", { replace: true });
       }
-    } catch {
-      setApiError("بروز اختلال در اتصال به سرور ثبت‌نام.");
+    } catch (err) {
+      if (isOtpCodeError(err)) {
+        setAttempts((a) => a + 1);
+      }
+      if (err instanceof AuthApiError && err.status === 400) {
+        // map field errors onto the form where the field exists in step 2
+        const f = err.fields;
+        if (f.username) setError("username", { message: f.username });
+        if (f.password) setError("password", { message: f.password });
+        if (f.full_name) setError("fullName", { message: f.full_name });
+        if (f.gender) setError("gender", { message: f.gender });
+      }
+      setApiError(describeAuthError(err, "ثبت‌نام انجام نشد."));
     } finally {
       setIsLoading(false);
     }
   };
 
-  return (
-    <div className="w-full" id="register-form-container">
-      {successMsg ? (
-        <div className="state-box elevation-1" id="success-alert" role="status">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-container/20 text-primary-container">
-            <Sparkles size={22} aria-hidden />
-          </div>
-          <h3 className="state-title">ثبت‌نام با موفقیت انجام شد!</h3>
-          <p className="state-desc">{successMsg}</p>
-          <p id="countdown-text" className="text-xs text-on-surface-variant/70">
-            انتقال خودکار به صفحه ورود در {countdown} ثانیه دیگر...
-          </p>
-          <Link to="/login" className="btn btn-primary btn-block no-underline mt-1">
-            ورود به حساب کاربری
-          </Link>
-        </div>
-      ) : (
-        <form
-          id="registerForm"
-          onSubmit={handleSubmit(onSubmit)}
-          className="w-full flex flex-col gap-4"
-          noValidate
-        >
-          {apiError && (
-            <div
-              className="rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 p-3.5 flex gap-2.5 text-sm leading-relaxed"
-              role="alert"
-            >
+  const backToPhone = () => {
+    timers.reset();
+    setOtp("");
+    setAttempts(0);
+    setApiError(null);
+    setStep("phone");
+  };
+
+  if (step === "phone") {
+    return (
+      <form onSubmit={onPhoneSubmit} className="w-full flex flex-col gap-4" noValidate id="register-phone-form">
+        {phoneError && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 p-3.5 flex flex-col gap-2 text-sm leading-relaxed" role="alert">
+            <span className="flex gap-2.5">
               <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden />
-              <span>{apiError}</span>
-            </div>
-          )}
-
-          <FormInput
-            id="fullName"
-            label="نام کامل"
-            placeholder="نام خود را وارد کنید"
-            register={register("fullName", {
-              required: "نام کامل الزامی است",
-              minLength: { value: 3, message: "نام حداقل باید ۳ کاراکتر باشد" },
-            })}
-            error={errors.fullName?.message}
-          />
-
-          <FormInput
-            id="username"
-            label="نام کاربری"
-            dir="ltr"
-            placeholder="example_username"
-            icon={User}
-            register={register("username", {
-              required: "نام کاربری الزامی است",
-              minLength: { value: 3, message: "نام کاربری حداقل باید ۳ کاراکتر باشد" },
-              pattern: {
-                value: /^[a-zA-Z0-9_.-]+$/,
-                message: "فقط حروف انگلیسی، اعداد، نقطه و خط تیره مجاز است",
-              },
-            })}
-            error={errors.username?.message}
-          />
-
-          <FormInput
-            id="phoneNumber"
-            label="شماره موبایل"
-            type="tel"
-            dir="ltr"
-            placeholder="09123456789"
-            icon={Smartphone}
-            register={register("phoneNumber", {
-              required: "شماره موبایل الزامی است",
-              pattern: {
-                value: /^09\d{9}$/,
-                message: "یک شماره موبایل معتبر ۱۱ رقمی وارد کنید",
-              },
-            })}
-            error={errors.phoneNumber?.message}
-          />
-
-          
-          <div className="flex flex-col gap-1.5" id="gender-field">
-            <span className="text-xs font-semibold text-on-surface-variant">
-              جنسیت <span className="text-primary">*</span>
+              <span>{phoneError}</span>
             </span>
-            <div className="grid grid-cols-2 gap-2">
-              <label
-                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors ${
-                  watch("gender") === "male"
-                    ? "border-primary bg-primary/15 text-primary"
-                    : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/20"
-                }`}
-              >
-                <input
-                  type="radio"
-                  value="male"
-                  className="sr-only"
-                  {...register("gender", {
-                    required: "انتخاب جنسیت الزامی است",
-                    validate: (v) =>
-                      v === "male" || v === "female" || "انتخاب جنسیت الزامی است",
-                  })}
-                />
-                آقا
-              </label>
-              <label
-                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors ${
-                  watch("gender") === "female"
-                    ? "border-primary bg-primary/15 text-primary"
-                    : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/20"
-                }`}
-              >
-                <input
-                  type="radio"
-                  value="female"
-                  className="sr-only"
-                  {...register("gender", {
-                    required: "انتخاب جنسیت الزامی است",
-                    validate: (v) =>
-                      v === "male" || v === "female" || "انتخاب جنسیت الزامی است",
-                  })}
-                />
-                خانم
-              </label>
-            </div>
-            {errors.gender?.message && (
-              <p className="text-[11px] text-red-400" role="alert">
-                {errors.gender.message}
-              </p>
-            )}
+            {phoneTaken ? (
+              <Link to="/login" className="self-start font-bold text-primary underline underline-offset-4">
+                ورود به حساب کاربری
+              </Link>
+            ) : null}
           </div>
+        )}
 
-          <PasswordInput
-            id="password"
-            label="رمز عبور"
-            placeholder="••••••••"
-            register={register("password", {
-              required: "رمز عبور الزامی است",
-              minLength: { value: 6, message: "رمز عبور باید حداقل ۶ کاراکتر باشد" },
-            })}
-            error={errors.password?.message}
-          />
-
-          <PasswordInput
-            id="confirmPassword"
-            label="تکرار رمز عبور"
-            placeholder="••••••••"
-            register={register("confirmPassword", {
-              required: "تکرار رمز عبور الزامی است",
-              validate: (value) =>
-                value === passwordVal || "تکرار رمز عبور با رمز عبور اولیه مطابقت ندارد",
-            })}
-            error={errors.confirmPassword?.message}
-          />
-
-          <div className="flex flex-col gap-1">
-            <label className="custom-checkbox flex items-start gap-3 cursor-pointer">
-              <input
-                id="terms"
-                type="checkbox"
-                {...register("terms", {
-                  required: "پذیرش قوانین برای ثبت‌نام الزامی است",
-                })}
-                className="mt-1 h-5 w-5 accent-[var(--color-primary,#FF6A00)]"
-              />
-              <span className="text-sm text-on-surface-variant leading-snug font-medium">
-                قوانین و شرایط FITOPIA را می‌پذیرم.
-              </span>
-            </label>
-            {errors.terms && (
-              <span className="field-error" role="alert">
-                {errors.terms.message}
-              </span>
-            )}
+        <div className="field">
+          <label htmlFor="phoneNumber" className="field-label">شماره موبایل</label>
+          <div className="field-control">
+            <Smartphone size={18} className="text-on-surface-variant/50 flex-shrink-0" aria-hidden />
+            <input
+              id="phoneNumber"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              dir="ltr"
+              placeholder="09123456789"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(toLatinDigits(e.target.value))}
+              className="text-left"
+              aria-invalid={!!phoneError}
+            />
           </div>
+          <p className="mt-1 text-[11px] text-white/45">کد تأیید ۵رقمی برای این شماره ارسال می‌شود.</p>
+        </div>
 
-          <div className="pt-1">
-            <SubmitButton label="register" loading={isLoading} disabled={!isValid}>
-              ثبت‌نام
-            </SubmitButton>
-          </div>
-        </form>
+        <SubmitButton label="register" loading={sending} disabled={!phoneInput.trim()}>
+          ارسال کد تأیید
+        </SubmitButton>
+      </form>
+    );
+  }
+
+  return (
+    <form id="registerForm" onSubmit={handleSubmit(onSubmit)} className="w-full flex flex-col gap-4" noValidate>
+      {apiError && (
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 p-3.5 flex gap-2.5 text-sm leading-relaxed" role="alert">
+          <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden />
+          <span>{apiError}</span>
+        </div>
       )}
-    </div>
+
+      <OtpVerifyPanel
+        phone={phone}
+        code={otp}
+        onCodeChange={setOtp}
+        expiresIn={timers.expiresIn}
+        resendIn={timers.resendIn}
+        locked={locked}
+        resending={sending}
+        onResend={resend}
+        onEditPhone={backToPhone}
+        disabled={isLoading}
+      />
+
+      <div className="flex flex-col gap-1.5" id="gender-field">
+        <span className="text-xs font-semibold text-on-surface-variant">
+          جنسیت <span className="text-primary">*</span>
+        </span>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="جنسیت">
+          {([["male", "آقا"], ["female", "خانم"]] as const).map(([value, label]) => (
+            <label
+              key={value}
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors ${
+                gender === value
+                  ? "border-primary bg-primary/15 text-primary"
+                  : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/20"
+              }`}
+            >
+              <input
+                type="radio"
+                value={value}
+                className="sr-only"
+                {...register("gender", {
+                  validate: (v) => v === "male" || v === "female" || "انتخاب جنسیت الزامی است",
+                })}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+        {errors.gender?.message && (
+          <p className="text-[11px] text-red-400" role="alert">{errors.gender.message}</p>
+        )}
+      </div>
+
+      <FormInput
+        id="fullName"
+        label="نام کامل (اختیاری)"
+        placeholder="نام خود را وارد کنید"
+        register={register("fullName", {
+          validate: (v) => !v.trim() || v.trim().length >= 3 || "نام حداقل باید ۳ کاراکتر باشد",
+        })}
+        error={errors.fullName?.message}
+      />
+
+      <FormInput
+        id="username"
+        label="نام کاربری (اختیاری)"
+        dir="ltr"
+        placeholder="example_username"
+        icon={User}
+        register={register("username", {
+          validate: (v) =>
+            !v.trim() ||
+            (v.trim().length >= 3 && /^[a-zA-Z0-9_.-]+$/.test(v.trim())) ||
+            "حداقل ۳ کاراکتر؛ فقط حروف انگلیسی، عدد، نقطه و خط تیره",
+        })}
+        error={errors.username?.message}
+      />
+
+      <PasswordInput
+        id="password"
+        label="رمز عبور (اختیاری)"
+        placeholder="حداقل ۸ کاراکتر"
+        register={register("password", {
+          validate: (v) => !v || v.length >= 8 || "رمز عبور باید حداقل ۸ کاراکتر باشد",
+        })}
+        error={errors.password?.message}
+      />
+      <p className="-mt-2 text-[11px] text-white/45">
+        بدون رمز هم می‌توانید ثبت‌نام کنید؛ در این صورت همیشه با کد پیامکی وارد می‌شوید.
+      </p>
+
+      {passwordVal ? (
+        <PasswordInput
+          id="confirmPassword"
+          label="تکرار رمز عبور"
+          placeholder="••••••••"
+          register={register("confirmPassword", {
+            validate: (v) => v === passwordVal || "تکرار رمز عبور با رمز عبور اولیه مطابقت ندارد",
+          })}
+          error={errors.confirmPassword?.message}
+        />
+      ) : null}
+
+      <div className="flex flex-col gap-1">
+        <label className="custom-checkbox flex items-start gap-3 cursor-pointer">
+          <input
+            id="terms"
+            type="checkbox"
+            {...register("terms", { required: "پذیرش قوانین برای ثبت‌نام الزامی است" })}
+            className="mt-1 h-5 w-5 accent-[var(--color-primary,#FF6A00)]"
+          />
+          <span className="text-sm text-on-surface-variant leading-snug font-medium">
+            قوانین و شرایط FITOPIA را می‌پذیرم.
+          </span>
+        </label>
+        {errors.terms && <span className="field-error" role="alert">{errors.terms.message}</span>}
+      </div>
+
+      <div className="pt-1">
+        <SubmitButton label="register" loading={isLoading} disabled={!isValid || !otpReady}>
+          ثبت‌نام
+        </SubmitButton>
+        {!otpReady && !isLoading ? (
+          <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-white/45">
+            {otp.length < OTP_LENGTH ? "کد ۵رقمی را وارد کنید." : "برای ادامه کد جدید دریافت کنید."}
+          </p>
+        ) : null}
+      </div>
+    </form>
   );
 }

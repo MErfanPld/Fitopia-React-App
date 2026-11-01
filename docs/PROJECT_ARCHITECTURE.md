@@ -32,7 +32,7 @@ src/
 
 ## جریان احراز هویت (verified)
 1. `LoginForm` → `POST /accounts/login/` `{username,password,remember_me}` (fetch خام) → `AuthContext.login()` → `persistAuthTokens()`.
-2. `RegisterForm` → `POST /accounts/register/` `{phone_number,username,full_name,password,gender}`؛ در صورت وجود token در پاسخ، login خودکار.
+2. `RegisterForm` (دو مرحله: `otp/send/` سپس `register/` با `{phone_number,otp_code,gender,full_name?,username?,password?}` → `{tokens,user}`)؛ در صورت وجود token در پاسخ، login خودکار.
 3. ذخیره‌سازی: `remember_me` → `localStorage`، وگرنه `sessionStorage`. **چند کلید هم‌زمان** برای یک توکن: `access`, `fitopia_auth_token`, `fitopia_access_token`, `refresh`, `fitopia_refresh_token`, `fitopia_user_name`, `fitopia_user_data`, `fitopia_remember_me`.
 4. Refresh: `utils/jwt.ts#tryRefreshAccessToken` (**single-flight**: درخواست‌های هم‌زمان یک refresh مشترک دارند) به ترتیب `/accounts/token/refresh/` ← `/token/refresh/` ← `/auth/token/refresh/`؛ خطای ۴۰۰/۴۰۱ مسیرهای بعدی را امتحان نمی‌کند. `getFreshAccessToken()` همان‌جا توکن معتبر (با refresh) برای درخواست‌های غیر-axios می‌دهد.
 5. `apiClient` (axios): request interceptor با `getFreshAccessToken()`؛ response interceptor روی 401 یک‌بار refresh+retry. `api.ts` و `tokenService`/`gymService` هم از همین refresh مشترک استفاده می‌کنند.
@@ -45,7 +45,7 @@ Base: `VITE_API_BASE_URL` (پیش‌فرض `/api`؛ dev از طریق proxy وی
 
 | حوزه | Endpoint | محل فراخوانی |
 |---|---|---|
-| Auth | `POST /accounts/login/ register/ logout/`، `POST /accounts/token/refresh/` | LoginForm, RegisterForm, AuthContext, jwt.ts |
+| Auth | `POST /accounts/login/ logout/ token/refresh/`؛ OTP: `otp/send/`, `register/` (با `otp_code`), `login/otp/`, `password/forgot/`, `password/reset/` | LoginForm, RegisterForm, ForgotPasswordForm (`services/authApi.ts`), AuthContext, jwt.ts |
 | پروفایل | `GET/PUT /accounts/profile/` (PUT = FormData: username, full_name, gender, birth_date, avatar) | ProfilePage |
 | باشگاه | `GET /gym/`، `/gym/?access=mine`، `/gym/{id}/`، `/gym/nearby/?lat&lon&radius`، `/gym/search/?q`، `/gym/categories/`، `/gym/sports/` | gymService, useGymAPI, AllGymsPage |
 | دسترسی ورزش | `GET /gym/{id}/sports-access/`، `/gym/{id}/sport/{sid}/coaches/`، `.../schedule/` | useGymAccess |

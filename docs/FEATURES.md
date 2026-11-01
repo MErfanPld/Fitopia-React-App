@@ -7,8 +7,8 @@
 
 | # | قابلیت | وضعیت |
 |---|---|---|
-| 1 | ثبت‌نام | Implemented (Needs Verification: شکل پاسخ سرور) |
-| 2 | ورود / خروج / ماندگاری نشست | Implemented |
+| 1 | ثبت‌نام دو مرحله‌ای با کد پیامکی | Implemented (Needs Verification با بک‌اند) |
+| 2 | ورود (رمز یا کد پیامکی) / خروج / ماندگاری نشست | Implemented (Needs Verification) |
 | 3 | محافظت مسیرها و انقضای نشست | Implemented |
 | 4 | صفحه‌ی خانه | Implemented |
 | 5 | لیست باشگاه‌ها + جستجو + فیلتر | Implemented |
@@ -23,21 +23,24 @@
 | 14 | PWA / آفلاین / نصب | Implemented (Needs Verification) |
 | 15 | برنامه‌ی تمرینی، تمرین‌ها، تغذیه، پیگیری پیشرفت | **Not Implemented** |
 | 16 | درگاه پرداخت آنلاین (ریدایرکت) | **Not Implemented** در کلاینت |
-| 17 | بازیابی/تغییر رمز عبور | **Not Implemented** |
+| 17 | فراموشی رمز عبور (کد پیامکی) | Implemented (Needs Verification) |
 | 18 | تست خودکار | **Not Implemented** |
 
-## ۱. ثبت‌نام
-- هدف: ساخت حساب با شماره موبایل، نام کاربری، نام کامل، رمز و جنسیت (اجباری).
-- مسیر: `/register` · `RegisterPage`, `components/RegisterForm.tsx`, `AuthLayout`.
-- API: `POST /accounts/register/`.
-- نتیجه: اگر پاسخ توکن بدهد، ورود خودکار و رفتن به `/home` پس از ۲ثانیه؛ وگرنه `/login`. خطاهای فیلدی سرور به فارسی ترجمه می‌شوند.
-- محدودیت: اگر پاسخ `refresh` نداشته باشد نشست بدون امکان refresh ساخته می‌شود (پس از انقضای access به `/welcome`). شکل واقعی پاسخ سرور تأیید نشده.
+## ۱. ثبت‌نام (دو مرحله‌ای)
+- مسیر: `/register` · `RegisterPage`, `components/RegisterForm.tsx`, `components/auth/OtpVerifyPanel.tsx`, `services/authApi.ts`.
+- مرحله ۱: شماره موبایل ایران (نرمال‌سازی `+98`/ارقام فارسی → `09…`) → `POST /accounts/otp/send/` `{phone_number, purpose:"register"}`. شماره ثبت‌شده = ۴۰۰ → پیام سرور + لینک «ورود به حساب کاربری».
+- مرحله ۲: کد ۵رقمی (فقط عدد؛ ارقام فارسی پذیرفته) + جنسیت (اجباری) + نام کامل/نام کاربری/رمز (همه اختیاری؛ رمز ≥ ۸) → `POST /accounts/register/` `{phone_number, otp_code, gender, full_name?, username?, password?}` → ۲۰۱ `{tokens, user}` → ورود خودکار و `/home`. بدون رمز = ورود همیشه با کد پیامکی.
+- شمارنده‌ها: اعتبار کد از `expires_in` (۱۲۰ث) و «ارسال مجدد» از `resend_after` (۶۰ث) پاسخ `otp/send/` (پیش‌فرض همین مقادیر اگر نیامد). بعد از ۵ تلاش اشتباه کد در UI قفل می‌شود و کد جدید لازم است.
+- خطاها: ۴۲۹ «چند دقیقه بعد تلاش کنید» (+`Retry-After`)؛ ۴۰۰ با `otp_code` «کد نامعتبر یا منقضی شده»؛ ۴۰۰ با `phone_number` پیام سرور.
+- محدودیت: در فاز فعلی بک‌اند کد ثابت `11111` است و پیامک ارسال نمی‌شود؛ فرانت چیزی hardcode نکرده. پاسخ‌های واقعی سرور در این محیط تأیید نشد.
 
-## ۲. ورود / خروج / ماندگاری نشست
-- مسیر: `/login`, `/welcome` · `LoginForm`, `AuthContext`, `utils/jwt.ts`.
-- API: `POST /accounts/login/` (`remember_me`)، `POST /accounts/logout/`، `POST /accounts/token/refresh/`.
-- «مرا به خاطر بسپار» → localStorage؛ وگرنه sessionStorage. بازیابی نشست هنگام mount، چک انقضا هر ۱۵ثانیه/focus.
-- محدودیت: logout با خطای شبکه هم فقط محلی پاک می‌کند (refresh سمت سرور ممکن است باطل نشود).
+## ۲. ورود / خروج / ماندگاری نشست / فراموشی رمز
+- مسیر: `/login`, `/welcome`, `/forgot-password` · `LoginForm` (دو تب: «با رمز عبور» / «با کد پیامکی»), `ForgotPasswordForm`, `AuthContext`, `utils/jwt.ts`.
+- ورود با رمز: `POST /accounts/login/` (تغییری نکرده؛ ۴۲۹ پیام مخصوص دارد). پس از خطا راهنمای «بدون رمز ثبت‌نام کرده‌اید؟ با کد پیامکی وارد شوید» نمایش داده می‌شود.
+- ورود با کد: `POST /accounts/otp/send/` `{purpose:"login"}` → `POST /accounts/login/otp/` `{phone_number, otp_code, remember_me}` → `{tokens, user, is_staff_user}`.
+- فراموشی رمز: `POST /accounts/password/forgot/` (همیشه ۲۰۰؛ UI هرگز نمی‌گوید شماره وجود ندارد) → `POST /accounts/password/reset/` `{phone_number, otp_code, new_password, confirm_password}` → پاک‌سازی توکن‌های ذخیره‌شده → `/login` با پیام موفقیت.
+- «مرا به خاطر بسپار» → localStorage؛ وگرنه sessionStorage. بازیابی نشست هنگام mount، چک انقضا هر ۱۵ثانیه/focus. خروج: `POST /accounts/logout/`.
+- محدودیت: logout با خطای شبکه فقط محلی پاک می‌کند.
 
 ## ۳. محافظت مسیرها
 `ProtectedRoute` روی هر تغییر مسیر توکن را چک/refresh می‌کند؛ ناموفق → `/welcome` با `state.from` (پس از ورود به `from` بازگردانده **نمی‌شود**؛ مستقیم `/home`).

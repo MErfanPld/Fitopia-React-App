@@ -43,6 +43,8 @@ const GENDER_OPTIONS = [
   { value: "other", label: "سایر" },
 ];
 
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
 export function ProfilePage() {
   const navigate = useNavigate();
   const { token, setDisplayNameState, logout, displayName } = useAuth();
@@ -127,6 +129,13 @@ export function ProfilePage() {
 
   const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] || null;
+    if (f && f.size > MAX_AVATAR_BYTES) {
+      // Backend rejects avatars over 2 MB
+      setServerMessage("حجم تصویر پروفایل باید حداکثر ۲ مگابایت باشد.");
+      setMessageType("error");
+      e.target.value = "";
+      return;
+    }
     setAvatarFile(f);
     if (f) {
       const url = URL.createObjectURL(f);

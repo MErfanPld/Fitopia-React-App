@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { UseFormRegisterReturn } from "react-hook-form";
 import { Eye, EyeOff, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface PasswordInputProps {
   id: string;
@@ -33,15 +34,12 @@ export function PasswordInput({
           {label}
         </label>
         {forgotPasswordHref && (
-          <a
-            href={forgotPasswordHref}
-            onClick={(e) => {
-              if (forgotPasswordHref === "#") e.preventDefault();
-            }}
+          <Link
+            to={forgotPasswordHref}
             className="text-xs font-medium text-primary hover:opacity-80 transition-opacity"
           >
             فراموشی رمز
-          </a>
+          </Link>
         )}
       </div>
       <div className={`field-control ${error ? "!border-red-400/50" : ""}`}>
