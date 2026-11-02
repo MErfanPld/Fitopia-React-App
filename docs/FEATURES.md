@@ -16,7 +16,7 @@
 | 7 | جزئیات باشگاه | Implemented |
 | 8 | نظرات باشگاه | Partially Implemented / Needs Verification |
 | 9 | پلن‌های اشتراک | Implemented |
-| 10 | پرداخت اشتراک و تخفیف | Partially Implemented / Needs Verification |
+| 10 | فعال‌سازی اشتراک (رایگان)؛ پرداخت پولی | Partially Implemented — پرداخت واقعی وجود ندارد |
 | 11 | تاریخچه‌ی اشتراک | Implemented |
 | 12 | اعتبار ورود (توکن) | Implemented (Needs Verification) |
 | 13 | پروفایل | Implemented |
@@ -64,14 +64,16 @@
 - `/gym/:gymId` · `GymDetailPage` (۷۴۰ خط). `GET /gym/{id}/`، `/gym/{id}/sports-access/`، `.../sport/{sid}/coaches/`، `.../schedule/` (`useGymAccess`). گالری، ورزش‌ها، مربی‌ها، امکانات، قیمت peak، شبکه‌های اجتماعی، اشتراک‌گذاری.
 
 ## ۸. نظرات باشگاه
-- نمایش نظرها از `data.reviews`؛ ثبت با `POST /gym/{id}/reviews/` و fallback به `/gym/{id}/review/` (هر دو URL حدسی‌اند → Needs Verification). پس از audit، اگر هر دو ناموفق باشند خطا نمایش داده می‌شود (قبلاً نظر محلی با پیام موفقیت اضافه می‌شد).
+- نمایش از `reviews` پاسخ جزئیات؛ ثبت با `POST /gym/{id}/reviews/` `{rating 1–5, comment}` (بک‌اند: `IsAuthenticated`؛ مسیر `/review/` وجود ندارد و حذف شد). از `services/api.ts` استفاده می‌کند (refresh/خطای شبکه یکسان). خطای ۴۰۰ پیام فیلد بک‌اند را نشان می‌دهد. وضعیت: Implemented.
 
 ## ۹. پلن‌های اشتراک
-- `/subscriptions` · `Subscriptions`, `components/subscription/*`. `GET /subscriptions/plans/`، `GET /subscriptions/my/` (`useUserSubscription`، اشتراک stacked). انتخاب پلن → `ConfirmModal` → `/subscriptions/payment` با `state.plan`.
+- `/subscriptions` · `Subscriptions`, `components/subscription/*`. `GET /subscriptions/plans/`, `GET /subscriptions/my/` (`useUserSubscription`، اشتراک stacked).
+- **پرداخت آنلاین وجود ندارد.** پلن‌های پولی (`price > 0`) با دکمه‌ی غیرفعال «پرداخت آنلاین به‌زودی» و یادداشت توضیحی نشان داده می‌شوند؛ فقط پلن رایگان (`price === 0`) قابل فعال‌سازی است. نشان‌های ساختگی «پرطرفدار/بهترین ارزش» (که از ایندکس ساخته می‌شد) حذف شد. وضعیت: Partially Implemented.
 
-## ۱۰. پرداخت و تخفیف
-- `/subscriptions/payment` · `PaymentPage`. `GET /subscriptions/my-discount/`، `POST /subscriptions/purchase/` با `{plan_id, payment_method, use_discount, discount_amount}`؛ سپس هدایت به `/subscriptions/history` پس از ۱.۸ثانیه.
-- محدودیت: ورود مستقیم بدون `state.plan` به `/subscriptions` برمی‌گردد. هیچ ریدایرکت به درگاه نیست → مشخص نیست پرداخت واقعی انجام می‌شود. مبلغ تخفیف از کلاینت ارسال می‌شود (اعتبارسنجی با سرور).
+## ۱۰. فعال‌سازی اشتراک (قبلاً «پرداخت و تخفیف»)
+- `/subscriptions/payment` · `PaymentPage`. بک‌اند (`PurchaseSubscriptionView`) فقط `{plan_id, use_discount}` می‌خواند و اشتراک را **فوراً و بدون تأیید پرداخت** می‌سازد؛ درگاه و endpoint تأیید پرداخت وجود ندارد.
+- رفتار فرانت: پلن پولی → «پرداخت آنلاین هنوز فعال نشده است» و هیچ درخواستی ارسال نمی‌شود؛ پلن رایگان → `POST {plan_id, use_discount:false}` سپس `GET /subscriptions/my/`؛ فقط اگر بک‌اند اشتراک فعال را تأیید کند «فعال شد» نمایش داده می‌شود، وگرنه «فعال‌سازی تأیید نشد». روش‌های پرداخت ساختگی (کارت/کیف پول/درگاه) و فیلدهای `payment_method`/`discount_amount` حذف شدند. بازگشت به مقصد قبلی (`state.from`) پس از موفقیت.
+- وضعیت: Partially Implemented — خرید پولی **Not Implemented** (وابسته به بک‌اند).
 
 ## ۱۱. تاریخچه‌ی اشتراک
 - `/subscriptions/history` · `SubscriptionHistoryPage`, `useSubscriptionHistory`. `GET /subscriptions/history/`, `/subscriptions/my/`; سرویس expire: `POST /subscriptions/expire/{id}/`.

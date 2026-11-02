@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import apiClient from "../services/apiClient";
 import type { Coach, Sport } from "./useGymAPI";
+import { logError } from "../utils/logError";
 
 export interface SportAccess extends Sport {
   has_access?: boolean;
@@ -58,7 +59,7 @@ export function useGymAccess(gymId?: number) {
         setSports([]);
       }
     } catch (err: unknown) {
-      console.warn("useGymAccess: sports-access failed, fallback to gym detail", err);
+      logError("useGymAccess: sports-access failed, fallback to gym detail", err);
       try {
         const fallback = await apiClient.get(`/gym/${gymId}/`);
         const gym = fallback.data;

@@ -16,6 +16,7 @@ import { apiUrl } from "../config";
 import { useOtpTimers } from "../hooks/useOtpTimers";
 import { authApi, describeAuthError, isOtpCodeError, type AuthSession } from "../services/authApi";
 import { OTP_LENGTH, normalizeIranMobile, toLatinDigits } from "../utils/phone";
+import { consumeReturnTo } from "../utils/returnTo";
 
 const MAX_OTP_ATTEMPTS = 5;
 
@@ -66,7 +67,7 @@ export function LoginForm() {
     if (!access || !refresh) return false;
     const user = session.user as { full_name?: string; username?: string } | undefined;
     login(access, refresh, session.user, user?.full_name || user?.username || fallbackName, rememberMe);
-    navigate("/home", { replace: true });
+    navigate(consumeReturnTo() ?? "/home", { replace: true });
     return true;
   };
 

@@ -5,7 +5,11 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { Download, Share, MoreVertical, X, Smartphone } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { usePWA } from "../hooks/usePWA";
+
+/** Form screens where a fixed bottom banner would cover the primary button */
+const HIDE_ON = /^\/(login|register|forgot-password)(\/|$)/;
 
 const DISMISS_KEY = "fitopia_a2hs_dismissed";
 const DISMISS_DAYS = 7;
@@ -51,6 +55,7 @@ export function AddToHomeScreen() {
   const { isInstallable, installApp } = usePWA();
   const [visible, setVisible] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (isStandalone() || isDismissed()) return;
@@ -79,6 +84,8 @@ export function AddToHomeScreen() {
   if (!visible) return null;
 
   const ios = isIOS();
+
+  if (HIDE_ON.test(pathname)) return null;
 
   return (
     <>

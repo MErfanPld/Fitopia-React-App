@@ -1,0 +1,55 @@
+# قرارداد فرانت ⇄ بک‌اند، موانع و ترتیب استقرار
+
+مبنا: فرانت `main` + تغییرات commit‌نشده‌ی این مرحله؛ بک‌اند `MErfanPld/Fitopia-API` شاخه‌ی `master` کامیت **`a050c2b`** (کلون محلی، ۲۰۲۶-۱۱-۰۱). «اجرا شده» یعنی در همین محیط اجرا شده؛ **هیچ تأییدی روی production وجود ندارد**.
+
+## ۱. ماتریس قرارداد
+
+| حوزه | فرانت (فایل) | بک‌اند (واقعی در a050c2b) | وضعیت |
+|---|---|---|---|
+| Refresh | `utils/jwt.ts`: `POST /accounts/token/refresh/` `{refresh}` → `{access}`؛ بدون مسیر جایگزین | `accounts/urls.py` → `TokenRefreshThrottledView` (simplejwt 5.5.1، throttle `auth_refresh` ۱۲۰/ساعت/IP، `ROTATE_REFRESH_TOKENS=False`)؛ ۴۰۱ `{detail, code:"token_not_valid"}` برای نامعتبر/منقضی/blacklist/کاربر غیرفعال | ✅ هماهنگ (در `fd06f46` نبود؛ در `a050c2b` اضافه شد) |
+| کلید ذخیره‌ی توکن | access: `access`, `fitopia_auth_token`, `fitopia_access_token`؛ refresh: `refresh`, `fitopia_refresh_token` (همه‌ی کلیدها هم‌زمان نوشته می‌شوند). **`fitopia_refresh` وجود ندارد** | — (بک‌اند ذخیره نمی‌کند) | ⚠️ افزونگی عمدی برای سازگاری با اپ‌های دیگر؛ پاک‌سازی بعد از بررسی آن اپ‌ها |
+| ورود با رمز | `POST /accounts/login/` | ۲۰۰ `{tokens:{access,refresh,…}, user, is_staff_user}`؛ رمز غلط ⇒ **۴۰۱ `{error}`**؛ غیرفعال ⇒ ۴۰۳ | ✅ (۴۰۱ برنامه‌ای refresh نمی‌شود) |
+| OTP | `otp/send` `{phone_number, purpose}` → `{detail, code_length, expires_in, resend_after}`؛ `register`, `login/otp`, `password/forgot`, `password/reset` | همین؛ خطای کد ⇒ ۴۰۰ `{otp_code}`؛ throttle ⇒ ۴۲۹؛ **بدون SMS واقعی ⇒ ۵۰۳** | ✅ فرانت ۵۰۳ را پیام عمومی نشان می‌دهد |
+| endpointهای auth با توکن کهنه | هرگز Bearer نمی‌فرستد | `authentication_classes=[]` روی auth + `OptionalJWTAuthentication` روی لیست/sports-access | ✅ دو لایه |
+| خرید اشتراک | فقط پلن `price===0` فعال می‌شود؛ `{plan_id, use_discount:false}` + `Idempotency-Key`؛ موفقیت فقط پس از تأیید `GET /subscriptions/my/` | رایگان ⇒ ۲۰۱ (یک‌بار برای هر کاربر؛ ۴۰۹ `free_plan_already_used`)؛ پولی ⇒ **۵۰۳ `payment_unavailable` بدون ساخت اشتراک**؛ درگاه فقط با `PAYMENT_PROVIDER`+`PROVIDERS` | ✅ پولی غیرفعال؛ ❌ درگاه واقعی وجود ندارد |
+| فیلدهای عمومی باشگاه | هیچ وابستگی به `agreed_visit_price`, `off_peak_percent`, `settlement_price_now`, `coaches[].user` | `GymSerializer`: `exclude=(agreed_visit_price, off_peak_percent)`؛ `settlement_price_now` حذف؛ مربی/نظر: `exclude=("user",)` | ✅ |
+| نظرات | `POST /gym/{id}/reviews/` `{rating, comment}`؛ ۴۰۰/۴۰۹/۴۲۹ پیام فارسی | احراز هویت لازم، یکتا (gym,user)، ۲۰/روز، `PATCH|DELETE /reviews/{pk}/` فقط مالک | ✅؛ ⚠️ پاسخ عمومی `is_mine` ندارد |
+| رسانه‌ی خصوصی | `mediaUrl()` + refresh آواتار با `onError` | URL امضاشده ۱ ساعته `/api/media/private/…?s=` | ✅ آواتار؛ ⚠️ سایر تصاویر عمومی‌اند |
+| صفحه‌بندی | درخواست بدون `page` ⇒ آرایه | opt-in `?page=` | ✅ |
+| `GET /gym/search/` | حذف شد (نه فراخوانی داشت نه route) | وجود ندارد | ✅ |
+
+## ۲. مغایرت‌های تأییدشده و ریشه
+1. **ادعای «refresh در master نیست»** در `fd06f46` درست بود؛ در `a050c2b` رفع شده ⇒ ممیزی قدیمی منسوخ بود.
+2. فرانت مسیرهای حدسی refresh و `/gym/{id}/review/` و `/gym/search/` داشت ⇒ حذف شد.
+3. فرانت `payment_method`/`discount_amount` می‌فرستاد (بک‌اند نمی‌خواند) و موفقیت را فقط با ۲۰۱ نشان می‌داد ⇒ بازنویسی.
+4. ۵۰۰ روی `otp/send` در سرور: `accounts.0001_initial` (جدول `PhoneOTP`) روی دیتابیس اجرا نشده بود (`showmigrations`: `[ ]`). `accounts/0001` در کامیت `a541136` فقط همین مدل را می‌سازد ⇒ **`migrate` معمولی کافی است؛ fake لازم نیست**.
+5. لاگ شیء خطای axios هدر `Authorization` را چاپ می‌کرد ⇒ `utils/logError.ts`.
+
+## ۳. migrationها و env لازم (قبل از فعال‌سازی ثبت‌نام)
+**Migrationهای اجرانشده روی سرور (حداقل):** `accounts.0001_initial` (PhoneOTP)، `gym.0013_gymreview_user_unique` (ستون nullable + constraint شرطی، غیرمخرب)، `subscriptions.0002_payment_transaction`. `makemigrations --check` ⇒ بدون drift.
+**env بک‌اند:** `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` (**باید `api.fitopia-app.com` را شامل شود**)، `CORS_ALLOWED_ORIGINS` (**باید `https://my.fitopia-app.com` را شامل شود**؛ پیش‌فرض کد ندارد)، `CSRF_TRUSTED_ORIGINS`، `DJANGO_HTTPS=true` پس از TLS، `SECURE_HSTS_SECONDS` (فقط پس از اطمینان)، `SECURE_SSL_REDIRECT`، `SMS_BACKEND=<تابع ارسال واقعی fn(phone,message)>` (**بدون آن ۵۰۳**)، `PAYMENT_PROVIDER` (خالی = پولی غیرفعال)، `JWT_ACCESS_MINUTES`/`JWT_REFRESH_DAYS`، `THROTTLE_*`، `PRIVATE_MEDIA_URL_TTL`. `OTP_DEV_FIXED_CODE` را در production **ست نکنید** (راه‌اندازی خطا می‌دهد).
+**env فرانت (build-time):** `VITE_API_BASE_URL=https://api.fitopia-app.com/api` (در `.env.local` سرور، نه `.env` ردیابی‌شده)، `VITE_NESHAN_API_KEY`.
+
+## ۴. موانع production
+1. درگاه پرداخت واقعی (provider + merchant + تأیید سرور‌به‌سرور) وجود ندارد ⇒ اشتراک پولی غیرفعال.
+2. سرویس پیامک واقعی وجود ندارد ⇒ ثبت‌نام/ورود پیامکی/فراموشی رمز ۵۰۳.
+3. اجرای migrationها روی سرور و بازسازی nginx با قاعده‌ی 404 برای مسیرهای خصوصی `/media/uploads/(user/avatar|coach|gym/customers)/` (در `docker/nginx.conf` ریپو هست؛ روی سرور تأیید نشده).
+4. کران‌ها: `expire_gym_tokens` (هر ۱۰ دقیقه) و `expire_subscriptions` (روزانه) روی سرور تنظیم نشده‌اند.
+5. اسرار: `.env` و `.env.example` فرانت در git با کلید Neshan ⇒ rotate/محدودسازی دامنه؛ بک‌اند: کلید TLS محلی mkcert (`localhost+2-key.pem`) در تاریخچه (کامیت `c47a008`، حذف‌شده در `c692ae4`) ⇒ فقط localhost، ولی بازتولید شود. **هیچ credential rotate نشده است.**
+6. هدرهای امنیتی `nginx.conf` فرانت (CSP/X-Frame-Options/HSTS) تعریف نشده‌اند.
+
+## ۵. ترتیب استقرار
+1. بکاپ دیتابیس → دریافت `a050c2b` (یا جدیدتر) → تنظیم env بالا (بدون `OTP_DEV_FIXED_CODE`) → `python manage.py migrate` → `collectstatic` → restart.
+2. nginx بک‌اند: قاعده‌ی رسانه‌ی خصوصی (+ اختیاری `X-Accel-Redirect`) → reload.
+3. `curl -X POST https://api.fitopia-app.com/api/accounts/token/refresh/ -d '{"refresh":"x"}'` باید ۴۰۱ `token_not_valid` بدهد (نه ۴۰۴).
+4. وصل‌کردن SMS واقعی ⇒ سپس تست `otp/send` (انتظار ۲۰۰ با `expires_in`/`resend_after`).
+5. cronها (`docs/HARDENING_AND_DEPLOYMENT.md` بک‌اند).
+6. فرانت: `.env.local` با `VITE_API_BASE_URL` → `git pull` → `npm run build` → انتشار `dist/` و پاک‌کردن cache سرویس‌ورکر.
+7. فقط پس از اتصال و تست درگاه: فعال‌سازی پرداخت در فرانت (ساخت UI پرداخت جدید مبتنی بر `redirect_url`/`payments/<id>/`؛ الان وجود ندارد).
+
+## ۶. ریسک‌های باقی‌مانده
+- `is_mine` در نظرات نیست؛ throttle refresh بر IP است (پشت NAT مشترک).
+- رسانه‌ی عمومی (`gyms/*`) برای هر کسی با URL قابل خواندن است (طراحی‌شده).
+- `PRIVATE_MEDIA_URL_TTL` یک ساعت؛ صفحه‌ی بازِ بیش از یک ساعت تصاویر خصوصی را قبل از reload از دست می‌دهد (فقط آواتار پروفایل refresh می‌شود).
+- fetch خام عمومی (`useGymAPI`, `loadGym`) عمداً Authorization ندارد؛ اگر روزی endpointشان خصوصی شود باید به `authFetch` بروند.
+- تاریخ تولد (`react-multi-date-picker`)، رندر واقعی نقشه (تایل‌های Neshan) و service worker با build واقعی تست نشده‌اند.

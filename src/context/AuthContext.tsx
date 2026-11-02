@@ -12,12 +12,14 @@ import {
 } from "react";
 import { API_BASE_URL } from "../config";
 import { isEmbedded } from "../utils/embed";
+import { rememberReturnTo } from "../utils/returnTo";
 import {
   AUTH_EXPIRED_EVENT,
   clearAuthStorage,
   getAccessTokenFromStorage,
   getRefreshTokenFromStorage,
   isAccessTokenExpired,
+  lastRefreshFailedTransiently,
   persistAuthTokens,
   tryRefreshAccessToken,
 } from "../utils/jwt";
@@ -86,6 +88,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (storedToken && isAccessTokenExpired(storedToken)) {
           if (storedRefresh) {
             const fresh = await tryRefreshAccessToken(storedRefresh);
+            if (!fresh && lastRefreshFailedTransiently()) {
+              // could not reach the server: do not wipe a possibly valid session
+              if (!cancelled) setIsLoading(false);
+              return;
+            }
             storedToken = fresh;
           } else {
             storedToken = null;
@@ -139,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         path !== "/forgot-password" &&
         path !== "/offline"
       ) {
+        if (!isEmbedded()) rememberReturnTo(`${window.location.pathname}${window.location.search}`);
         // Inside the map's gym-detail iframe, leave the whole app, not just the frame
         (isEmbedded() && window.top ? window.top : window).location.replace("/welcome");
       }
@@ -201,9 +209,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     const currentRefresh = refreshToken || getRefreshTokenFromStorage() || "";
-    const currentAccess = token || getAccessTokenFromStorage() || "";
+    let currentAccess = token || getAccessTokenFromStorage() || "";
 
     try {
+      // POST /accounts/logout/ needs a valid access token (IsAuthenticated) to blacklist the refresh token:
+      // renew an expired one first, otherwise the refresh token would stay usable until it expires (7 days).
+      if (currentRefresh && (!currentAccess || isAccessTokenExpired(currentAccess))) {
+        currentAccess = (await tryRefreshAccessToken(currentRefresh)) || currentAccess;
+      }
       await fetch(`${API_BASE_URL}/accounts/logout/`, {
         method: "POST",
         headers: {

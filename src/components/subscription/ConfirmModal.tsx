@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { X, Coins, CalendarDays, Building2, CreditCard } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { isSafeReturnPath } from "../../utils/returnTo";
+import { X, Coins, CalendarDays, Building2 } from "lucide-react";
 import type { SubscriptionPlan } from "../../types/subscription";
 
 interface ConfirmModalProps {
@@ -14,6 +15,8 @@ function formatPrice(price: number) {
 
 export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromState = (location.state as { from?: string } | null)?.from;
 
   useEffect(() => {
     if (!plan) return;
@@ -33,7 +36,7 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
 
   const handlePayment = () => {
     navigate("/subscriptions/payment", {
-      state: { planId: plan.id, plan },
+      state: { planId: plan.id, plan, from: isSafeReturnPath(fromState) ? fromState : undefined },
     });
     onClose();
   };
@@ -57,7 +60,7 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
 
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="text-right min-w-0">
-            <p className="text-[11px] text-white/45 mb-0.5">تأیید خرید</p>
+            <p className="text-[11px] text-white/45 mb-0.5">تأیید فعال‌سازی</p>
             <h3 id="confirm-plan-title" className="text-lg font-extrabold text-white truncate">
               {plan.name}
             </h3>
@@ -81,18 +84,18 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
           <div className="flex items-center justify-between text-sm">
             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
               <Coins size={14} className="text-primary" aria-hidden />
-              {plan.token_count.toLocaleString("fa-IR")} اعتبار
+              {(plan.token_count ?? 0).toLocaleString("fa-IR")} اعتبار
             </span>
             <span className="text-white/50">اعتبار ورود</span>
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
               <CalendarDays size={14} className="text-primary" aria-hidden />
-              {plan.duration_days.toLocaleString("fa-IR")} روز
+              {(plan.duration_days ?? 0).toLocaleString("fa-IR")} روز
             </span>
             <span className="text-white/50">مدت اشتراک</span>
           </div>
-          {plan.gyms_count > 0 ? (
+          {(plan.gyms_count ?? 0) > 0 ? (
             <div className="flex items-center justify-between text-sm">
               <span className="inline-flex items-center gap-1.5 font-semibold text-white">
                 <Building2 size={14} className="text-primary" aria-hidden />
@@ -116,8 +119,7 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
             onClick={handlePayment}
             className="btn btn-primary min-h-12 text-sm inline-flex items-center justify-center gap-2"
           >
-            <CreditCard size={16} aria-hidden />
-            پرداخت
+            ادامه
           </button>
         </div>
       </div>

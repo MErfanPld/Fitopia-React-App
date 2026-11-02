@@ -42,11 +42,10 @@ export function ForgotPasswordForm() {
   const {
     register,
     handleSubmit,
-    watch,
+    getValues,
     setError: setFieldError,
     formState: { errors, isValid },
   } = useForm<ResetValues>({ mode: "onTouched", defaultValues: { newPassword: "", confirmPassword: "" } });
-  const newPassword = watch("newPassword");
 
   const locked = attempts >= MAX_OTP_ATTEMPTS;
   const ready = otp.length === OTP_LENGTH && !locked && timers.expiresIn > 0;
@@ -172,6 +171,7 @@ export function ForgotPasswordForm() {
         register={register("newPassword", {
           required: "رمز عبور جدید الزامی است",
           minLength: { value: 8, message: "رمز عبور باید حداقل ۸ کاراکتر باشد" },
+          deps: ["confirmPassword"], // re-check the confirmation when this changes
         })}
         error={errors.newPassword?.message}
       />
@@ -180,7 +180,8 @@ export function ForgotPasswordForm() {
         label="تکرار رمز عبور جدید"
         register={register("confirmPassword", {
           required: "تکرار رمز عبور الزامی است",
-          validate: (v) => v === newPassword || "تکرار رمز عبور با رمز جدید مطابقت ندارد",
+          // getValues (not a render-time copy): deps-triggered re-validation must see the latest value
+          validate: (v) => v === getValues("newPassword") || "تکرار رمز عبور با رمز جدید مطابقت ندارد",
         })}
         error={errors.confirmPassword?.message}
       />

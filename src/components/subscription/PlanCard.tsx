@@ -57,7 +57,7 @@ export default function PlanCard({
                 isPopular ? "text-primary" : "text-white"
               }`}
             >
-              {formatPrice(plan.price)}
+              {plan.price === 0 ? "رایگان" : formatPrice(plan.price)}
             </span>
             <span className="text-xs font-medium text-white/45">تومان</span>
           </p>
@@ -76,13 +76,13 @@ export default function PlanCard({
                 isPopular ? "text-primary" : "text-white"
               }`}
             >
-              {plan.token_count.toLocaleString("fa-IR")}
+              {(plan.token_count ?? 0).toLocaleString("fa-IR")}
             </p>
             <p className="mt-1 text-[10px] font-medium text-white/50">اعتبار ورود</p>
           </div>
           <div className="rounded-xl px-3 py-2.5 text-center border border-white/[0.08] bg-white/[0.04]">
             <p className="text-lg font-black tabular-nums leading-none text-white">
-              {plan.duration_days.toLocaleString("fa-IR")}
+              {(plan.duration_days ?? 0).toLocaleString("fa-IR")}
             </p>
             <p className="mt-1 text-[10px] font-medium text-white/50">روز اعتبار</p>
           </div>
@@ -90,14 +90,14 @@ export default function PlanCard({
 
         <ul className="mt-4 space-y-2.5 flex-1">
           <li className="flex items-center justify-end gap-2 text-[12px] text-white/70">
-            <span>{plan.duration_days.toLocaleString("fa-IR")} روز دسترسی</span>
+            <span>{(plan.duration_days ?? 0).toLocaleString("fa-IR")} روز دسترسی</span>
             <CalendarDays size={14} className="shrink-0 text-primary/90" aria-hidden />
           </li>
           <li className="flex items-center justify-end gap-2 text-[12px] text-white/70">
-            <span>{plan.token_count.toLocaleString("fa-IR")} اعتبار ورود</span>
+            <span>{(plan.token_count ?? 0).toLocaleString("fa-IR")} اعتبار ورود</span>
             <Ticket size={14} className="shrink-0 text-primary/90" aria-hidden />
           </li>
-          {plan.gyms_count > 0 ? (
+          {(plan.gyms_count ?? 0) > 0 ? (
             <li className="flex items-center justify-end gap-2 text-[12px] text-white/70">
               <span>تا {plan.gyms_count.toLocaleString("fa-IR")} باشگاه</span>
               <Building2 size={14} className="shrink-0 text-primary/90" aria-hidden />
@@ -111,17 +111,28 @@ export default function PlanCard({
           ) : null}
         </ul>
 
-        <button
-          type="button"
-          onClick={() => onSelect(plan)}
-          className={`mt-5 w-full min-h-12 rounded-xl text-sm font-bold transition-transform active:scale-[0.98] ${
-            isPopular
-              ? "btn btn-primary shadow-lg shadow-primary/25"
-              : "border border-white/15 bg-white/[0.07] text-white hover:bg-white/[0.12]"
-          }`}
-        >
-          انتخاب اشتراک
-        </button>
+        {plan.price === 0 ? (
+          <button
+            type="button"
+            onClick={() => onSelect(plan)}
+            className={`mt-5 w-full min-h-12 rounded-xl text-sm font-bold transition-transform active:scale-[0.98] ${
+              isPopular
+                ? "btn btn-primary shadow-lg shadow-primary/25"
+                : "border border-white/15 bg-white/[0.07] text-white hover:bg-white/[0.12]"
+            }`}
+          >
+            فعال‌سازی رایگان
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="mt-5 w-full min-h-12 cursor-not-allowed rounded-xl border border-white/10 bg-white/[0.03] text-sm font-semibold text-white/40"
+          >
+            پرداخت آنلاین به‌زودی
+          </button>
+        )}
       </div>
     </article>
   );

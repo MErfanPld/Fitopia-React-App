@@ -13,6 +13,7 @@ import {
   Ticket,
   CreditCard,
   Sparkles,
+  Info,
 } from "lucide-react";
 import { useSubscriptionPlans } from "../hooks/useSubscriptionPlans";
 import { useUserSubscription } from "../hooks/useUserSubscription";
@@ -50,9 +51,6 @@ export default function Subscriptions() {
   const { subscription, loading: subLoading, hasSubscription } = useUserSubscription();
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const getPopularIndex = () => (plans.length > 0 ? Math.floor(plans.length / 2) : -1);
-  const bestValueIndex = plans.length >= 2 ? plans.length - 2 : -1;
 
   const remainingDays = daysLabel(subscription?.days_remaining);
 
@@ -188,15 +186,22 @@ export default function Subscriptions() {
               </div>
             ) : null}
 
+            {!loading && !error && plans.some((p) => p.price > 0) ? (
+              <div role="note" className="mb-3 flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3">
+                <Info size={17} className="mt-0.5 shrink-0 text-amber-300" aria-hidden />
+                <p className="text-xs leading-relaxed text-white/65">
+                  پرداخت آنلاین هنوز فعال نشده است. اشتراک‌های پولی بعد از اتصال به درگاه پرداخت قابل خرید خواهند بود؛ تا آن زمان فقط پلن‌های رایگان قابل فعال‌سازی‌اند.
+                </p>
+              </div>
+            ) : null}
+
             {!loading && !error && plans.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                {plans.map((plan, index) => (
+                {plans.map((plan) => (
                   <PlanCard
                     key={plan.id}
                     plan={plan}
                     onSelect={setSelectedPlan}
-                    isPopular={index === getPopularIndex()}
-                    isBestValue={index === bestValueIndex && index !== getPopularIndex()}
                   />
                 ))}
               </div>

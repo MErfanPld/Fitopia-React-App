@@ -32,4 +32,4 @@ React 19 · TypeScript 5.8 (non-strict) · Vite 6 · Tailwind 4 · react-router-
 - **Env:** فقط `VITE_*`؛ مقدار `.env` را هرگز چاپ/کپی/commit نکنید (`.env` به‌اشتباه ردیابی شده — رفع در docs/PROJECT_STATUS).
 
 ## مستندات
-[docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) · [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) · [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) · [docs/FEATURES.md](docs/FEATURES.md) · [docs/USER_FLOWS.md](docs/USER_FLOWS.md)
+[docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) · [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) · [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) · [docs/FEATURES.md](docs/FEATURES.md) · [docs/USER_FLOWS.md](docs/USER_FLOWS.md) · [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md)

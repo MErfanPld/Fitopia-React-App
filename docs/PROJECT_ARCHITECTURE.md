@@ -34,7 +34,7 @@ src/
 1. `LoginForm` → `POST /accounts/login/` `{username,password,remember_me}` (fetch خام) → `AuthContext.login()` → `persistAuthTokens()`.
 2. `RegisterForm` (دو مرحله: `otp/send/` سپس `register/` با `{phone_number,otp_code,gender,full_name?,username?,password?}` → `{tokens,user}`)؛ در صورت وجود token در پاسخ، login خودکار.
 3. ذخیره‌سازی: `remember_me` → `localStorage`، وگرنه `sessionStorage`. **چند کلید هم‌زمان** برای یک توکن: `access`, `fitopia_auth_token`, `fitopia_access_token`, `refresh`, `fitopia_refresh_token`, `fitopia_user_name`, `fitopia_user_data`, `fitopia_remember_me`.
-4. Refresh: `utils/jwt.ts#tryRefreshAccessToken` (**single-flight**: درخواست‌های هم‌زمان یک refresh مشترک دارند) به ترتیب `/accounts/token/refresh/` ← `/token/refresh/` ← `/auth/token/refresh/`؛ خطای ۴۰۰/۴۰۱ مسیرهای بعدی را امتحان نمی‌کند. `getFreshAccessToken()` همان‌جا توکن معتبر (با refresh) برای درخواست‌های غیر-axios می‌دهد.
+4. Refresh: `utils/jwt.ts#tryRefreshAccessToken` (**single-flight**) فقط به `POST /accounts/token/refresh/` `{refresh}` → `{access}` (مسیرهای حدسی حذف شدند). نتیجه‌ی ناموفق دو نوع است: «نامعتبر» (۴۰۰/۴۰۱/۴۰۳/۴۰۴/۴۰۵ → پایان نشست) و «موقتاً در دسترس نیست» (قطع شبکه/۵xx → نشست و توکن‌ها حفظ می‌شوند). `getFreshAccessToken()` توکن معتبر می‌دهد. endpointهای `login|register|otp|password|token` هرگز Bearer نمی‌گیرند و refresh/retry نمی‌شوند؛ فقط ۴۰۱ با `detail`/`code: token_not_valid` refresh می‌شود (۴۰۱ برنامه‌ای مثل `{error}` نه).
 5. `apiClient` (axios): request interceptor با `getFreshAccessToken()`؛ response interceptor روی 401 یک‌بار refresh+retry. `api.ts` و `tokenService`/`gymService` هم از همین refresh مشترک استفاده می‌کنند.
 6. `AuthContext`: بازیابی نشست در mount، چک انقضا هر 15s + focus/visibility، رویداد `fitopia:auth-expired` → پاک‌سازی + `window.location.replace("/welcome")`.
 7. `ProtectedRoute`: روی هر تغییر مسیر توکن را چک و در صورت نیاز refresh می‌کند؛ در غیر این‌صورت `/welcome`.
@@ -49,8 +49,8 @@ Base: `VITE_API_BASE_URL` (پیش‌فرض `/api`؛ dev از طریق proxy وی
 | پروفایل | `GET/PUT /accounts/profile/` (PUT = FormData: username, full_name, gender, birth_date, avatar) | ProfilePage |
 | باشگاه | `GET /gym/`، `/gym/?access=mine`، `/gym/{id}/`، `/gym/nearby/?lat&lon&radius`، `/gym/search/?q`، `/gym/categories/`، `/gym/sports/` | gymService, useGymAPI, AllGymsPage |
 | دسترسی ورزش | `GET /gym/{id}/sports-access/`، `/gym/{id}/sport/{sid}/coaches/`، `.../schedule/` | useGymAccess |
-| نظرات | `POST /gym/{id}/reviews/` سپس fallback `/gym/{id}/review/` | GymDetailPage:~275 |
-| اشتراک | `GET /subscriptions/plans/ my/ history/ my-discount/`، `POST /subscriptions/purchase/`، `expire/{id}/`، `GET /subscriptions/subscriptions/me/gyms/` | services/hooks، PaymentPage، GymAccessTokenPage |
+| نظرات | `POST /gym/{id}/reviews/` `{rating, comment}` (۴۰۹ تکراری، ۴۲۹ سقف روزانه) | GymDetailPage:~275 |
+| اشتراک | `GET /subscriptions/plans/ my/ history/ my-discount/`، `POST /subscriptions/purchase/` (فقط `{plan_id,use_discount}`؛ بدون تأیید پرداخت در بک‌اند)، `expire/{id}/`، `GET /subscriptions/subscriptions/me/gyms/` | services/hooks، PaymentPage، GymAccessTokenPage |
 | توکن ورود | `GET /tokens/my/`، `/tokens/my/active/`، `POST /tokens/request/` | tokenService، TokensPage، GymAccessTokenPage |
 | محتوا | `GET /core/home-sliders/` | sliderService |
 
@@ -72,7 +72,15 @@ Base: `VITE_API_BASE_URL` (پیش‌فرض `/api`؛ dev از طریق proxy وی
 - حذف `services/authService.ts` (بلااستفاده، endpointهای متفاوت) و فایل‌های Leaflet مرده در `components/GymMap/` (`FocusGym`, `GymInfoPopup`, `GymMarker`, `MapResizeFix`, `RecenterMap`, `popup.css`) که `react-leaflet`/`leaflet` را import می‌کردند ولی در dependencies نیستند و `tsc` را می‌شکستند. نقشه‌ی فعلی فقط Neshan MapLibre است.
 - `jwt.ts`: refresh واحد + `getFreshAccessToken`.
 
+## پایداری رابط کاربری
+- `components/ErrorBoundary.tsx` دور `AppContent` (reset با تغییر مسیر؛ chunk قدیمی → reload).
+- `utils/returnTo.ts`: `rememberReturnTo` (ProtectedRoute، AuthContext هنگام انقضا) / `consumeReturnTo` (LoginForm، RegisterForm) + `isSafeReturnPath` (ضدّ open-redirect؛ همچنین برای `state.from` پرداخت).
+- `services/api.ts`: `send()` یکتا؛ ۴۰۱ → refresh مشترک (`jwt.ts`) → یک retry → در شکست `emitAuthExpired()` و `ApiError`.
+
 ## نقشه و حالت embed
 - `components/GymMap/MapSheet.tsx`: bottom sheet کشیدنی (snap: collapsed/half/full)؛ `GymMap.tsx` دو حالت `list` و `detail` دارد. حالت detail صفحه‌ی `/gym/:id?embed=1` را در iframe نشان می‌دهد.
 - `utils/embed.ts#isEmbedded()`: در حالت embed `App` بنرهای PWA/آفلاین را رندر نمی‌کند و `GymDetailPage` نوار پایین و دکمه‌ی بازگشت را پنهان می‌کند.
 - `BottomNavigation` پراپ `glass` دارد (فقط پیل موبایل؛ روی `/gym-map`).
+
+## لایه‌ی HTTP (به‌روز)
+`services/api.ts#authFetch` تنها مسیر درخواست احراز‌شده‌ی fetch است (توکن تازه، یک refresh+retry فقط روی ۴۰۱ توکنی، خطاهای نشست/شبکه به `ApiError`)؛ `send()` و `tokenService`/`gymService`/`ProfilePage` روی آن سوارند. `fetch` خام فقط برای endpointهای **عمومی عمداً بدون Authorization** مانده: login/register/otp/password، `useGymAPI` (دسته‌ها/ورزش‌ها/لیست)، `GymDetailPage.loadGym`. قرارداد کامل: [INTEGRATION_CONTRACT.md](INTEGRATION_CONTRACT.md).

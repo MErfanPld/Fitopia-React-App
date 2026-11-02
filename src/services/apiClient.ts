@@ -5,6 +5,9 @@ import {
   getRefreshTokenFromStorage,
   tryRefreshAccessToken,
   emitAuthExpired,
+  isPublicAuthEndpoint,
+  isTokenAuthFailure,
+  lastRefreshFailedTransiently,
 } from "../utils/jwt";
 
 const apiClient = axios.create({
@@ -12,6 +15,8 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  // login / register / otp / password / refresh never carry a (possibly stale) Bearer token
+  if (isPublicAuthEndpoint(config.url ?? "")) return config;
   const token = await getFreshAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -25,8 +30,14 @@ apiClient.interceptors.response.use(
     const status = error?.response?.status;
     const original = error?.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-    if (status === 401 && original && !original._retry) {
-      original._retry = true;
+    if (
+      status === 401 &&
+      original &&
+      !original._retry &&
+      !isPublicAuthEndpoint(original.url ?? "") &&
+      isTokenAuthFailure(error?.response?.data)
+    ) {
+      original._retry = true; // at most one refresh+retry per request
       const refresh = getRefreshTokenFromStorage();
       if (refresh) {
         const newToken = await tryRefreshAccessToken(refresh);
@@ -35,6 +46,7 @@ apiClient.interceptors.response.use(
           original.headers.Authorization = `Bearer ${newToken}`;
           return apiClient(original);
         }
+        if (lastRefreshFailedTransiently()) return Promise.reject(error); // server unreachable: keep the session
       }
       emitAuthExpired();
     }

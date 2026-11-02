@@ -5,6 +5,7 @@
 
 import apiClient from './apiClient';
 import { SubscriptionPlan, normalizeMySubscription, type MySubscription } from '../types/subscription';
+import { logError } from '../utils/logError';
 
 export interface SubscriptionHistoryItem {
   id: number;
@@ -31,7 +32,7 @@ class SubscriptionHistoryService {
       );
       return response.data;
     } catch (error) {
-      console.error('Error fetching subscription history:', error);
+      logError('Error fetching subscription history:', error);
       throw error;
     }
   }
@@ -49,7 +50,7 @@ class SubscriptionHistoryService {
       if (status === 404 || /اشتراک فعالی ندارید/i.test(msg)) {
         return null;
       }
-      console.error('Error fetching current subscription:', error);
+      logError('Error fetching current subscription:', error);
       throw error;
     }
   }
@@ -61,20 +62,7 @@ class SubscriptionHistoryService {
       );
       return response.data;
     } catch (error) {
-      console.error('Error fetching discount:', error);
-      throw error;
-    }
-  }
-
-  async purchasePlan(planId: number, useDiscount: boolean = false): Promise<any> {
-    try {
-      const response = await apiClient.post('/subscriptions/purchase/', {
-        plan: planId,
-        use_discount: useDiscount,
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error purchasing plan:', error);
+      logError('Error fetching discount:', error);
       throw error;
     }
   }
@@ -87,7 +75,7 @@ class SubscriptionHistoryService {
       );
       return response.data;
     } catch (error) {
-      console.error('Error expiring subscription:', error);
+      logError('Error expiring subscription:', error);
       throw error;
     }
   }

@@ -4,7 +4,7 @@
  * API: GET/PUT /accounts/profile/ (FormData for avatar)
  */
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import DatePicker from "react-multi-date-picker";
@@ -27,7 +27,6 @@ import { BottomNavigation } from "../components/BottomNavigation";
 import { Header } from "../components/Header";
 import { SubmitButton } from "../components/SubmitButton";
 import api from "../services/api";
-import { apiUrl } from "../config";
 
 type ProfileForm = {
   username: string;
@@ -113,7 +112,8 @@ export function ProfilePage() {
           }
         }
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "خطا در ارتباط با سرور";
+        // api.ts throws {status, message, data} (not Error instances)
+        const msg = (err as { message?: string })?.message || "خطا در ارتباط با سرور";
         setServerMessage(msg);
         setMessageType("error");
       } finally {
@@ -126,6 +126,19 @@ export function ProfilePage() {
       mounted = false;
     };
   }, [token, reset, setValue]);
+
+  /** Private avatar URLs are signed and expire (backend PRIVATE_MEDIA_URL_TTL, default 1h): re-fetch once for a fresh URL. */
+  const avatarRetried = useRef(false);
+  const refreshAvatarUrl = async () => {
+    if (avatarRetried.current || avatarFile) return;
+    avatarRetried.current = true;
+    try {
+      const json = await api.get<{ avatar?: string }>("/accounts/profile/");
+      if (json.avatar) setAvatarPreview(json.avatar);
+    } catch {
+      /* keep the placeholder */
+    }
+  };
 
   const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] || null;
@@ -156,13 +169,7 @@ export function ProfilePage() {
       form.append("birth_date", data.birth_date);
       if (avatarFile) form.append("avatar", avatarFile);
 
-      const response = await fetch(apiUrl("/accounts/profile/"), {
-        method: "PUT",
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: form,
-      });
+      const response = await api.authFetch("/accounts/profile/", { method: "PUT", body: form });
 
       if (response.ok) {
         const updated = await response.json();
@@ -186,8 +193,8 @@ export function ProfilePage() {
         );
         setMessageType("error");
       }
-    } catch {
-      setServerMessage("خطا در ارتباط با سرور هنگام بروزرسانی");
+    } catch (err) {
+      setServerMessage((err as { message?: string })?.message || "خطا در ارتباط با سرور هنگام بروزرسانی");
       setMessageType("error");
     } finally {
       setLoading(false);
@@ -238,7 +245,7 @@ export function ProfilePage() {
                 <div className="relative">
                   <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-primary/35 bg-[#121216]">
                     {avatarPreview ? (
-                      <img src={avatarPreview} alt="" className="h-full w-full object-cover" />
+                      <img src={avatarPreview} alt="" onError={() => void refreshAvatarUrl()} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-[#121216]">
                         <span className="text-2xl font-black text-primary">{initials}</span>

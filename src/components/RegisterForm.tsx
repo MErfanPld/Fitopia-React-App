@@ -17,6 +17,7 @@ import { useAuth } from "../context/AuthContext";
 import { useOtpTimers } from "../hooks/useOtpTimers";
 import { authApi, AuthApiError, describeAuthError, isOtpCodeError } from "../services/authApi";
 import { OTP_LENGTH, normalizeIranMobile, toLatinDigits } from "../utils/phone";
+import { consumeReturnTo } from "../utils/returnTo";
 
 const MAX_OTP_ATTEMPTS = 5;
 
@@ -51,6 +52,7 @@ export function RegisterForm() {
     register,
     handleSubmit,
     watch,
+    getValues,
     setError,
     formState: { errors, isValid },
   } = useForm<RegisterFormValues>({
@@ -134,7 +136,7 @@ export function RegisterForm() {
       if (access && refresh) {
         const user = res.user as { full_name?: string; username?: string } | undefined;
         login(access, refresh, res.user ?? null, user?.full_name || data.fullName.trim() || user?.username || "کاربر عزیز", true);
-        navigate("/home", { replace: true });
+        navigate(consumeReturnTo() ?? "/home", { replace: true });
       } else {
         navigate("/login", { replace: true });
       }
@@ -292,6 +294,7 @@ export function RegisterForm() {
         placeholder="حداقل ۸ کاراکتر"
         register={register("password", {
           validate: (v) => !v || v.length >= 8 || "رمز عبور باید حداقل ۸ کاراکتر باشد",
+          deps: ["confirmPassword"], // re-check the confirmation when this changes
         })}
         error={errors.password?.message}
       />
@@ -305,7 +308,7 @@ export function RegisterForm() {
           label="تکرار رمز عبور"
           placeholder="••••••••"
           register={register("confirmPassword", {
-            validate: (v) => v === passwordVal || "تکرار رمز عبور با رمز عبور اولیه مطابقت ندارد",
+            validate: (v) => v === getValues("password") || "تکرار رمز عبور با رمز عبور اولیه مطابقت ندارد",
           })}
           error={errors.confirmPassword?.message}
         />

@@ -75,10 +75,7 @@ export interface Gym {
   description: string;
   address: string;
   phone: string;
-  agreed_visit_price?: number | null;
-  off_peak_percent?: number | null;
   is_peak_now?: boolean | null;
-  settlement_price_now?: number | null;
   peak_windows?: Array<{ weekday?: number; start_time?: string; end_time?: string; label?: string }> | null;
 
   latitude: number;

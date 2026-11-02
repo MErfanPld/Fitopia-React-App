@@ -11,16 +11,26 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { PageLoader } from "./PageLoader";
+import { rememberReturnTo } from "../utils/returnTo";
 import {
   emitAuthExpired,
   getAccessTokenFromStorage,
   getRefreshTokenFromStorage,
   isAccessTokenExpired,
+  lastRefreshFailedTransiently,
   tryRefreshAccessToken,
 } from "../utils/jwt";
 
 interface ProtectedRouteProps {
   children: ReactNode;
+}
+
+/** Sends the visitor to /welcome and remembers where they were going (restored after sign-in). */
+function ToWelcome({ from }: { from: string }) {
+  useEffect(() => {
+    rememberReturnTo(from);
+  }, [from]);
+  return <Navigate to="/welcome" replace state={{ from }} />;
 }
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
@@ -56,7 +66,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       }
 
       if (cancelled) return;
-      emitAuthExpired();
+      rememberReturnTo(`${location.pathname}${location.search}`);
+      // offline / server error while refreshing: keep stored tokens, just send the user to /welcome
+      if (!(refresh && lastRefreshFailedTransiently())) emitAuthExpired();
       setGate("deny");
     })();
 
@@ -84,14 +96,15 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <PageLoader />;
   }
 
+  const here = `${location.pathname}${location.search}`;
   if (gate === "deny" || !isAuthenticated) {
-    return <Navigate to="/welcome" replace state={{ from: location.pathname }} />;
+    return <ToWelcome from={here} />;
   }
 
   // Final belt-and-suspenders check against storage
   const stored = getAccessTokenFromStorage();
   if (!stored || isAccessTokenExpired(stored)) {
-    return <Navigate to="/welcome" replace state={{ from: location.pathname }} />;
+    return <ToWelcome from={here} />;
   }
 
   return <>{children}</>;

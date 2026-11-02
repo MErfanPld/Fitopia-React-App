@@ -1,10 +1,20 @@
 // src/services/tokenService.ts
 import type { Token } from "../types/token";
-import { API_BASE_URL } from "../config";
-import { getFreshAccessToken } from "../utils/jwt";
+import apiService from "./api";
 
-/** Fresh (auto-refreshed) access token from either storage; "" if the session is gone. */
-const getAuthToken = async (): Promise<string> => (await getFreshAccessToken()) ?? "";
+/** Shared authenticated fetch (fresh token, one refresh+retry); transport/session failures → TokenRequestError */
+async function tokenFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  try {
+    return await apiService.authFetch(path, { ...init, headers: { Accept: "application/json", ...(init.headers || {}) } });
+  } catch (e) {
+    const err = e as { status?: number; message?: string; data?: unknown };
+    throw new TokenRequestError(err?.message || "ارتباط با سرور برقرار نشد.", {
+      status: err?.status ?? 0,
+      code: err?.status === 401 ? "session_expired" : "network",
+      data: err?.data,
+    });
+  }
+}
 
 export type TokenErrorCode =
   | "cooldown"
@@ -137,14 +147,7 @@ function unwrapToken(data: unknown): Token | null {
 
 export const tokenService = {
   async getMyTokens(): Promise<Token[]> {
-    const token = await getAuthToken();
-    const response = await fetch(`${API_BASE_URL}/tokens/my/`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-      },
-    });
+    const response = await tokenFetch("/tokens/my/", { method: "GET" });
     if (!response.ok) throw await parseError(response);
     const data = await response.json();
     if (Array.isArray(data)) return data;
@@ -154,14 +157,7 @@ export const tokenService = {
   },
 
   async getActiveToken(): Promise<Token | null> {
-    const token = await getAuthToken();
-    const response = await fetch(`${API_BASE_URL}/tokens/my/active/`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-      },
-    });
+    const response = await tokenFetch("/tokens/my/active/", { method: "GET" });
     if (response.status === 404) return null;
     if (!response.ok) {
       if (response.status === 405 || response.status === 501) return null;
@@ -188,17 +184,12 @@ export const tokenService = {
   },
 
   async purchaseToken(gymId?: number | null): Promise<{ token: Token; status: number }> {
-    const token = await getAuthToken();
     const body: Record<string, unknown> =
       gymId === undefined || gymId === null ? {} : { gym_id: gymId };
 
-    const response = await fetch(`${API_BASE_URL}/tokens/request/`, {
+    const response = await tokenFetch("/tokens/request/", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
 

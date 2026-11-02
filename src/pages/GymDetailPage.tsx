@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { API_BASE_URL, API_ORIGIN, mediaUrl } from "../config";
-import { getFreshAccessToken } from "../utils/jwt";
+import apiService from "../services/api";
 import { isEmbedded } from "../utils/embed";
 import {
   ArrowRight, Share2, MapPin, Clock, Star, Phone, Globe, Instagram,
@@ -169,8 +169,15 @@ export function GymDetailPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${API_BASE_URL}/gym/${gymId}/`);
-      if (!response.ok) throw new Error("باشگاه یافت نشد");
+      // public endpoint (no Authorization header on purpose: a stale token must not break it)
+      let response: Response;
+      try {
+        response = await fetch(`${API_BASE_URL}/gym/${gymId}/`);
+      } catch {
+        throw new Error("ارتباط با سرور برقرار نشد. اینترنت خود را بررسی کنید.");
+      }
+      if (response.status === 404) throw new Error("باشگاه یافت نشد");
+      if (!response.ok) throw new Error("خطا در دریافت اطلاعات باشگاه. کمی بعد دوباره تلاش کنید.");
       const data = await response.json();
       setGym(data);
       if (data.reviews && Array.isArray(data.reviews)) {
@@ -267,41 +274,41 @@ export function GymDetailPage() {
     if (!isEmbedded()) navigate("/gym-map");
   };
 
+  /** Backend: POST /gym/{id}/reviews/ {rating 1–5, comment} (auth required) → the created review */
   const handleAddComment = async () => {
     if (!newComment.trim() || !gymId || commentSubmitting) return;
     setCommentSubmitting(true);
     try {
-      const token = (await getFreshAccessToken()) ?? "";
-      const body = { comment: newComment.trim(), rating: commentRating, gym: Number(gymId) };
-      let created: Record<string, unknown> | null = null;
-      for (const url of [`${API_BASE_URL}/gym/${gymId}/reviews/`, `${API_BASE_URL}/gym/${gymId}/review/`]) {
-        try {
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-            body: JSON.stringify(body),
-          });
-          if (res.status === 401) {
-            setToast({ message: "نشست منقضی شده؛ دوباره وارد شوید", type: "error" });
-            window.dispatchEvent(new CustomEvent("fitopia:auth-expired"));
-            return;
-          }
-          if (res.ok) { created = await res.json(); break; }
-        } catch { /* next */ }
-      }
-      if (!created) {
-        setToast({ message: "ثبت نظر انجام نشد؛ دوباره تلاش کنید", type: "error" });
-        return;
-      }
+      const created = await apiService.post<Record<string, unknown>>(`/gym/${gymId}/reviews/`, {
+        rating: commentRating,
+        comment: newComment.trim(),
+      });
       setComments((prev) => [{
         id: Number(created?.id ?? Date.now()),
         user_name: String(created?.name ?? created?.user_name ?? "شما"),
-        text: String(created?.comment ?? created?.text ?? newComment.trim()),
+        text: String(created?.comment ?? newComment.trim()),
         rating: typeof created?.rating === "number" ? (created.rating as number) : commentRating,
       }, ...prev]);
       setNewComment("");
       setCommentRating(5);
       setToast({ message: "نظر شما ثبت شد", type: "success" });
+    } catch (err) {
+      const e = err as { status?: number; message?: string; data?: Record<string, unknown> };
+      const field = (v: unknown) => (Array.isArray(v) ? String(v[0]) : typeof v === "string" ? v : null);
+      // 401 already triggered the session-expired flow in api.ts
+      const message =
+        e?.status === 400
+          ? field(e.data?.comment) || field(e.data?.rating) || "اطلاعات نظر معتبر نیست."
+          : e?.status === 409
+            ? "شما قبلاً برای این باشگاه نظر ثبت کرده‌اید."
+            : e?.status === 429
+              ? "سقف ثبت نظر امروز پر شده است. فردا دوباره تلاش کنید."
+              : e?.status === 401
+            ? "نشست شما منقضی شده است. دوباره وارد شوید."
+            : e?.status === 0
+              ? e.message || "ارتباط با سرور برقرار نشد."
+              : "ثبت نظر انجام نشد؛ دوباره تلاش کنید.";
+      setToast({ message, type: "error" });
     } finally {
       setCommentSubmitting(false);
     }
@@ -330,7 +337,7 @@ export function GymDetailPage() {
 
   return (
     <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#07070A]/88 backdrop-blur-md">
+      <header className={`sticky top-0 z-40 border-b border-white/[0.06] bg-[#07070A]/88 backdrop-blur-md ${embedded ? "hidden" : ""}`}>
         <div className="home-shell home-pad flex items-center justify-between gap-3 py-2.5 pt-[max(0.5rem,env(safe-area-inset-top))]">
           {embedded ? (
             <span className="min-h-11 min-w-11" aria-hidden />
@@ -496,34 +503,6 @@ export function GymDetailPage() {
           )}
 
           
-          {(gym.settlement_price_now != null || gym.is_peak_now != null) && (
-            <Card className="!p-3.5">
-              <div className="mb-2"><SectionTitle>قیمت ورود</SectionTitle></div>
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-[11px] text-white/45">مبلغ تسویه فعلی</p>
-                  <p className="mt-0.5 text-xl font-black text-primary tabular-nums">
-                    {gym.settlement_price_now != null
-                      ? `${toPersianDigits(Number(gym.settlement_price_now).toLocaleString("en-US"))} تومان`
-                      : "—"}
-                  </p>
-                </div>
-                <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                  gym.is_peak_now
-                    ? "bg-amber-500/15 text-amber-200 border border-amber-500/30"
-                    : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
-                }`}>
-                  {gym.is_peak_now ? "ساعت شلوغ (Peak)" : "ساعت خلوت (Off-peak)"}
-                </span>
-              </div>
-              {gym.off_peak_percent != null && (
-                <p className="mt-2 text-[11px] text-white/45">
-                  تخفیف زمان خلوت: {toPersianDigits(gym.off_peak_percent)}٪
-                </p>
-              )}
-            </Card>
-          )}
-
           {gym.description && (
             <Card>
               <div className="mb-2"><SectionTitle>درباره</SectionTitle></div>

@@ -6,6 +6,7 @@ import { MobileOnlyGate } from "./components/MobileOnlyGate";
 import { AddToHomeScreen } from "./components/AddToHomeScreen";
 import { PageLoader } from "./components/PageLoader";
 import { isEmbedded } from "./utils/embed";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 // Asynchronously load routes with named export resolution for optimal performance
 const HomePage = lazy(() => import("./pages/HomePage").then((module) => ({ default: module.HomePage })));
@@ -113,7 +114,9 @@ export default function App() {
           ) : null}
 
           {/* 4. Suspense Lazy Route Code Splitting Wrapper with Auth State Loading Barrier */}
-          <AppContent />
+          <ErrorBoundary>
+            <AppContent />
+          </ErrorBoundary>
         </MobileOnlyGate>
       </BrowserRouter>
     </AuthProvider>

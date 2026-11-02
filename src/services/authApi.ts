@@ -71,6 +71,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     const message =
       firstMessage(data?.detail) ||
       firstMessage(data?.message) ||
+      firstMessage(data?.error) ||
       firstMessage(data?.non_field_errors) ||
       `خطای سرور (${res.status})`;
     throw new AuthApiError(message, {
@@ -128,6 +129,7 @@ export const authApi = {
 export function describeAuthError(err: unknown, fallback = "خطایی رخ داد. دوباره تلاش کنید."): string {
   if (!(err instanceof AuthApiError)) return fallback;
   if (err.status === 0) return err.message;
+  if (err.status >= 500) return "سرویس موقتاً در دسترس نیست. کمی بعد دوباره تلاش کنید.";
   if (err.status === 429) {
     const wait = err.retryAfter
       ? err.retryAfter >= 60

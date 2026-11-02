@@ -128,40 +128,72 @@ export function clearAuthStorage(): void {
   });
 }
 
-const REFRESH_PATHS = [
-  "/accounts/token/refresh/",
-  "/token/refresh/",
-  "/auth/token/refresh/",
-];
+/**
+ * Backend contract (Fitopia-API, simplejwt): POST /api/accounts/token/refresh/ {refresh} → {access}.
+ * Only this path is used — the former guessed fallbacks were removed (they do not exist).
+ */
+const REFRESH_PATH = "/accounts/token/refresh/";
+
+/** Endpoints that must never receive a Bearer token nor trigger refresh+retry (a stale token makes DRF answer 401 even on AllowAny views). */
+const PUBLIC_AUTH_PATH = /\/accounts\/(login|register|otp|password|token)\//;
+export function isPublicAuthEndpoint(path: string): boolean {
+  return PUBLIC_AUTH_PATH.test(path);
+}
+
+/**
+ * Not every 401 means "access token expired": login answers 401 {error} for bad credentials.
+ * DRF/simplejwt auth failures carry `detail` (and `code: token_not_valid` for expired/invalid tokens).
+ */
+export function isTokenAuthFailure(body: unknown): boolean {
+  if (!body || typeof body !== "object") return true; // empty/non-JSON 401 from a proxy
+  const b = body as Record<string, unknown>;
+  if (b.code === "token_not_valid") return true;
+  if ("error" in b) return false; // application-level 401 (e.g. wrong password)
+  return "detail" in b;
+}
+
+/** Outcome of the last refresh attempt — lets callers tell "session is dead" from "could not reach the server". */
+type RefreshOutcome = "ok" | "invalid" | "unavailable";
+let lastRefreshOutcome: RefreshOutcome = "ok";
+
+export function lastRefreshFailedTransiently(): boolean {
+  return lastRefreshOutcome === "unavailable";
+}
 
 async function doRefresh(refreshToken: string): Promise<string | null> {
-  for (const path of REFRESH_PATHS) {
-    try {
-      const res = await fetch(`${API_BASE_URL}${path}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ refresh: refreshToken }),
-      });
-      // Invalid/expired refresh token: other paths cannot succeed either.
-      if (res.status === 400 || res.status === 401) return null;
-      if (!res.ok) continue;
-      const data = await res.json();
-      if (data?.access) {
-        const remember = getRememberMeFromStorage();
-        const store = remember ? localStorage : sessionStorage;
-        store.setItem("access", data.access);
-        store.setItem("fitopia_auth_token", data.access);
-        if (data.refresh) {
-          store.setItem("refresh", data.refresh);
-          store.setItem("fitopia_refresh_token", data.refresh);
-        }
-        return data.access as string;
-      }
-    } catch {
-      /* next */
-    }
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${REFRESH_PATH}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ refresh: refreshToken }),
+    });
+  } catch {
+    lastRefreshOutcome = "unavailable"; // offline / DNS / CORS — keep the session
+    return null;
   }
-  return null;
+
+  if (!res.ok) {
+    // 400/401/403 = refresh token invalid or expired; 404/405 = endpoint not deployed → cannot recover
+    lastRefreshOutcome = [400, 401, 403, 404, 405].includes(res.status) ? "invalid" : "unavailable";
+    return null;
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!data?.access) {
+    lastRefreshOutcome = "invalid";
+    return null;
+  }
+  const remember = getRememberMeFromStorage();
+  const store = remember ? localStorage : sessionStorage;
+  store.setItem("access", data.access);
+  store.setItem("fitopia_auth_token", data.access);
+  if (data.refresh) {
+    store.setItem("refresh", data.refresh);
+    store.setItem("fitopia_refresh_token", data.refresh);
+  }
+  lastRefreshOutcome = "ok";
+  return data.access as string;
 }
 
 let refreshInFlight: Promise<string | null> | null = null;
@@ -202,6 +234,7 @@ export async function getFreshAccessToken(): Promise<string | null> {
     return null;
   }
   const fresh = await tryRefreshAccessToken(refresh);
-  if (!fresh) emitAuthExpired();
+  // Server unreachable / 5xx: keep the stored session so the user is not logged out by a network blip
+  if (!fresh && !lastRefreshFailedTransiently()) emitAuthExpired();
   return fresh;
 }

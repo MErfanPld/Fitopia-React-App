@@ -390,7 +390,7 @@ export function GymAccessTokenPage() {
                 </p>
               </div>
               <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:justify-center">
-                <button type="button" onClick={() => navigate("/subscriptions")} className="btn btn-primary min-h-12 px-6 text-sm font-bold inline-flex items-center justify-center gap-2">
+                <button type="button" onClick={() => navigate("/subscriptions", { state: { from: "/gym-access/tokens" } })} className="btn btn-primary min-h-12 px-6 text-sm font-bold inline-flex items-center justify-center gap-2">
                   <CreditCard size={16} aria-hidden /> مشاهده پلن‌ها
                 </button>
                 <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80 hover:bg-white/[0.08] transition-colors">

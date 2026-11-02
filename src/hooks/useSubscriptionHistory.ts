@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { SubscriptionHistoryItem, MySubscription } from '../types/subscription';
 import subscriptionHistoryService from '../services/subscriptionHistoryService';
+import { logError } from '../utils/logError';
 
 interface UseSubscriptionHistoryReturn {
   mySubscription: MySubscription | null;
@@ -35,7 +36,7 @@ export const useSubscriptionHistory = (): UseSubscriptionHistoryReturn => {
       setDiscountRemaining(discountData.discount_amount || 0);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'خطای نامشخص');
-      console.error('Error loading subscription history:', err);
+      logError('Error loading subscription history:', err);
     } finally {
       setLoading(false);
     }

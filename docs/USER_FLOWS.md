@@ -41,7 +41,7 @@ flowchart TD
   D -- ناموفق --> X["/welcome"]
   C -- خیر --> X
 ```
-گپ: پس از ورود مجدد به `state.from` برنگردانده نمی‌شود.
+پس از ورود، کاربر به صفحه‌ای که می‌خواست برمی‌گردد (`utils/returnTo.ts`، sessionStorage؛ فقط مسیرهای داخلی امن؛ از لینک مستقیم، انقضای نشست و ورود/ثبت‌نام). پس از پرداخت هم به مقصد قبلی (مثلاً `/gym-access/tokens`) برمی‌گردد.
 
 ## ۵. کشف باشگاه
 - خانه: جستجو (`HomeSearch`)، دسته‌ها، نقشه‌ی نزدیک (`GET /gym/nearby/` با مجوز موقعیت مرورگر)، محبوب‌ها.
@@ -50,21 +50,22 @@ flowchart TD
 گپ: عدم مجوز موقعیت/نبود کلید نقشه رفتار نمایشی دارد (جزئیات در `useUserLocation` — تأیید اجرایی نشده).
 
 ## ۶. جزئیات باشگاه و نظرات
-`/gym/:id` → `GET /gym/{id}/`؛ خطا → «تلاش مجدد». ثبت نظر: `POST /gym/{id}/reviews/` سپس `/review/` در صورت شکست. نتیجه‌ها: موفق → نظر به لیست اضافه + toast؛ ۴۰۱ → toast و `fitopia:auth-expired`؛ شکست دیگر → toast خطا (بدون افزودن نظر). گپ: URL درست API تأیید نشده.
+`/gym/:id` → `GET /gym/{id}/`؛ خطا → «تلاش مجدد». ثبت نظر: `POST /gym/{id}/reviews/` `{rating, comment}` (فقط همین مسیر). نتیجه‌ها: موفق → نظر به لیست اضافه + toast؛ ۴۰۱ → toast و `fitopia:auth-expired`؛ شکست دیگر → toast خطا (بدون افزودن نظر). گپ: URL درست API تأیید نشده.
 
-## ۷. اشتراک، تخفیف و پرداخت
+## ۷. اشتراک و فعال‌سازی (بدون پرداخت آنلاین)
 ```mermaid
 flowchart TD
-  S["/subscriptions"] -->|GET plans, my| P[انتخاب پلن]
-  P --> M[ConfirmModal]
-  M -->|navigate state.plan| PAY["/subscriptions/payment"]
-  PAY -->|GET my-discount| D{استفاده از تخفیف؟}
-  D --> B[POST /subscriptions/purchase/]
-  B -- موفق --> HI["/subscriptions/history (۱.۸ثانیه)"]
-  B -- خطا --> ER[پیام خطا + تلاش مجدد]
+  S["/subscriptions"] -->|GET plans, my| P{نوع پلن}
+  P -- "پولی (price>0)" --> X["دکمه‌ی غیرفعال: پرداخت آنلاین به‌زودی"]
+  P -- "رایگان (price=0)" --> M[ConfirmModal]
+  M -->|"navigate state {plan, from?}"| PAY["/subscriptions/payment"]
+  PAY -->|"POST purchase {plan_id, use_discount:false}"| V["GET /subscriptions/my/"]
+  V -- فعال تأیید شد --> OK["پیام موفقیت → from یا /subscriptions/history"]
+  V -- تأیید نشد --> UN["«فعال‌سازی تأیید نشد» + لینک تاریخچه"]
+  PAY -. پلن پولی با URL/state .-> NA["«پرداخت آنلاین هنوز فعال نشده است»؛ بدون درخواست"]
   PAY -. بدون state.plan .-> S
 ```
-گپ‌ها: ریدایرکت درگاه و صفحه‌ی نتیجه‌ی پرداخت (بازگشت از بانک) وجود ندارد؛ لغو توسط کاربر فقط بازگشت به صفحه‌ی قبل است.
+هیچ پرداخت واقعی یا ساختگی نمایش داده نمی‌شود. وابسته به بک‌اند: درگاه + تأیید تراکنش (جزئیات در PROJECT_STATUS).
 
 ## ۸. تاریخچه‌ی اشتراک و پروفایل
 `/subscriptions/history`: `GET /subscriptions/history/`. `/profile`: `GET/PUT /accounts/profile/` (FormData)؛ پیام موفقیت/خطا زیر فرم؛ تغییر نام نمایشی در `AuthContext` به‌روز می‌شود.
@@ -91,4 +92,5 @@ flowchart TD
 - ۴۰۱ در `apiClient`: یک‌بار refresh و retry؛ در غیر این صورت `fitopia:auth-expired` → `/welcome`.
 - `tokenService`/`gymService`: توکن تازه از `getFreshAccessToken()`.
 - آفلاین: `OfflineIndicator` و `/offline`. به‌روزرسانی PWA: `UpdatePrompt`.
-- گپ: کل اپ error boundary ندارد؛ خطای رندر = صفحه‌ی سفید.
+- `ErrorBoundary` (`components/ErrorBoundary.tsx`): خطای رندر یا chunk قدیمی → صفحه‌ی «مشکلی پیش آمد» با «تلاش مجدد/صفحه اصلی»؛ با تغییر مسیر ریست می‌شود.
+- ۴۰۱ در `api.ts`: یک refresh مشترک + یک retry؛ اگر باز ۴۰۱ بود → `fitopia:auth-expired` و خطای `{status:401, message فارسی}`؛ قطع شبکه → `{status:0}` با پیام فارسی.
