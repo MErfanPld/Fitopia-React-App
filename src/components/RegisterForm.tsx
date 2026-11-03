@@ -53,6 +53,7 @@ export function RegisterForm() {
     handleSubmit,
     watch,
     getValues,
+    trigger,
     setError,
     formState: { errors, isValid },
   } = useForm<RegisterFormValues>({
@@ -294,7 +295,10 @@ export function RegisterForm() {
         placeholder="حداقل ۸ کاراکتر"
         register={register("password", {
           validate: (v) => !v || v.length >= 8 || "رمز عبور باید حداقل ۸ کاراکتر باشد",
-          deps: ["confirmPassword"], // re-check the confirmation when this changes
+          // re-check the confirmation only once the user has typed one (never show a mismatch prematurely)
+          onChange: () => {
+            if (getValues("confirmPassword")) void trigger("confirmPassword");
+          },
         })}
         error={errors.password?.message}
       />

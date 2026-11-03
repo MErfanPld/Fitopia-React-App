@@ -43,6 +43,7 @@ export function ForgotPasswordForm() {
     register,
     handleSubmit,
     getValues,
+    trigger,
     setError: setFieldError,
     formState: { errors, isValid },
   } = useForm<ResetValues>({ mode: "onTouched", defaultValues: { newPassword: "", confirmPassword: "" } });
@@ -171,7 +172,10 @@ export function ForgotPasswordForm() {
         register={register("newPassword", {
           required: "رمز عبور جدید الزامی است",
           minLength: { value: 8, message: "رمز عبور باید حداقل ۸ کاراکتر باشد" },
-          deps: ["confirmPassword"], // re-check the confirmation when this changes
+          // re-check the confirmation only once the user has typed one (never show "required" prematurely)
+          onChange: () => {
+            if (getValues("confirmPassword")) void trigger("confirmPassword");
+          },
         })}
         error={errors.newPassword?.message}
       />
