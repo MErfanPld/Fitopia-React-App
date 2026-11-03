@@ -72,12 +72,12 @@ export function CategorySlider() {
               onClick={() =>
                 navigate(`/gym/all?q=${encodeURIComponent(sport.name)}`)
               }
-              className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/[0.08] bg-[#121216] px-1 py-2.5 min-h-[4.5rem] active:scale-[0.97] transition-transform"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1 py-2.5 min-h-[4.5rem] active:scale-[0.97] transition-transform"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Icon size={18} strokeWidth={1.9} aria-hidden />
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-white/80 text-center leading-tight line-clamp-2 px-0.5">
+              <span className="text-[11px] sm:text-[11px] font-semibold text-white/80 text-center leading-tight line-clamp-2 px-0.5">
                 {sport.name}
               </span>
             </button>

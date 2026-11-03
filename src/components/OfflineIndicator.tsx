@@ -45,13 +45,13 @@ export function OfflineIndicator() {
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-3 bg-emerald-950/90 backdrop-blur-xl border border-emerald-500/20 px-4 py-3 rounded-xl shadow-lg text-emerald-200">
-          <div className="bg-emerald-500/20 p-2 rounded-lg text-emerald-400">
+        <div className="flex items-center gap-3 bg-[#1a0d00]/95 backdrop-blur-xl border border-[#FF6A00]/35 px-4 py-3 rounded-xl shadow-lg text-[#FF8A4C]">
+          <div className="bg-[#FF6A00]/20 p-2 rounded-lg text-[#FF8A4C]">
             <Wifi size={18} />
           </div>
           <div className="text-right">
             <p className="text-sm font-bold font-vazir">اتصال برقرار شد</p>
-            <p className="text-xs text-emerald-300/80 font-vazir">مجدداً به پایگاه داده سلامت فیتوپیا متصل شدید.</p>
+            <p className="text-xs text-[#FF8A4C]/80 font-vazir">مجدداً به پایگاه داده سلامت فیتوپیا متصل شدید.</p>
           </div>
         </div>
       )}

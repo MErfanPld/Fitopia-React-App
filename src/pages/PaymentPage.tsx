@@ -114,7 +114,7 @@ export function PaymentPage() {
         <main className="relative z-10 home-shell home-pad flex min-h-[70dvh] items-center justify-center pb-[calc(6.75rem+env(safe-area-inset-bottom))]">
           <div
             role="status"
-            className={`mx-auto w-full max-w-md space-y-4 rounded-2xl border bg-[#121216] px-6 py-10 text-center ${
+            className={`mx-auto w-full max-w-md space-y-4 rounded-2xl border bg-[var(--fx-surface-2)] px-6 py-10 text-center ${
               ok ? "border-[#FF6A00]/30" : "border-amber-500/30"
             }`}
           >
@@ -158,11 +158,11 @@ export function PaymentPage() {
               <h1 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
                 {isFree ? "فعال‌سازی اشتراک رایگان" : "خرید اشتراک"}
               </h1>
-              <p className="mt-0.5 text-[11px] text-white/45">بررسی پلن انتخاب‌شده</p>
+              <p className="mt-0.5 text-[11px] text-white/60">بررسی پلن انتخاب‌شده</p>
             </div>
           </div>
 
-          <section className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#121216] p-4 sm:p-5">
+          <section className="space-y-3 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-4 sm:p-5">
             <h2 className="text-base font-extrabold leading-snug text-white">{plan.name}</h2>
             {plan.description?.trim() ? <p className="text-xs leading-relaxed text-white/55">{plan.description.trim()}</p> : null}
             <p className="text-2xl font-black tabular-nums text-[#FF6A00]">
@@ -204,7 +204,7 @@ export function PaymentPage() {
                   </p>
                 </div>
               </div>
-              <button type="button" onClick={() => navigate("/subscriptions", { replace: true })} className="min-h-12 w-full rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF8A4C]">
+              <button type="button" onClick={() => navigate("/subscriptions", { replace: true })} className="min-h-12 w-full rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.05] text-sm font-semibold text-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF8A4C]">
                 بازگشت به پلن‌ها
               </button>
             </section>

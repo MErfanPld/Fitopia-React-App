@@ -36,7 +36,7 @@ export function HealthInsights() {
           </div>
           <h4 className="text-base font-black text-on-surface">آزمایشگاه هوش مصنوعی FITOPIA</h4>
         </div>
-        <span className="text-[10px] text-[#FFB000] font-black uppercase tracking-wider bg-[#FFB000]/10 border border-[#FFB000]/20 px-2 py-0.5 rounded-md">
+        <span className="text-[11px] text-[#FFB000] font-black uppercase tracking-wider bg-[#FFB000]/10 border border-[#FFB000]/20 px-2 py-0.5 rounded-md">
           توصیه شخصی‌سازی شده
         </span>
       </div>

@@ -23,7 +23,7 @@ export function QuickActions() {
             key={to}
             type="button"
             onClick={() => navigate(to)}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/[0.08] bg-[#121216] px-1.5 py-3 min-h-[4.25rem] active:scale-[0.97] transition-transform"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1.5 py-3 min-h-[4.25rem] active:scale-[0.97] transition-transform"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05] text-[#FF8A4C]">
               <Icon size={18} strokeWidth={1.9} aria-hidden />

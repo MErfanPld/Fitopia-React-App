@@ -86,7 +86,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-white/[0.08] bg-[#121216] p-4 sm:p-5 ${className}`}>
+    <section className={`rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-4 sm:p-5 ${className}`}>
       {children}
     </section>
   );
@@ -126,8 +126,8 @@ function BottomSheet({
   return (
     <div className="fixed inset-0 flex items-end justify-center sm:items-center" style={{ zIndex: z }} role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
-      <div className="relative z-10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-white/10 bg-[#121216] shadow-2xl max-h-[85vh] overflow-y-auto">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/[0.06] bg-[#121216]/95 px-4 py-3.5">
+      <div className="relative z-10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-white/10 bg-[var(--fx-surface-2)] shadow-2xl max-h-[85vh] overflow-y-auto">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--fx-border)] bg-[var(--fx-surface-2)]/95 px-4 py-3.5">
           <button type="button" onClick={onClose} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-white/70" aria-label="بستن">
             <X size={20} aria-hidden />
           </button>
@@ -337,7 +337,7 @@ export function GymDetailPage() {
 
   return (
     <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
-      <header className={`sticky top-0 z-40 border-b border-white/[0.06] bg-[#07070A]/88 backdrop-blur-md ${embedded ? "hidden" : ""}`}>
+      <header className={`sticky top-0 z-40 border-b border-[var(--fx-border)] bg-[#07070A]/88 backdrop-blur-md ${embedded ? "hidden" : ""}`}>
         <div className="home-shell home-pad flex items-center justify-between gap-3 py-2.5 pt-[max(0.5rem,env(safe-area-inset-top))]">
           {embedded ? (
             <span className="min-h-11 min-w-11" aria-hidden />
@@ -355,7 +355,7 @@ export function GymDetailPage() {
 
       <main className={`relative z-10 home-shell home-pad ${embedded ? "pb-6" : "pb-[calc(6.75rem+env(safe-area-inset-bottom))]"} md:pb-12`}>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 sm:gap-6 lg:max-w-4xl">
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216]">
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)]">
             <div
               className="relative aspect-[16/10] sm:aspect-[2/1] bg-white/[0.03]"
               onTouchStart={(e) => { touchStartX.current = e.changedTouches[0]?.clientX ?? null; }}
@@ -377,13 +377,13 @@ export function GymDetailPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#07070A] via-[#07070A]/35 to-transparent" />
               <div className="absolute top-3 inset-x-3 flex items-start justify-between gap-2">
                 {gym.is_popular ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold text-black">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-black">
                     <Star size={11} className="fill-current" aria-hidden /> محبوب
                   </span>
                 ) : <span />}
                 <div className="flex items-center gap-1.5">
                   {slides.length > 1 && (
-                    <span className="rounded-full bg-black/55 px-2 py-1 text-[10px] font-semibold text-white/85">
+                    <span className="rounded-full bg-black/55 px-2 py-1 text-[11px] font-semibold text-white/85">
                       {toPersianDigits(slideIndex + 1)} / {toPersianDigits(slides.length)}
                     </span>
                   )}
@@ -445,10 +445,10 @@ export function GymDetailPage() {
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
               <SectionTitle><span className="inline-flex items-center gap-1.5"><Dumbbell size={15} className="text-primary" aria-hidden /> رشته‌ها</span></SectionTitle>
-              {accessLoading && <span className="text-[11px] text-white/40">بررسی دسترسی…</span>}
+              {accessLoading && <span className="text-[11px] text-white/60">بررسی دسترسی…</span>}
             </div>
             {sportsList.length === 0 ? (
-              <p className="text-sm text-white/45">رشته‌ای ثبت نشده است.</p>
+              <p className="text-sm text-white/60">رشته‌ای ثبت نشده است.</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {sportsList.map((sport) => {
@@ -465,7 +465,7 @@ export function GymDetailPage() {
                 })}
               </div>
             )}
-            <p className="mt-3 text-[11px] text-white/40">روی هر رشته بزن تا ساعت، مربی و جزئیات را ببینی.</p>
+            <p className="mt-3 text-[11px] text-white/60">روی هر رشته بزن تا ساعت، مربی و جزئیات را ببینی.</p>
           </Card>
 
           {gym.facilities && gym.facilities.length > 0 && (
@@ -483,19 +483,19 @@ export function GymDetailPage() {
             <Card>
               <div className="mb-3 flex items-center justify-between">
                 <SectionTitle><span className="inline-flex items-center gap-1.5"><Users size={15} className="text-primary" aria-hidden /> مربیان</span></SectionTitle>
-                <span className="text-[11px] text-white/40">{toPersianDigits(coachesList.length)} نفر</span>
+                <span className="text-[11px] text-white/60">{toPersianDigits(coachesList.length)} نفر</span>
               </div>
               <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1">
                 {coachesList.map((coach) => (
                   <button key={coach.id} type="button" onClick={() => { setSelectedCoach(coach); setCoachOpen(true); }}
-                    className="shrink-0 w-[7.5rem] rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-center hover:border-primary/35">
+                    className="shrink-0 w-[7.5rem] rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3 text-center hover:border-primary/35">
                     <div className="mx-auto mb-2 h-14 w-14 overflow-hidden rounded-full border border-white/10 bg-white/[0.05]">
                       {coach.image ? <img src={coach.image} alt="" className="h-full w-full object-cover" loading="lazy" /> : (
                         <div className="flex h-full w-full items-center justify-center"><Users size={20} className="text-white/25" aria-hidden /></div>
                       )}
                     </div>
                     <p className="text-xs font-bold text-white line-clamp-1">{coach.name}</p>
-                    {coach.specialty && <p className="mt-0.5 text-[10px] text-white/45 line-clamp-1">{coach.specialty}</p>}
+                    {coach.specialty && <p className="mt-0.5 text-[11px] text-white/60 line-clamp-1">{coach.specialty}</p>}
                   </button>
                 ))}
               </div>
@@ -558,7 +558,7 @@ export function GymDetailPage() {
                 <input type="text" value={newComment} onChange={(e) => setNewComment(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") void handleAddComment(); }}
                   placeholder="نظر خود را بنویسید…"
-                  className="field min-h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white placeholder:text-white/35" />
+                  className="field min-h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white placeholder:text-white/60" />
                 <button type="button" onClick={() => void handleAddComment()} disabled={!newComment.trim() || commentSubmitting}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-primary text-black disabled:opacity-40" aria-label="ارسال">
                   <Send size={16} aria-hidden />
@@ -566,15 +566,15 @@ export function GymDetailPage() {
               </div>
             </div>
             {comments.length === 0 ? (
-              <p className="text-sm text-white/40 py-2">هنوز نظری ثبت نشده است.</p>
+              <p className="text-sm text-white/60 py-2">هنوز نظری ثبت نشده است.</p>
             ) : (
               <ul className="space-y-3">
                 {comments.map((c) => (
-                  <li key={c.id} className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3 text-right">
+                  <li key={c.id} className="rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3 text-right">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-xs font-bold text-white/90">{c.user_name}</span>
                       {typeof c.rating === "number" && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] text-amber-200/90">
+                        <span className="inline-flex items-center gap-0.5 text-[11px] text-amber-200/90">
                           <Star size={10} className="fill-amber-300 text-amber-300" aria-hidden />
                           {toPersianDigits(c.rating)}
                         </span>
@@ -632,32 +632,32 @@ export function GymDetailPage() {
             )}
           </div>
           {gym.working_hours && (
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 text-right">
-              <p className="text-[11px] text-white/45 mb-1">ساعت فعالیت</p>
+            <div className="rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3.5 text-right">
+              <p className="text-[11px] text-white/60 mb-1">ساعت فعالیت</p>
               <p className="text-sm font-semibold text-white">{gym.working_hours}</p>
             </div>
           )}
           <div>
             <p className="mb-2 text-xs font-bold text-white/80">مربیان این رشته</p>
-            {sportLoading ? <p className="py-6 text-center text-sm text-white/45">در حال بارگذاری…</p>
+            {sportLoading ? <p className="py-6 text-center text-sm text-white/60">در حال بارگذاری…</p>
             : sportError ? <p className="py-6 text-center text-sm text-red-300/90">{sportError}</p>
-            : !sportCoaches || sportCoaches.length === 0 ? <p className="py-6 text-center text-sm text-white/45">مربی‌ای ثبت نشده است</p>
+            : !sportCoaches || sportCoaches.length === 0 ? <p className="py-6 text-center text-sm text-white/60">مربی‌ای ثبت نشده است</p>
             : (
               <ul className="space-y-2">
                 {sportCoaches.map((c) => (
                   <li key={c.id}>
                     <button type="button" onClick={() => { setSelectedCoach(c); setCoachOpen(true); }}
-                      className="flex w-full items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-right hover:bg-white/[0.06]">
+                      className="flex w-full items-center gap-3 rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3 text-right hover:bg-white/[0.06]">
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.05]">
                         {c.image ? <img src={c.image} alt="" className="h-full w-full object-cover" /> : (
-                          <div className="flex h-full w-full items-center justify-center"><Users size={18} className="text-white/30" aria-hidden /></div>
+                          <div className="flex h-full w-full items-center justify-center"><Users size={18} className="text-white/60" aria-hidden /></div>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-white truncate">{c.name}</p>
                         {c.specialty && <p className="text-[11px] text-white/50 truncate">{c.specialty}</p>}
                       </div>
-                      <ChevronLeft size={16} className="text-white/30 shrink-0" aria-hidden />
+                      <ChevronLeft size={16} className="text-white/60 shrink-0" aria-hidden />
                     </button>
                   </li>
                 ))}
@@ -680,18 +680,18 @@ export function GymDetailPage() {
             {selectedCoach.bio ? (
               <p className="mt-2 text-sm text-white/65 leading-relaxed text-right w-full whitespace-pre-wrap">{selectedCoach.bio}</p>
             ) : (
-              <p className="text-xs text-white/40">بیوگرافی ثبت نشده است.</p>
+              <p className="text-xs text-white/60">بیوگرافی ثبت نشده است.</p>
             )}
           </div>
         )}
       </BottomSheet>
 
       <BottomSheet open={shareOpen} onClose={() => setShareOpen(false)} title="اشتراک‌گذاری">
-        <p className="text-center text-xs text-white/45 mb-4">می‌خواهید در کدام برنامه منتشر کنید؟</p>
+        <p className="text-center text-xs text-white/60 mb-4">می‌خواهید در کدام برنامه منتشر کنید؟</p>
         <div className="grid grid-cols-4 gap-3">
           {[
             { id: "tg", label: "تلگرام", href: `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(gym.name)}`, icon: <Send size={22} aria-hidden />, color: "bg-[#229ED9]/15 text-[#5AC8FA]" },
-            { id: "wa", label: "واتساپ", href: `https://wa.me/?text=${encodeURIComponent(gym.name + " " + shareUrl)}`, icon: <MessageCircle size={22} aria-hidden />, color: "bg-emerald-500/15 text-emerald-300" },
+            { id: "wa", label: "واتساپ", href: `https://wa.me/?text=${encodeURIComponent(gym.name + " " + shareUrl)}`, icon: <MessageCircle size={22} aria-hidden />, color: "bg-[#FF6A00]/15 text-[#FF8A4C]" },
             { id: "x", label: "ایکس", href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(gym.name)}`, icon: <Share2 size={22} aria-hidden />, color: "bg-white/10 text-white" },
           ].map((it) => (
             <a key={it.id} href={it.href} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}

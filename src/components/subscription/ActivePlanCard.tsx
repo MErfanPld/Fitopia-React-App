@@ -34,7 +34,7 @@ export default function ActivePlanCard({ subscription }: ActivePlanCardProps) {
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
             statusActive
-              ? "bg-emerald-500/15 text-emerald-300"
+              ? "bg-[#FF6A00]/15 text-[#FF8A4C]"
               : "bg-white/8 text-white/60"
           }`}
         >
@@ -73,7 +73,7 @@ export default function ActivePlanCard({ subscription }: ActivePlanCardProps) {
             <Coins size={12} className="text-primary" aria-hidden />
             {formatPersianNumber(remaining)} / {formatPersianNumber(total)} اعتبار
           </span>
-          <span className="text-white/40">باقی‌مانده</span>
+          <span className="text-white/60">باقی‌مانده</span>
         </div>
         <div
           className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"

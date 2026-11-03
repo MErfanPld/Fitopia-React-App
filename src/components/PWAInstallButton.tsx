@@ -39,7 +39,7 @@ export function PWAInstallButton() {
         <div className="relative z-10 flex flex-col gap-2">
           {isIOS ? (
             <div className="text-xs bg-surface-container-high px-4 py-2 rounded-xl text-on-surface-variant border border-white/5 font-vazir text-center md:text-right">
-              دکمه <span className="font-bold text-primary">Share 📤</span> را بزنید و سپس گزینه <span className="font-bold text-primary">Add to Home Screen ➕</span> را انتخاب کنید.
+              دکمه <span className="font-bold text-primary">Share</span> را بزنید و سپس گزینه <span className="font-bold text-primary">Add to Home Screen</span> را انتخاب کنید.
             </div>
           ) : (
             <button

@@ -11,7 +11,7 @@ export default function DiscountCard({ discountAmount }: DiscountCardProps) {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border border-primary/25 bg-[#121216] p-4 sm:p-5"
+      className="relative overflow-hidden rounded-2xl border border-primary/25 bg-[var(--fx-surface-2)] p-4 sm:p-5"
       aria-label="تخفیف انباشته"
     >
       <div
@@ -28,7 +28,7 @@ export default function DiscountCard({ discountAmount }: DiscountCardProps) {
             باشگاه وفاداری
           </p>
           <p className="text-sm font-extrabold text-white mt-0.5">تخفیف انباشته شما</p>
-          <p className="text-[11px] text-white/45 mt-0.5 leading-relaxed">
+          <p className="text-[11px] text-white/60 mt-0.5 leading-relaxed">
             قابل استفاده در خرید اشتراک بعدی
           </p>
         </div>
@@ -36,7 +36,7 @@ export default function DiscountCard({ discountAmount }: DiscountCardProps) {
           <p className="text-lg font-black text-primary tabular-nums leading-none">
             {formatPersianNumber(discountAmount)}
           </p>
-          <p className="text-[10px] text-white/40 mt-0.5">تومان</p>
+          <p className="text-[11px] text-white/60 mt-0.5">تومان</p>
         </div>
       </div>
     </section>

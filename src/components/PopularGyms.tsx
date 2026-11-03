@@ -26,7 +26,7 @@ export function PopularGyms({ onGymSelect }: PopularGymsProps) {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="shrink-0 w-[min(72vw,16.5rem)] sm:w-[15rem] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216]"
+              className="shrink-0 w-[min(72vw,16.5rem)] sm:w-[15rem] overflow-hidden rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)]"
             >
               <div className="skeleton aspect-[4/3] w-full rounded-none" />
               <div className="space-y-2 p-3">

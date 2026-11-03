@@ -106,13 +106,13 @@ export function Header({ showGreeting = false }: HeaderProps) {
 
             {showGreeting ? (
               <div className="flex-1 min-w-0 text-right">
-                <p className="text-[11px] sm:text-xs font-medium text-white/50">
-                  {greetingByHour()} 👋
+                <p className="text-xs font-medium text-white/60">
+                  {greetingByHour()}
                 </p>
                 <h1 className="mt-0.5 text-[clamp(1.05rem,4.5vw,1.35rem)] font-extrabold text-white truncate leading-tight tracking-tight">
                   {name}
                 </h1>
-                <p className="mt-0.5 text-[11px] text-white/40 leading-relaxed line-clamp-1">
+                <p className="mt-0.5 text-[11px] text-white/60 leading-relaxed line-clamp-1">
                   باشگاه‌ها و فعالیت‌های نزدیکت
                 </p>
               </div>
@@ -135,7 +135,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
               {open && (
                 <div
                   role="menu"
-                  className="absolute left-0 top-12 w-48 rounded-2xl border border-white/10 bg-[#141418] elevation-3 overflow-hidden z-50"
+                  className="absolute left-0 top-12 w-48 rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] elevation-3 overflow-hidden z-50"
                 >
                   <button
                     type="button"
@@ -151,7 +151,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
                     role="menuitem"
                     onClick={handleLogoutClick}
                     disabled={loading}
-                    className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-300/90 hover:bg-red-500/10 text-right border-t border-white/[0.06]"
+                    className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-300/90 hover:bg-red-500/10 text-right border-t border-[var(--fx-border)]"
                   >
                     <LogOut size={16} aria-hidden />
                     {loading ? "در حال خروج..." : "خروج"}

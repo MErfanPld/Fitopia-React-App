@@ -551,7 +551,7 @@ export default function GymMap() {
               </button>
               <div className="min-w-0 flex-1 text-right">
                 <h2 className="truncate text-sm font-extrabold text-white">{selectedGym?.name || "جزئیات باشگاه"}</h2>
-                <p className="text-[11px] text-white/40">جزئیات باشگاه</p>
+                <p className="text-[11px] text-white/60">جزئیات باشگاه</p>
               </div>
               {selectedId !== null ? (
                 <button
@@ -568,7 +568,7 @@ export default function GymMap() {
             <>
               <div className="min-w-0 flex-1 text-right">
                 <h2 className="text-sm font-extrabold text-white">باشگاه‌های نزدیک</h2>
-                <p className="text-[11px] text-white/40">
+                <p className="text-[11px] text-white/60">
                   {gymsLoading ? "در حال بارگذاری…" : `${visibleGyms.length.toLocaleString("fa-IR")} مورد`}
                 </p>
               </div>

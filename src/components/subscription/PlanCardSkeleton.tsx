@@ -1,7 +1,7 @@
 export default function PlanCardSkeleton() {
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216] p-5 space-y-4"
+      className="overflow-hidden rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-5 space-y-4"
       aria-hidden
     >
       <div className="flex justify-between gap-3">

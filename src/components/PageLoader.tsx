@@ -64,11 +64,11 @@ export function PageLoader({
       <div className="flex flex-col items-center justify-center gap-3 py-10 select-none" role="status">
         <div className="relative flex h-12 w-12 items-center justify-center">
           <div className="absolute inset-0 rounded-2xl bg-[#FF6A00]/15 blur-lg animate-pulse" />
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#FF6A00]/20 bg-[#121216]">
+          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#FF6A00]/20 bg-[var(--fx-surface-2)]">
             <span className="text-[13px] font-black text-[#FF6A00] tracking-tight">F</span>
           </div>
         </div>
-        <p className="text-[11px] font-semibold text-white/40">{label}</p>
+        <p className="text-[11px] font-semibold text-white/60">{label}</p>
       </div>
     );
   }
@@ -101,7 +101,7 @@ export function PageLoader({
 
         <div className="text-center">
           <p className="text-[12px] font-bold text-white/55 tracking-wide">FITOPIA</p>
-          <p className="mt-1 text-[11px] font-medium text-white/30">{label}</p>
+          <p className="mt-1 text-[11px] font-medium text-white/60">{label}</p>
         </div>
       </div>
     </div>

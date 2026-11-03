@@ -135,7 +135,7 @@ function GymListView({
                     />
                   ) : (
                     <div className="nearby-card__img nearby-card__img--ph">
-                      <Dumbbell size={22} className="text-white/30" aria-hidden />
+                      <Dumbbell size={22} className="text-white/60" aria-hidden />
                     </div>
                   )}
                   {gym.is_popular ? (

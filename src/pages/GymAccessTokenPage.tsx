@@ -87,7 +87,7 @@ function statusMeta(status: string) {
     case "active":
       return {
         label: "فعال",
-        className: "bg-emerald-500/15 text-emerald-300 border-emerald-500/25",
+        className: "bg-[#FF6A00]/15 text-[#FF8A4C] border-[#FF6A00]/35",
         Icon: CheckCircle2,
       };
     case "used":
@@ -360,7 +360,7 @@ export function GymAccessTokenPage() {
             </button>
             <div className="min-w-0 flex-1 text-right">
               <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">اعتبار ورود</h1>
-              <p className="text-[11px] sm:text-xs text-white/45 mt-0.5 truncate">یک اعتبار برای همه باشگاه‌های قابل دسترس</p>
+              <p className="text-[11px] sm:text-xs text-white/60 mt-0.5 truncate">یک اعتبار برای همه باشگاه‌های قابل دسترس</p>
             </div>
             <button type="button" onClick={() => loadData()} disabled={loading} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/80 disabled:opacity-50 hover:bg-white/[0.08] transition-colors" aria-label="بروزرسانی">
               <RefreshCw size={18} className={loading ? "animate-spin" : ""} aria-hidden />
@@ -393,7 +393,7 @@ export function GymAccessTokenPage() {
                 <button type="button" onClick={() => navigate("/subscriptions", { state: { from: "/gym-access/tokens" } })} className="btn btn-primary min-h-12 px-6 text-sm font-bold inline-flex items-center justify-center gap-2">
                   <CreditCard size={16} aria-hidden /> مشاهده پلن‌ها
                 </button>
-                <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80 hover:bg-white/[0.08] transition-colors">
+                <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.04] px-5 text-sm font-semibold text-white/80 hover:bg-white/[0.08] transition-colors">
                   بازگشت به خانه
                 </button>
               </div>
@@ -416,7 +416,7 @@ export function GymAccessTokenPage() {
                 <button type="button" onClick={() => loadData()} className="btn btn-primary min-h-12 px-5 text-sm inline-flex items-center justify-center gap-2">
                   <RefreshCw size={16} aria-hidden /> تلاش مجدد
                 </button>
-                <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/80">
+                <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.04] px-5 text-sm font-semibold text-white/80">
                   بازگشت به خانه
                 </button>
               </div>
@@ -426,7 +426,7 @@ export function GymAccessTokenPage() {
           {!loading && subscriptionInfo ? (
             <section className="relative overflow-hidden rounded-2xl p-1 sm:p-2">
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF6A00]/15 px-2.5 py-1 text-[11px] font-bold text-[#FF8A4C]">
                   <Ticket size={12} aria-hidden />
                   {subscriptionInfo.plan_name || "اشتراک فعال"}
                 </span>
@@ -438,15 +438,15 @@ export function GymAccessTokenPage() {
               </div>
               <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 sm:gap-3">
                 <div className="rounded-xl bg-white/[0.04] px-2 py-3 text-center">
-                  <p className="text-[10px] sm:text-[11px] text-white/45">باقی‌مانده</p>
+                  <p className="text-[11px] sm:text-[11px] text-white/60">باقی‌مانده</p>
                   <p className="mt-1 text-xl sm:text-2xl font-black text-primary tabular-nums">{formatPersianNumber(subscriptionInfo.tokens_remaining ?? 0)}</p>
                 </div>
                 <div className="rounded-xl bg-white/[0.04] px-2 py-3 text-center">
-                  <p className="text-[10px] sm:text-[11px] text-white/45">مصرف‌شده</p>
+                  <p className="text-[11px] sm:text-[11px] text-white/60">مصرف‌شده</p>
                   <p className="mt-1 text-xl sm:text-2xl font-black text-white tabular-nums">{formatPersianNumber(subscriptionInfo.tokens_used ?? 0)}</p>
                 </div>
                 <div className="rounded-xl bg-white/[0.04] px-2 py-3 text-center">
-                  <p className="text-[10px] sm:text-[11px] text-white/45">کل اعتبار</p>
+                  <p className="text-[11px] sm:text-[11px] text-white/60">کل اعتبار</p>
                   <p className="mt-1 text-xl sm:text-2xl font-black text-white tabular-nums">{formatPersianNumber(subscriptionInfo.tokens_total ?? 0)}</p>
                 </div>
               </div>
@@ -472,17 +472,17 @@ export function GymAccessTokenPage() {
           {!loading && subscriptionInfo ? (
             <section>
               {activeToken ? (
-                <article className="rounded-2xl border border-emerald-500/35 bg-gradient-to-b from-emerald-500/[0.08] to-[#121216] p-4 sm:p-5 space-y-4">
+                <article className="rounded-2xl border border-[#FF6A00]/35 bg-gradient-to-b from-[#FF6A00]/[0.08] to-[#121216] p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden /> در انتظار تأیید باشگاه
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF8A4C]">
+                      <span className="h-2 w-2 rounded-full bg-[#FF6A00] animate-pulse" aria-hidden /> در انتظار تأیید باشگاه
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono text-sm font-bold text-white/85 tabular-nums" dir="ltr" aria-label="زمان باقی‌مانده اعتبار">
                       <Clock size={13} aria-hidden /> {formatCountdown(activeToken.expiresAt - now)}
                     </span>
                   </div>
-                  <div className="rounded-2xl bg-black/40 border border-white/[0.08] px-3 py-5 text-center">
-                    <p className="text-[11px] text-white/45 mb-2">کد اعتبار شما</p>
+                  <div className="rounded-2xl bg-black/40 border border-[var(--fx-border)] px-3 py-5 text-center">
+                    <p className="text-[11px] text-white/60 mb-2">کد اعتبار شما</p>
                     <code className="block text-4xl sm:text-5xl font-black font-mono text-white tracking-[0.35em] ps-[0.35em]" dir="ltr" aria-label={`کد ${activeToken.token_code}`}>{activeToken.token_code}</code>
                   </div>
                   <p className="text-[12px] text-white/50 text-center leading-relaxed px-2">
@@ -494,10 +494,10 @@ export function GymAccessTokenPage() {
                     </button>
                     {activeToken.qr_code ? (
                       <>
-                        <button type="button" onClick={() => { setQrFailed(false); setShowQRModal(true); }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85">
+                        <button type="button" onClick={() => { setQrFailed(false); setShowQRModal(true); }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.05] text-sm font-semibold text-white/85">
                           <QrCode size={18} aria-hidden /> QR
                         </button>
-                        <button type="button" onClick={() => downloadQr(activeToken)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85" aria-label="دانلود QR">
+                        <button type="button" onClick={() => downloadQr(activeToken)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.05] text-sm font-semibold text-white/85" aria-label="دانلود QR">
                           <Download size={18} aria-hidden />
                         </button>
                       </>
@@ -505,7 +505,7 @@ export function GymAccessTokenPage() {
                   </div>
                 </article>
               ) : (
-                <article className="rounded-2xl border border-white/[0.1] bg-[#121216] p-5 sm:p-6 text-center space-y-5">
+                <article className="rounded-2xl border border-[var(--fx-border-strong)] bg-[var(--fx-surface-2)] p-5 sm:p-6 text-center space-y-5">
                   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/25 to-primary/10 text-primary border border-primary/20">
                     <Ticket size={32} strokeWidth={1.75} aria-hidden />
                   </div>
@@ -530,10 +530,10 @@ export function GymAccessTokenPage() {
             <section className="rounded-2xl p-1 sm:p-2">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <h3 className="text-sm font-bold text-white">باشگاه‌های قابل دسترس</h3>
-                <span className="text-[11px] text-white/45">{accessibleGyms.length > 0 ? `${formatPersianNumber(accessibleGyms.length)} باشگاه` : "—"}</span>
+                <span className="text-[11px] text-white/60">{accessibleGyms.length > 0 ? `${formatPersianNumber(accessibleGyms.length)} باشگاه` : "—"}</span>
               </div>
               {accessibleGyms.length === 0 ? (
-                <p className="text-xs text-white/45 py-2">باشگاهی در اشتراک شما نیست.</p>
+                <p className="text-xs text-white/60 py-2">باشگاهی در اشتراک شما نیست.</p>
               ) : (
                 <ul className="space-y-2 max-h-40 overflow-y-auto">
                   {accessibleGyms.slice(0, 8).map((g) => (
@@ -559,7 +559,7 @@ export function GymAccessTokenPage() {
                   const StatusIcon = meta.Icon;
                   return (
                     <li key={t.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3.5 py-3">
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.className}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${meta.className}`}>
                         <StatusIcon size={11} aria-hidden />
                         {meta.label}
                       </span>
@@ -576,7 +576,7 @@ export function GymAccessTokenPage() {
       {showQRModal && activeToken ? (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="کد QR اعتبار">
           <button type="button" className="absolute inset-0 bg-black/75 backdrop-blur-sm" aria-label="بستن" onClick={() => setShowQRModal(false)} />
-          <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/10 bg-[#121216] p-5 shadow-2xl">
+          <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/10 bg-[var(--fx-surface-2)] p-5 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold text-white">کد QR اعتبار</h2>
               <button type="button" onClick={() => setShowQRModal(false)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/60" aria-label="بستن">
@@ -601,7 +601,7 @@ export function GymAccessTokenPage() {
               <button type="button" onClick={copyToClipboard} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-black">
                 {copyFeedback ? (<><CheckCircle2 size={18} aria-hidden /> کپی شد</>) : (<><Copy size={18} aria-hidden /> کپی کد</>)}
               </button>
-              <button type="button" onClick={() => setShowQRModal(false)} className="min-h-12 rounded-xl border border-white/12 bg-white/[0.05] text-sm font-semibold text-white/85">بستن</button>
+              <button type="button" onClick={() => setShowQRModal(false)} className="min-h-12 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.05] text-sm font-semibold text-white/85">بستن</button>
             </div>
           </div>
         </div>

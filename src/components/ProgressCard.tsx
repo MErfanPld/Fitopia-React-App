@@ -118,7 +118,7 @@ export function ProgressCard() {
 
               <div className="flex justify-between items-center text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF6A00]" />
                   <span className="text-on-surface-variant font-medium">زمان فعالیت:</span>
                 </div>
                 <span className="font-extrabold text-on-surface">۳۶ / ۶۰ دقیقه</span>

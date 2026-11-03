@@ -101,7 +101,7 @@ export function NearbyGymsMap() {
           {NESHAN_API_KEY ? (
             <div ref={containerRef} className="h-full w-full neshan-map" />
           ) : (
-            <div className="flex h-full min-h-[11rem] items-center justify-center gap-2 bg-[#121216] text-white/50 text-xs px-4">
+            <div className="flex h-full min-h-[11rem] items-center justify-center gap-2 bg-[var(--fx-surface-2)] text-white/50 text-xs px-4">
               <AlertCircle size={14} aria-hidden />
               کلید نشان تنظیم نشده
             </div>

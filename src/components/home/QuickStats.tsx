@@ -56,12 +56,12 @@ export function QuickStats() {
         {items.map((item) => (
           <div
             key={item.label}
-            className="rounded-2xl border border-white/8 bg-[#121216] px-3 py-3.5 text-center"
+            className="rounded-2xl border border-white/8 bg-[var(--fx-surface-2)] px-3 py-3.5 text-center"
           >
             <p className="text-[clamp(1.25rem,5vw,1.5rem)] font-extrabold tabular-nums text-white leading-none">
               {item.value}
             </p>
-            <p className="mt-1.5 text-[10px] sm:text-[11px] font-medium text-white/50 leading-tight">
+            <p className="mt-1.5 text-[11px] sm:text-[11px] font-medium text-white/50 leading-tight">
               {item.label}
             </p>
           </div>

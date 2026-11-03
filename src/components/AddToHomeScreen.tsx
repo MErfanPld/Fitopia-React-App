@@ -118,7 +118,7 @@ export function AddToHomeScreen() {
             <button
               type="button"
               onClick={dismiss}
-              className="shrink-0 flex h-8 w-8 items-center justify-center rounded-lg text-white/40 hover:text-white/70"
+              className="shrink-0 flex h-8 w-8 items-center justify-center rounded-lg text-white/60 hover:text-white/70"
               aria-label="بستن"
             >
               <X size={16} aria-hidden />
@@ -138,7 +138,7 @@ export function AddToHomeScreen() {
           />
 
           <div
-            className="relative w-full max-w-md rounded-t-3xl border border-white/10 bg-[#121216] px-5 pt-4 pb-8 shadow-2xl"
+            className="relative w-full max-w-md rounded-t-3xl border border-white/10 bg-[var(--fx-surface-2)] px-5 pt-4 pb-8 shadow-2xl"
             style={{ paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}
             role="dialog"
             aria-labelledby="a2hs-title"
@@ -174,7 +174,7 @@ export function AddToHomeScreen() {
                     <p className="text-sm text-white/90 font-semibold flex items-center gap-1.5">
                       دکمه <Share size={14} className="inline text-[#FF6A00]" /> Share را بزنید
                     </p>
-                    <p className="text-[11px] text-white/45 mt-0.5">
+                    <p className="text-[11px] text-white/60 mt-0.5">
                       پایین یا بالای صفحه Safari
                     </p>
                   </div>
@@ -187,7 +187,7 @@ export function AddToHomeScreen() {
                     <p className="text-sm text-white/90 font-semibold">
                       گزینه «Add to Home Screen» را انتخاب کنید
                     </p>
-                    <p className="text-[11px] text-white/45 mt-0.5">افزودن به صفحه اصلی</p>
+                    <p className="text-[11px] text-white/60 mt-0.5">افزودن به صفحه اصلی</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -209,7 +209,7 @@ export function AddToHomeScreen() {
                     <p className="text-sm text-white/90 font-semibold flex items-center gap-1.5">
                       منوی <MoreVertical size={14} className="inline text-[#FF6A00]" /> سه‌نقطه را باز کنید
                     </p>
-                    <p className="text-[11px] text-white/45 mt-0.5">
+                    <p className="text-[11px] text-white/60 mt-0.5">
                       معمولاً بالا-راست یا پایین مرورگر Chrome
                     </p>
                   </div>
@@ -222,7 +222,7 @@ export function AddToHomeScreen() {
                     <p className="text-sm text-white/90 font-semibold">
                       «Install app» یا «Add to Home screen» را بزنید
                     </p>
-                    <p className="text-[11px] text-white/45 mt-0.5">نصب برنامه / افزودن به صفحه اصلی</p>
+                    <p className="text-[11px] text-white/60 mt-0.5">نصب برنامه / افزودن به صفحه اصلی</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -250,7 +250,7 @@ export function AddToHomeScreen() {
             <button
               type="button"
               onClick={dismiss}
-              className="mt-3 w-full text-center text-xs text-white/40 py-2"
+              className="mt-3 w-full text-center text-xs text-white/60 py-2"
             >
               بعداً
             </button>

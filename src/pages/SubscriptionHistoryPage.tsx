@@ -79,7 +79,7 @@ export function SubscriptionHistoryPage() {
               <h1 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
                 تاریخچه اشتراک‌ها
               </h1>
-              <p className="text-[11px] text-white/45 mt-0.5">وضعیت فعلی و خریدهای قبلی</p>
+              <p className="text-[11px] text-white/60 mt-0.5">وضعیت فعلی و خریدهای قبلی</p>
             </div>
             <button
               type="button"
@@ -124,7 +124,7 @@ export function SubscriptionHistoryPage() {
                     <History size={15} className="text-primary" aria-hidden />
                     سوابق
                   </h2>
-                  <span className="text-[11px] text-white/40">
+                  <span className="text-[11px] text-white/60">
                     {filteredHistory.length.toLocaleString("fa-IR")} مورد
                   </span>
                 </div>
@@ -146,7 +146,7 @@ export function SubscriptionHistoryPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#121216] px-5 py-12 text-center space-y-2">
+                  <div className="rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-5 py-12 text-center space-y-2">
                     <History
                       className="mx-auto h-10 w-10 text-white/25"
                       strokeWidth={1.5}

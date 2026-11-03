@@ -29,7 +29,7 @@ type LoginMode = "password" | "otp";
 
 function RememberMe({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center gap-2.5 cursor-pointer select-none group">
+    <label className="flex min-h-11 items-center gap-2.5 cursor-pointer select-none group">
       <input type="checkbox" className="sr-only" checked={value} onChange={(e) => onChange(e.target.checked)} />
       <span
         className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
@@ -74,7 +74,7 @@ export function LoginForm() {
   return (
     <div className="w-full">
       {notice ? (
-        <div className="mb-4 flex gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-sm text-emerald-200" role="status">
+        <div className="mb-4 flex gap-2.5 rounded-xl border border-[#FF6A00]/35 bg-[#FF6A00]/10 p-3.5 text-sm text-[#FF8A4C]" role="status">
           <CheckCircle2 size={18} className="shrink-0 mt-0.5" aria-hidden />
           <span>{notice}</span>
         </div>
@@ -333,7 +333,7 @@ function OtpLogin({
       <SubmitButton label="login" loading={verifying} disabled={!ready}>
         ورود
       </SubmitButton>
-      <p className="text-center text-xs text-white/45">
+      <p className="text-center text-xs text-white/60">
         حساب ندارید؟{" "}
         <Link to="/register" className="font-bold text-primary">ثبت‌نام</Link>
       </p>

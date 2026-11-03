@@ -66,7 +66,7 @@ export default function Subscriptions() {
                 <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                   اشتراک‌ها
                 </h1>
-                <p className="mt-0.5 text-xs text-white/45 sm:text-sm leading-relaxed">
+                <p className="mt-0.5 text-xs text-white/60 sm:text-sm leading-relaxed">
                   اشتراک مناسب خودت را انتخاب کن و به باشگاه‌ها دسترسی بگیر
                 </p>
               </div>
@@ -92,7 +92,7 @@ export default function Subscriptions() {
                 className="pointer-events-none absolute -left-6 top-0 h-24 w-24 rounded-full bg-primary/20 blur-3xl"
               />
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6A00]/15 px-2.5 py-1 text-[11px] font-bold text-[#FF8A4C]">
                   <Sparkles size={11} aria-hidden />
                   اشتراک فعال
                 </span>
@@ -109,24 +109,24 @@ export default function Subscriptions() {
               </h2>
               <div className="relative z-10 mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <div className="rounded-xl bg-black/25 px-3 py-2">
-                  <p className="text-[10px] text-white/45">اعتبار باقی‌مانده</p>
+                  <p className="text-[11px] text-white/60">اعتبار باقی‌مانده</p>
                   <p className="text-sm font-black text-white tabular-nums">
                     {(subscription.tokens_remaining ?? 0).toLocaleString("fa-IR")}
-                    <span className="text-[10px] font-medium text-white/40">
+                    <span className="text-[11px] font-medium text-white/60">
                       {" "}
                       / {(subscription.tokens_total ?? 0).toLocaleString("fa-IR")}
                     </span>
                   </p>
                 </div>
                 <div className="rounded-xl bg-black/25 px-3 py-2">
-                  <p className="text-[10px] text-white/45">مصرف‌شده</p>
+                  <p className="text-[11px] text-white/60">مصرف‌شده</p>
                   <p className="text-sm font-black text-white tabular-nums">
                     {(subscription.tokens_used ?? 0).toLocaleString("fa-IR")}
                   </p>
                 </div>
                 {subscription.end_date ? (
                   <div className="rounded-xl bg-black/25 px-3 py-2 col-span-2 sm:col-span-1">
-                    <p className="text-[10px] text-white/45">تاریخ پایان</p>
+                    <p className="text-[11px] text-white/60">تاریخ پایان</p>
                     <p className="text-sm font-bold text-white/90" dir="ltr">
                       {new Date(subscription.end_date).toLocaleDateString("fa-IR")}
                     </p>
@@ -144,8 +144,8 @@ export default function Subscriptions() {
                 اشتراک‌ها
               </h2>
               {!loading && !error && plans.length > 0 ? (
-                <span className="text-[11px] text-white/40">
-                  {plans.length.toLocaleString("fa-IR")} اشتراک فعال
+                <span className="text-[11px] text-white/60">
+                  {plans.length.toLocaleString("fa-IR")} پلن
                 </span>
               ) : null}
             </div>
@@ -179,7 +179,7 @@ export default function Subscriptions() {
             ) : null}
 
             {!loading && !error && plans.length === 0 ? (
-              <div className="rounded-2xl border border-white/[0.08] bg-[#121216] px-5 py-12 text-center space-y-2">
+              <div className="rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-5 py-12 text-center space-y-2">
                 <CreditCard className="mx-auto h-10 w-10 text-white/25" strokeWidth={1.5} aria-hidden />
                 <p className="text-base font-bold text-white">اشتراکی موجود نیست</p>
                 <p className="text-sm text-white/50">به‌زودی اشتراک‌های جدید اضافه می‌شوند.</p>
@@ -219,7 +219,7 @@ export default function Subscriptions() {
                 return (
                   <div
                     key={item.q}
-                    className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121216]"
+                    className="overflow-hidden rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)]"
                   >
                     <button
                       type="button"
@@ -230,7 +230,7 @@ export default function Subscriptions() {
                       <span className="text-sm font-semibold text-white/90">{item.q}</span>
                       <ChevronDown
                         size={18}
-                        className={`shrink-0 text-white/45 transition-transform ${open ? "rotate-180" : ""}`}
+                        className={`shrink-0 text-white/60 transition-transform ${open ? "rotate-180" : ""}`}
                         aria-hidden
                       />
                     </button>

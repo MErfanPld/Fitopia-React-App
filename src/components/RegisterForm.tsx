@@ -201,7 +201,7 @@ export function RegisterForm() {
               aria-invalid={!!phoneError}
             />
           </div>
-          <p className="mt-1 text-[11px] text-white/45">کد تأیید ۵رقمی برای این شماره ارسال می‌شود.</p>
+          <p className="mt-1 text-[11px] text-white/60">کد تأیید ۵رقمی برای این شماره ارسال می‌شود.</p>
         </div>
 
         <SubmitButton label="register" loading={sending} disabled={!phoneInput.trim()}>
@@ -302,7 +302,7 @@ export function RegisterForm() {
         })}
         error={errors.password?.message}
       />
-      <p className="-mt-2 text-[11px] text-white/45">
+      <p className="-mt-2 text-[11px] text-white/60">
         بدون رمز هم می‌توانید ثبت‌نام کنید؛ در این صورت همیشه با کد پیامکی وارد می‌شوید.
       </p>
 
@@ -338,7 +338,7 @@ export function RegisterForm() {
           ثبت‌نام
         </SubmitButton>
         {!otpReady && !isLoading ? (
-          <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-white/45">
+          <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-white/60">
             {otp.length < OTP_LENGTH ? "کد ۵رقمی را وارد کنید." : "برای ادامه کد جدید دریافت کنید."}
           </p>
         ) : null}

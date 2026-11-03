@@ -98,7 +98,7 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
       />
 
       <aside
-        className={`fixed inset-y-0 right-0 z-[70] flex w-[min(88vw,300px)] flex-col border-l border-white/[0.08] bg-[#0D0D11] transition-transform duration-300 ease-out md:hidden ${
+        className={`fixed inset-y-0 right-0 z-[70] flex w-[min(88vw,300px)] flex-col border-l border-[var(--fx-border)] bg-[#0D0D11] transition-transform duration-300 ease-out md:hidden ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"
@@ -106,7 +106,7 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
         aria-label="منو"
         aria-hidden={!isOpen}
       >
-        <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--fx-border)] px-4 py-4">
           <button
             ref={closeRef}
             type="button"
@@ -118,7 +118,7 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
           </button>
           <div className="min-w-0 text-right">
             <p className="truncate text-sm font-bold text-white">{displayName || "کاربر فیتوپیا"}</p>
-            <p className="text-[11px] text-white/40">منوی اصلی</p>
+            <p className="text-[11px] text-white/60">منوی اصلی</p>
           </div>
         </div>
 
@@ -147,7 +147,7 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
           </ul>
         </nav>
 
-        <div className="border-t border-white/[0.06] p-3">
+        <div className="border-t border-[var(--fx-border)] p-3">
           <button
             type="button"
             onClick={handleLogout}

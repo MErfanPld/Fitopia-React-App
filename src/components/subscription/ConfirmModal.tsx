@@ -55,12 +55,12 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-md rounded-t-3xl sm:rounded-2xl border border-white/10 bg-[#121216] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
+      <div className="relative z-10 w-full max-w-md rounded-t-3xl sm:rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20 sm:hidden" aria-hidden />
 
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="text-right min-w-0">
-            <p className="text-[11px] text-white/45 mb-0.5">تأیید فعال‌سازی</p>
+            <p className="text-[11px] text-white/60 mb-0.5">تأیید فعال‌سازی</p>
             <h3 id="confirm-plan-title" className="text-lg font-extrabold text-white truncate">
               {plan.name}
             </h3>
@@ -75,7 +75,7 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
           </button>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 space-y-3">
+        <div className="rounded-2xl border border-[var(--fx-border)] bg-white/[0.03] p-4 space-y-3">
           <div className="flex items-center justify-between text-sm">
             <span className="font-bold text-primary tabular-nums">{formatPrice(plan.price)}</span>
             <span className="text-white/50">قیمت</span>
@@ -110,7 +110,7 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="min-h-12 rounded-xl border border-white/12 bg-white/[0.04] text-sm font-semibold text-white/80"
+            className="min-h-12 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.04] text-sm font-semibold text-white/80"
           >
             انصراف
           </button>

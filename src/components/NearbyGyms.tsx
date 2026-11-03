@@ -121,7 +121,7 @@ export function NearbyGyms() {
         {/* Bottom map action card */}
         <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center bg-surface-dim/95 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-white/5 shadow-2xl">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping" />
+            <span className="w-2.5 h-2.5 bg-[#FF6A00] rounded-full animate-ping" />
             <span className="text-xs font-semibold text-on-surface">۳ مجموعه ورزشی نزدیک شما باز هستند</span>
           </div>
           <button
@@ -152,7 +152,7 @@ export function NearbyGyms() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
-              <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-md text-[10px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-bold">
+              <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-md text-[11px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-bold">
                 <Star size={12} className="text-[#FFB000] fill-[#FFB000]" />
                 <span className="text-on-surface">{gym.rating}</span>
               </div>
@@ -216,7 +216,7 @@ export function NearbyGyms() {
                 </div>
                 <div className="flex justify-between border-t border-white/5 pt-2 mt-2">
                   <span className="text-on-surface-variant">کیف پول فعلی شما:</span>
-                  <span className="text-emerald-400">۲۴ اعتبار</span>
+                  <span className="text-[#FF8A4C]">۲۴ اعتبار</span>
                 </div>
               </div>
             </div>

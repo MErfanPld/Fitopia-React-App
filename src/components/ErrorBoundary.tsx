@@ -61,7 +61,7 @@ class Boundary extends Component<BoundaryProps, BoundaryState> {
           <button
             type="button"
             onClick={() => window.location.assign("/home")}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8A4C]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.04] px-5 text-sm font-semibold text-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8A4C]"
           >
             <Home size={16} aria-hidden /> صفحه اصلی
           </button>

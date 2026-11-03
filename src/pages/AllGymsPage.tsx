@@ -79,7 +79,7 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 function GymCardSkeleton({ index = 0 }: { index?: number }) {
   return (
     <div
-      className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#121216]"
+      className="overflow-hidden rounded-xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)]"
       aria-hidden
       style={{ animationDelay: `${index * 70}ms` }}
     >
@@ -222,7 +222,7 @@ export function AllGymsPage() {
                 <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                   باشگاه‌ها
                 </h1>
-                <p className="mt-0.5 text-xs text-white/45 sm:text-sm">
+                <p className="mt-0.5 text-xs text-white/60 sm:text-sm">
                   باشگاه مناسب خودت را پیدا کن
                 </p>
               </div>
@@ -241,7 +241,7 @@ export function AllGymsPage() {
           <div className="relative">
             <Search
               size={18}
-              className="pointer-events-none absolute top-1/2 end-3.5 -translate-y-1/2 text-white/40"
+              className="pointer-events-none absolute top-1/2 end-3.5 -translate-y-1/2 text-white/60"
               aria-hidden
             />
             <input
@@ -249,7 +249,7 @@ export function AllGymsPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="جستجوی نام باشگاه، منطقه یا امکانات..."
-              className="field w-full min-h-[48px] rounded-2xl border border-white/10 bg-[#121216] pe-11 ps-11 text-sm text-white placeholder:text-white/35 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30"
+              className="field w-full min-h-[48px] rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] pe-11 ps-11 text-sm text-white placeholder:text-white/60 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30"
               aria-label="جستجوی باشگاه"
             />
             {searchTerm ? (
@@ -322,9 +322,9 @@ export function AllGymsPage() {
           {loading && <GymsLoadingState />}
 
           {!loading && !error && filteredGyms.length === 0 && (
-            <div className="rounded-2xl border border-white/[0.08] bg-[#121216] px-5 py-12 text-center space-y-3">
+            <div className="rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-5 py-12 text-center space-y-3">
               <Building2
-                className="mx-auto h-10 w-10 text-white/30"
+                className="mx-auto h-10 w-10 text-white/60"
                 strokeWidth={1.5}
                 aria-hidden
               />

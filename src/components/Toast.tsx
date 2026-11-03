@@ -9,7 +9,7 @@ interface ToastProps {
 }
 
 const styles: Record<ToastProps["type"], string> = {
-  success: "border-emerald-500/40 bg-emerald-500/15 text-emerald-200",
+  success: "border-[#FF6A00]/35 bg-[#FF6A00]/15 text-[#FF8A4C]",
   error: "border-red-500/40 bg-red-500/15 text-red-200",
   warning: "border-amber-500/40 bg-amber-500/15 text-amber-200",
   info: "border-sky-500/40 bg-sky-500/15 text-sky-200",

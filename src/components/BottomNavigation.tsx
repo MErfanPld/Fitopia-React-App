@@ -87,7 +87,7 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
         className={`pointer-events-auto relative flex items-end justify-between w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] px-1.5 pb-1.5 rounded-full border shadow-[0_10px_32px_rgba(0,0,0,0.45)] ${
           glass
             ? "border-white/[0.16] bg-[rgba(24,24,30,0.38)] backdrop-blur-xl backdrop-saturate-150"
-            : "border-white/[0.07] bg-[rgba(18,18,22,0.94)] backdrop-blur-md"
+            : "border-[var(--fx-border)] bg-[rgba(18,18,22,0.94)] backdrop-blur-md"
         }`}
         role="list"
       >
@@ -135,7 +135,7 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
                 className={`flex items-center justify-center h-9 w-9 rounded-full transition-colors duration-200 ease-out motion-reduce:transition-none ${
                   current
                     ? "bg-[rgba(255,106,0,0.14)] text-[#FF6A00]"
-                    : "text-[#8B8B92] active:opacity-70"
+                    : "text-[#B0ACB6] active:opacity-70"
                 }`}
               >
                 <Icon
@@ -145,8 +145,8 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
                 />
               </span>
               <span
-                className={`text-[10px] font-semibold leading-none tracking-tight transition-colors duration-200 ${
-                  current ? "text-[#FF6A00]" : "text-[#6E6E76]"
+                className={`text-[11px] font-semibold leading-none tracking-tight transition-colors duration-200 ${
+                  current ? "text-[#FF6A00]" : "text-[#9B97A2]"
                 }`}
               >
                 {label}
@@ -214,7 +214,7 @@ function DesktopNavRail() {
   return (
     <>
       <aside
-        className={`hidden md:flex fixed top-0 z-40 h-dvh flex-col bg-[#0B0B0F] border-white/[0.05] transition-[width] duration-200 ease-out overflow-hidden motion-reduce:transition-none inset-inline-start-0 border-e ${
+        className={`hidden md:flex fixed top-0 z-40 h-dvh flex-col bg-[#0B0B0F] border-[var(--fx-border)] transition-[width] duration-200 ease-out overflow-hidden motion-reduce:transition-none start-0 border-e ${
           expanded ? "w-[220px]" : "w-[68px]"
         }`}
         aria-label="ناوبری اصلی"
@@ -225,7 +225,7 @@ function DesktopNavRail() {
           }`}
         >
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(255,106,0,0.14)]">
-            <span className="text-[10px] font-black tracking-tight text-[#FF6A00]">F</span>
+            <span className="text-[11px] font-black tracking-tight text-[#FF6A00]">F</span>
           </div>
           {expanded && (
             <>
@@ -233,7 +233,7 @@ function DesktopNavRail() {
               <button
                 type="button"
                 onClick={toggle}
-                className="ms-auto flex h-7 w-7 items-center justify-center rounded-md text-white/30 hover:text-white/75 hover:bg-white/[0.05]"
+                className="ms-auto flex h-7 w-7 items-center justify-center rounded-md text-white/60 hover:text-white/75 hover:bg-white/[0.05]"
                 aria-label="جمع کردن منو"
               >
                 <PanelLeftClose size={14} aria-hidden />
@@ -300,7 +300,7 @@ function DesktopNavRail() {
 
           {expanded && (
             <>
-              <div className="my-2 mx-1 border-t border-white/[0.05]" />
+              <div className="my-2 mx-1 border-t border-[var(--fx-border)]" />
               <Link
                 to="/subscriptions"
                 className={`flex items-center gap-2.5 rounded-xl min-h-9 px-2.5 no-underline text-[12.5px] transition-colors ${
@@ -330,7 +330,7 @@ function DesktopNavRail() {
             onMouseEnter={(e) => showTip(displayName || "پروفایل", e.currentTarget)}
             onMouseLeave={hideTip}
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.05] border border-white/[0.08] text-white/60">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.05] border border-[var(--fx-border)] text-white/60">
               <UserRound size={14} strokeWidth={1.85} aria-hidden />
             </span>
             {expanded && (
@@ -343,7 +343,7 @@ function DesktopNavRail() {
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-1 w-full flex items-center gap-2 rounded-xl px-2 min-h-8 text-white/30 hover:text-red-300 hover:bg-red-500/10 text-[12px]"
+              className="mt-1 w-full flex items-center gap-2 rounded-xl px-2 min-h-8 text-white/60 hover:text-red-300 hover:bg-red-500/10 text-[12px]"
             >
               <LogOut size={14} strokeWidth={1.85} aria-hidden />
               خروج
@@ -405,7 +405,7 @@ function RailLink({
       {active && (
         <span
           aria-hidden
-          className="absolute inset-inline-start-0 top-1/2 -translate-y-1/2 h-3.5 w-[2px] rounded-full bg-[#FF6A00]"
+          className="absolute start-0 top-1/2 -translate-y-1/2 h-3.5 w-[2px] rounded-full bg-[#FF6A00]"
         />
       )}
       <Icon

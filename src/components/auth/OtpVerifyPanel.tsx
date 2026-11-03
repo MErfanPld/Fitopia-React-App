@@ -90,7 +90,7 @@ export function OtpVerifyPanel({
           type="button"
           onClick={onResend}
           disabled={resendIn > 0 || resending}
-          className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 font-bold text-primary disabled:text-white/35"
+          className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 font-bold text-primary disabled:text-white/60"
         >
           {resending ? <Loader2 size={13} className="animate-spin" aria-hidden /> : null}
           {resendIn > 0 ? (

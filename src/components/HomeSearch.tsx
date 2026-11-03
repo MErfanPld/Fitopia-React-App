@@ -30,7 +30,7 @@ export function HomeSearch() {
         <Search
           size={20}
           strokeWidth={1.85}
-          className="pointer-events-none absolute end-4 z-10 text-white/40"
+          className="pointer-events-none absolute end-4 z-10 text-white/60"
           aria-hidden
         />
         <input
@@ -41,7 +41,7 @@ export function HomeSearch() {
           placeholder="باشگاه، ورزش یا فعالیت..."
           enterKeyHint="search"
           autoComplete="off"
-          className="w-full min-h-[3.25rem] rounded-2xl border border-white/[0.09] bg-[#121216] pe-12 ps-4 text-[0.9375rem] text-white placeholder:text-white/35 outline-none transition-[border-color,box-shadow] focus:border-[#FF6A00]/55 focus:shadow-[0_0_0_3px_rgba(255,106,0,0.12)]"
+          className="w-full min-h-[3.25rem] rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] pe-12 ps-4 text-[0.9375rem] text-white placeholder:text-white/60 outline-none transition-[border-color,box-shadow] focus:border-[#FF6A00]/55 focus:shadow-[0_0_0_3px_rgba(255,106,0,0.12)]"
         />
       </div>
     </form>

@@ -66,7 +66,7 @@ export function ProgramCard() {
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-              <span className="absolute top-3 left-3 bg-primary-container/90 text-on-primary-container text-[10px] px-2.5 py-1 rounded-lg font-bold">
+              <span className="absolute top-3 left-3 bg-primary-container/90 text-on-primary-container text-[11px] px-2.5 py-1 rounded-lg font-bold">
                 {prog.type}
               </span>
             </div>
@@ -78,7 +78,7 @@ export function ProgramCard() {
                 <p className="text-xs text-on-surface-variant/70 mt-1 line-clamp-2 leading-relaxed">
                   {prog.desc}
                 </p>
-                <div className="flex items-center gap-1.5 text-on-surface-variant/50 text-[10px] mt-2 font-bold">
+                <div className="flex items-center gap-1.5 text-on-surface-variant/50 text-[11px] mt-2 font-bold">
                   <Calendar size={12} />
                   <span>{prog.duration}</span>
                 </div>

@@ -27,8 +27,8 @@ export function MembershipHero() {
 
   if (!hasSubscription || !subscription) {
     return (
-      <section className="w-full rounded-2xl border border-white/10 bg-[#121216] p-5 text-right">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">اشتراک</p>
+      <section className="w-full rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] p-5 text-right">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-white/60">اشتراک</p>
         <h2 className="mt-2 text-lg font-extrabold text-white leading-snug">هنوز اشتراک فعالی نداری</h2>
         <p className="mt-2 text-sm text-white/55 leading-relaxed">
           با تهیه اشتراک به باشگاه‌ها و اعتبار دسترسی وصل شو.
@@ -66,11 +66,11 @@ export function MembershipHero() {
   if (typeof activeCount === "number") stats.push({ label: "اعتبار فعال", value: activeCount });
 
   return (
-    <section className="relative w-full overflow-hidden rounded-2xl border border-primary-container/25 bg-[#121216] p-4 sm:p-5 text-right" aria-label="وضعیت اشتراک">
+    <section className="relative w-full overflow-hidden rounded-2xl border border-primary-container/25 bg-[var(--fx-surface-2)] p-4 sm:p-5 text-right" aria-label="وضعیت اشتراک">
       <div aria-hidden className="pointer-events-none absolute -left-8 top-0 h-32 w-32 rounded-full bg-primary-container/15 blur-3xl" />
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${
-          statusActive ? "bg-emerald-500/15 text-emerald-300" : "bg-white/8 text-white/60"
+          statusActive ? "bg-[#FF6A00]/15 text-[#FF8A4C]" : "bg-white/8 text-white/60"
         }`}>
           {statusActive
             ? isStacked || Number(subscription.stacked_count) > 1
@@ -99,8 +99,8 @@ export function MembershipHero() {
           stats.length === 1 ? "grid-cols-1" : stats.length === 2 ? "grid-cols-2" : "grid-cols-3"
         }`}>
           {stats.map((s) => (
-            <div key={s.label} className="rounded-xl border border-white/[0.06] bg-black/25 px-2.5 py-2.5 text-center">
-              <p className="text-[10px] text-white/45">{s.label}</p>
+            <div key={s.label} className="rounded-xl border border-[var(--fx-border)] bg-black/25 px-2.5 py-2.5 text-center">
+              <p className="text-[11px] text-white/60">{s.label}</p>
               <p className="mt-0.5 text-base font-black text-white tabular-nums">
                 {typeof s.value === "number" ? s.value.toLocaleString("fa-IR") : s.value}
               </p>

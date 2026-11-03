@@ -88,12 +88,12 @@ export function ActivityList() {
             {/* Header activity block */}
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl">
+                <div className="p-2 bg-[#FF6A00]/10 border border-[#FF6A00]/35 text-[#FF8A4C] rounded-xl">
                   <CheckCircle size={16} />
                 </div>
                 <h5 className="font-extrabold text-sm text-[e5e1e6] line-clamp-1">{act.title}</h5>
               </div>
-              <span className="text-[10px] text-on-surface-variant/40 font-bold">{act.datetime}</span>
+              <span className="text-[11px] text-on-surface-variant/40 font-bold">{act.datetime}</span>
             </div>
 
             {/* Calories and Duration values */}

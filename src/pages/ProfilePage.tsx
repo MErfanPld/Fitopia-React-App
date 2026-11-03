@@ -228,7 +228,7 @@ export function ProfilePage() {
             <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
               پروفایل
             </h1>
-            <p className="text-xs text-white/45 sm:text-sm">اطلاعات حساب و تنظیمات شخصی</p>
+            <p className="text-xs text-white/60 sm:text-sm">اطلاعات حساب و تنظیمات شخصی</p>
           </section>
 
           {fetching ? (
@@ -243,7 +243,7 @@ export function ProfilePage() {
             <>
               <section className="flex flex-col items-center gap-3">
                 <div className="relative">
-                  <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-primary/35 bg-[#121216]">
+                  <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-primary/35 bg-[var(--fx-surface-2)]">
                     {avatarPreview ? (
                       <img src={avatarPreview} alt="" onError={() => void refreshAvatarUrl()} className="h-full w-full object-cover" />
                     ) : (
@@ -254,7 +254,7 @@ export function ProfilePage() {
                   </div>
                   <label
                     htmlFor="avatar-input"
-                    className="absolute bottom-0 left-0 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#18181d] text-primary"
+                    className="absolute bottom-0 left-0 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[var(--fx-surface-3)] text-primary"
                     aria-label="تغییر تصویر پروفایل"
                   >
                     <Camera size={16} aria-hidden />
@@ -271,7 +271,7 @@ export function ProfilePage() {
                   role="alert"
                   className={`flex items-start gap-2 rounded-2xl border px-4 py-3 text-sm ${
                     messageType === "success"
-                      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-200"
+                      ? "border-[#FF6A00]/35 bg-[#FF6A00]/10 text-[#FF8A4C]"
                       : "border-red-500/25 bg-red-500/10 text-red-200"
                   }`}
                 >
@@ -284,18 +284,19 @@ export function ProfilePage() {
                 </div>
               ) : null}
 
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#121216] p-4 sm:p-5" noValidate>
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-4 sm:p-5" noValidate>
                 <div className="field">
                   <label htmlFor="username" className="field-label">نام کاربری</label>
                   <div className="field-control">
-                    <User size={18} className="text-white/35 shrink-0" aria-hidden />
-                    <input id="username" type="text" className="flex-1 bg-transparent outline-none text-white min-w-0" {...register("username")} />
+                    <User size={18} className="text-white/60 shrink-0" aria-hidden />
+                    <input id="username" type="text" dir="ltr" placeholder="example_username" aria-describedby="username-hint" className="flex-1 bg-transparent outline-none text-white min-w-0 text-left" {...register("username")} />
                   </div>
+                  <p id="username-hint" className="ui-meta">اختیاری؛ می‌توانید با آن هم وارد شوید.</p>
                 </div>
                 <div className="field">
                   <label htmlFor="full_name" className="field-label">نام کامل</label>
                   <div className="field-control">
-                    <User size={18} className="text-white/35 shrink-0" aria-hidden />
+                    <User size={18} className="text-white/60 shrink-0" aria-hidden />
                     <input id="full_name" type="text" className="flex-1 bg-transparent outline-none text-white min-w-0" {...register("full_name")} />
                   </div>
                 </div>
@@ -304,7 +305,7 @@ export function ProfilePage() {
                   <div className="field-control">
                     <select id="gender" className="flex-1 bg-transparent outline-none text-white min-w-0 appearance-none" {...register("gender")}>
                       {GENDER_OPTIONS.map((o) => (
-                        <option key={o.value || "empty"} value={o.value} className="bg-[#121216]">{o.label}</option>
+                        <option key={o.value || "empty"} value={o.value} className="bg-[var(--fx-surface-2)]">{o.label}</option>
                       ))}
                     </select>
                   </div>
@@ -312,7 +313,7 @@ export function ProfilePage() {
                 <div className="field">
                   <label htmlFor="birth_date" className="field-label">تاریخ تولد</label>
                   <div className="field-control !py-0">
-                    <Calendar size={18} className="text-white/35 shrink-0" aria-hidden />
+                    <Calendar size={18} className="text-white/60 shrink-0" aria-hidden />
                     <DatePicker
                       value={birthDateValue}
                       onChange={(date: DateObject | DateObject[] | null) => {
