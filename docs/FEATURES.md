@@ -26,7 +26,7 @@
 | 17 | فراموشی رمز عبور (کد پیامکی) | Implemented (Needs Verification) |
 | 18 | تست خودکار | **Not Implemented** |
 
-## ۱. ثبت‌نام (دو مرحله‌ای)
+## ۱. ثبت‌نام (سه مرحله: موبایل → کد → تکمیل پروفایل؛ جزئیات در INTEGRATION_CONTRACT §۷)
 - مسیر: `/register` · `RegisterPage`, `components/RegisterForm.tsx`, `components/auth/OtpVerifyPanel.tsx`, `services/authApi.ts`.
 - مرحله ۱: شماره موبایل ایران (نرمال‌سازی `+98`/ارقام فارسی → `09…`) → `POST /accounts/otp/send/` `{phone_number, purpose:"register"}`. شماره ثبت‌شده = ۴۰۰ → پیام سرور + لینک «ورود به حساب کاربری».
 - مرحله ۲: کد ۵رقمی (فقط عدد؛ ارقام فارسی پذیرفته) + جنسیت (اجباری) + نام کامل/نام کاربری/رمز (همه اختیاری؛ رمز ≥ ۸) → `POST /accounts/register/` `{phone_number, otp_code, gender, full_name?, username?, password?}` → ۲۰۱ `{tokens, user}` → ورود خودکار و `/home`. بدون رمز = ورود همیشه با کد پیامکی.

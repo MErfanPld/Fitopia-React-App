@@ -40,6 +40,8 @@ interface AuthContextType {
   ) => void;
   logout: () => Promise<void>;
   setDisplayNameState: (name: string) => void;
+  /** merge fields into the cached user object (e.g. after the profile was completed) */
+  updateUserData: (patch: Record<string, unknown>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -247,6 +249,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateUserData = (patch: Record<string, unknown>) => {
+    setUserData((prev: unknown) => {
+      const next = { ...(prev && typeof prev === "object" ? (prev as Record<string, unknown>) : {}), ...patch };
+      try {
+        const store = sessionStorage.getItem("fitopia_user_data") && !localStorage.getItem("fitopia_user_data") ? sessionStorage : localStorage;
+        store.setItem("fitopia_user_data", JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
   const isAuthenticated =
     !!token && !isAccessTokenExpired(token || getAccessTokenFromStorage());
 
@@ -262,6 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         setDisplayNameState,
+        updateUserData,
       }}
     >
       {children}

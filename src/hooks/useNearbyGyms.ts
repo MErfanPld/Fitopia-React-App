@@ -10,12 +10,13 @@ interface UseNearbyGymsResult {
   refetch: () => void;
 }
 
-export function useNearbyGyms(lat: number, lon: number): UseNearbyGymsResult {
+export function useNearbyGyms(lat: number, lon: number, enabled = true): UseNearbyGymsResult {
   const [gyms, setGyms] = useState<Gym[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchGyms = useCallback(async () => {
+    if (!enabled) return;
     // اگر موقعیت معتبر نبود، کاری نکن
     if (!lat || !lon) {
       setError('موقعیت مکانی در دسترس نیست.');
@@ -34,7 +35,7 @@ export function useNearbyGyms(lat: number, lon: number): UseNearbyGymsResult {
     } finally {
       setLoading(false);
     }
-  }, [lat, lon]);
+  }, [lat, lon, enabled]);
 
   useEffect(() => {
     fetchGyms();

@@ -22,10 +22,16 @@ const Subscriptions = lazy(() => import("./pages/Subscriptions").then((module) =
 const SubscriptionHistoryPage = lazy(() => import("./pages/SubscriptionHistoryPage").then((module) => ({ default: module.SubscriptionHistoryPage })));
 const PaymentPage = lazy(() => import("./pages/PaymentPage").then((module) => ({ default: module.PaymentPage })));
 const GymAccessTokenPage = lazy(() => import("./pages/GymAccessTokenPage").then((module) => ({ default: module.GymAccessTokenPage })));
+const CompleteProfilePage = lazy(() => import("./pages/CompleteProfilePage").then((module) => ({ default: module.CompleteProfilePage })));
+const OnboardingPage = lazy(() => import("./pages/OnboardingPage").then((module) => ({ default: module.OnboardingPage })));
+const PlanDetailPage = lazy(() => import("./pages/PlanDetailPage").then((module) => ({ default: module.PlanDetailPage })));
+const PaymentResultPage = lazy(() => import("./pages/PaymentResultPage").then((module) => ({ default: module.PaymentResultPage })));
+const TokensPage = lazy(() => import("./pages/TokensPage").then((module) => ({ default: module.TokensPage })));
 const GymMapPage = lazy(() => import("./pages/GymMapPage").then((module) => ({ default: module.GymMapPage })));
 
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { RealtimeProvider } from "./context/RealtimeContext";
 
 function AppContent() {
   const { isLoading } = useAuth();
@@ -40,6 +46,9 @@ function AppContent() {
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/register/profile" element={<CompleteProfilePage />} />
+        <Route path="/complete-profile" element={<ProtectedRoute><CompleteProfilePage /></ProtectedRoute>} />
+        <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/home" element={
           <ProtectedRoute>
@@ -81,6 +90,21 @@ function AppContent() {
             <PaymentPage />
           </ProtectedRoute>
         } />
+        <Route path="/subscriptions/payment/result" element={
+          <ProtectedRoute>
+            <PaymentResultPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/subscriptions/:planId" element={
+          <ProtectedRoute>
+            <PlanDetailPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/gym-access/history" element={
+          <ProtectedRoute>
+            <TokensPage />
+          </ProtectedRoute>
+        } />
         <Route path="/gym-access/tokens" element={
           <ProtectedRoute>
             <GymAccessTokenPage />
@@ -97,6 +121,7 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
+      <RealtimeProvider>
       <BrowserRouter>
         <MobileOnlyGate>
           {/* Global chrome is skipped inside the map's gym-detail iframe (?embed=1) */}
@@ -119,6 +144,7 @@ export default function App() {
           </ErrorBoundary>
         </MobileOnlyGate>
       </BrowserRouter>
+      </RealtimeProvider>
     </AuthProvider>
   );
 }

@@ -99,7 +99,8 @@ export const authApi = {
     phone_number: string;
     otp_code: string;
     gender: "male" | "female";
-    full_name?: string;
+    /** required by the API (blank → 400) */
+    full_name: string;
     password?: string;
     username?: string;
   }): Promise<AuthSession> {

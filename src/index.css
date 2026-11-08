@@ -398,3 +398,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* Map-provider attribution must stay legible on the dark map (≥ 4.5:1) */
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib a { color: #d4d0da !important; }
 .maplibregl-ctrl-attrib { background: rgba(7, 7, 10, 0.78) !important; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[fadeIn"] { animation: none !important; }
+}

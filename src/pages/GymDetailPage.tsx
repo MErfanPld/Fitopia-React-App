@@ -15,7 +15,9 @@ import {
 import type { Gym, Sport } from "../hooks/useGymAPI";
 import { BottomNavigation } from "../components/BottomNavigation";
 import { useAuth } from "../context/AuthContext";
-import { useGymAccess } from "../hooks/useGymAccess";
+import { useGymAccess, dayOfWeekFa, formatTimeFa, type SportScheduleResponse } from "../hooks/useGymAccess";
+import { useUserSubscription } from "../hooks/useUserSubscription";
+import { ACCESS_REASON_TEXT, resolveAccessReason } from "../utils/accessReason";
 import Toast from "../components/Toast";
 import { inferGymGender, type GymGender } from "../components/GymCard";
 
@@ -56,6 +58,8 @@ function toPersianDigits(input?: string | number | null): string {
   };
   return String(input).replace(/[0-9]/g, (d) => map[d] ?? d);
 }
+
+const SPORT_GENDER_FA: Record<string, string> = { all: "مختلط (آقایان و بانوان)", male: "ویژه‌ی آقایان", female: "ویژه‌ی بانوان" };
 
 function genderLabelFa(g: GymGender): string {
   if (g === "women") return "زنانه";
@@ -152,7 +156,10 @@ export function GymDetailPage() {
   const [commentSubmitting, setCommentSubmitting] = useState(false);
   const [comments, setComments] = useState<{ id: number; user_name: string; text: string; rating?: number }[]>([]);
   const { isAuthenticated } = useAuth();
-  const { sports: accessSports, loading: accessLoading, hasSportAccess, fetchCoaches } = useGymAccess(Number(gymId));
+  const { sports: accessSports, subscriptionInfo, loading: accessLoading, hasSportAccess, fetchCoaches, fetchSchedule } = useGymAccess(Number(gymId));
+  const { subscription: mySub } = useUserSubscription();
+  const [sportSchedule, setSportSchedule] = useState<SportScheduleResponse | null>(null);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [sportOpen, setSportOpen] = useState(false);
   const [selectedSport, setSelectedSport] = useState<{ id: number; name: string } | null>(null);
   const [sportCoaches, setSportCoaches] = useState<CoachView[] | null>(null);
@@ -242,27 +249,31 @@ export function GymDetailPage() {
   const prevSlide = () => { if (slides.length > 1) setSlideIndex((p) => (p - 1 + slides.length) % slides.length); };
 
   const openSport = async (sport: Sport) => {
-    if (!hasSportAccess(sport.id)) {
-      setToast({
-        message: !isAuthenticated ? "برای دسترسی باید وارد شوید" : "این رشته در اشتراک شما فعال نیست.",
-        type: !isAuthenticated ? "info" : "warning",
-      });
-      return;
-    }
+    // Always open the sheet: schedule + sport-level gender are public; access (or the reason for lack of it) is shown inside.
     setSelectedSport({ id: sport.id, name: sport.name });
     setSportOpen(true);
     setSportLoading(true);
     setSportError(null);
-    try {
-      const list = await fetchCoaches(sport.id);
-      setSportCoaches((list || []).map((c, i) => normalizeCoach(c as unknown as Record<string, unknown>, i)));
-    } catch (err: unknown) {
-      setSportError(err instanceof Error ? err.message : "خطا در دریافت مربیان");
-      setSportCoaches(null);
-    } finally {
-      setSportLoading(false);
+    setScheduleError(null);
+    setSportSchedule(null);
+    setSportCoaches(null);
+    const [coachesRes, scheduleRes] = await Promise.allSettled([fetchCoaches(sport.id), fetchSchedule(sport.id)]);
+    if (coachesRes.status === "fulfilled") {
+      setSportCoaches((coachesRes.value || []).map((c, i) => normalizeCoach(c as unknown as Record<string, unknown>, i)));
+    } else {
+      setSportError("خطا در دریافت مربیان");
     }
+    if (scheduleRes.status === "fulfilled") setSportSchedule(scheduleRes.value);
+    else setScheduleError("خطا در دریافت برنامه‌ی کلاس‌ها");
+    setSportLoading(false);
   };
+
+  const accessReason = resolveAccessReason({
+    isAuthenticated,
+    hasAccess: selectedSport ? hasSportAccess(selectedSport.id) : false,
+    subscription: subscriptionInfo,
+    mySubscription: mySub ? { tokens_remaining: mySub.tokens_remaining, is_active: mySub.is_active } : null,
+  });
 
   const openMap = () => {
     if (!gym) return;
@@ -619,16 +630,37 @@ export function GymDetailPage() {
 
       <BottomSheet open={sportOpen} onClose={() => setSportOpen(false)} title={selectedSport?.name || ""}>
         <div className="space-y-4">
+          {selectedSport && accessReason !== "ok" ? (
+            <div role="alert" className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-3.5 text-right">
+              <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Lock size={14} className="text-amber-300" aria-hidden />{ACCESS_REASON_TEXT[accessReason].title}</p>
+              <p className="text-xs leading-relaxed text-white/65">{ACCESS_REASON_TEXT[accessReason].body}</p>
+              <button type="button" className="btn btn-primary min-h-11 w-full text-sm font-bold"
+                onClick={() => navigate("/subscriptions", { state: { from: `/gym/${gymId}`, gymId: Number(gymId), sportId: selectedSport.id } })}>
+                {accessReason === "login_required" ? "ورود به حساب" : "تهیه پلن"}
+              </button>
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-2 justify-end">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              gymGender === "women" ? "bg-pink-500/15 text-pink-300" : gymGender === "men" ? "bg-sky-500/15 text-sky-300" : "bg-white/[0.08] text-white/75"
-            }`}>
-              <Users size={12} aria-hidden /> {genderLabelFa(gymGender)}
-            </span>
-            {gym.working_hours && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/75">
-                <Clock size={12} className="text-primary" aria-hidden /> {gym.working_hours}
+            {sportSchedule && SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""] ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-white/80">
+                <Users size={12} aria-hidden /> {SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""]}
               </span>
+            ) : null}
+          </div>
+          <div>
+            <p className="mb-2 text-xs font-bold text-white/80">برنامه‌ی کلاس‌ها</p>
+            {sportLoading ? <p className="py-3 text-center text-sm text-white/60">در حال بارگذاری…</p>
+            : scheduleError ? <p className="py-3 text-center text-sm text-red-300/90">{scheduleError}</p>
+            : !sportSchedule || sportSchedule.schedules.length === 0 ? <p className="py-3 text-center text-sm text-white/60">برنامه‌ای برای این رشته ثبت نشده است</p>
+            : (
+              <ul className="space-y-1.5">
+                {sportSchedule.schedules.map((it, k) => (
+                  <li key={`${it.day_of_week}-${it.start_time}-${k}`} className="flex items-center justify-between rounded-xl border border-[var(--fx-border)] bg-white/[0.03] px-3 py-2.5 text-sm">
+                    <span className="font-semibold text-white">{it.day_name || dayOfWeekFa(it.day_of_week)}</span>
+                    <span className="tabular-nums text-white/75" dir="ltr">{toPersianDigits(formatTimeFa(it.start_time))} – {toPersianDigits(formatTimeFa(it.end_time))}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
           {gym.working_hours && (

@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { isoToPicker, pickerToIso } from "../utils/birthDate";
 import DatePicker from "react-multi-date-picker";
 import DateObject from "react-date-object";
 import persian from "react-date-object/calendars/persian";
@@ -103,13 +104,9 @@ export function ProfilePage() {
         if (json.avatar) setAvatarPreview(json.avatar);
 
         if (json.birth_date) {
-          try {
-            const dob = new DateObject({ date: json.birth_date, calendar: persian });
-            setBirthDateValue(dob);
-            setValue("birth_date", dob.format("YYYY-MM-DD"));
-          } catch {
-            setValue("birth_date", json.birth_date ?? "");
-          }
+          // API value is Gregorian ISO; the picker shows Jalali → convert (never reinterpret the string as Jalali)
+          setBirthDateValue(isoToPicker(json.birth_date));
+          setValue("birth_date", json.birth_date);
         }
       } catch (err: unknown) {
         // api.ts throws {status, message, data} (not Error instances)
@@ -319,7 +316,7 @@ export function ProfilePage() {
                       onChange={(date: DateObject | DateObject[] | null) => {
                         const d = Array.isArray(date) ? date[0] : date;
                         setBirthDateValue(d || null);
-                        setValue("birth_date", d ? d.format("YYYY-MM-DD") : "");
+                        setValue("birth_date", pickerToIso(d));
                       }}
                       calendar={persian}
                       locale={persian_fa}
@@ -342,6 +339,10 @@ export function ProfilePage() {
                   <History size={16} className="text-primary" aria-hidden /> تاریخچه
                 </button>
               </section>
+
+              <button type="button" onClick={() => navigate("/onboarding")} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85">
+                معرفی فیتوپیا
+              </button>
 
               <button type="button" onClick={handleLogout} disabled={loggingOut} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 text-sm font-bold text-red-300 disabled:opacity-60">
                 {loggingOut ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <LogOut size={18} aria-hidden />}

@@ -1,30 +1,29 @@
 /**
- * Registration — two steps:
+ * Registration — step 1 of 3 (phone → code → profile page):
  *  1) phone → POST /accounts/otp/send/ {phone_number, purpose:"register"}
- *  2) 5-digit code + profile → POST /accounts/register/ → { tokens, user } (201)
- * Password is optional (≥ 8 chars). Without a password the user signs in with an SMS code.
+ *  2) 5-digit code (+ optional username/password, terms) → kept in memory, then /register/profile
+ *  3) /register/profile collects name · gender · birth date · photo and calls POST /accounts/register/
+ *     (the backend verifies the OTP and creates the account in that single call — there is no separate
+ *     "verify only" endpoint, so the code is checked there).
  */
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
+import { setRegistrationDraft } from "../utils/registrationDraft";
 import { FormInput } from "./FormInput";
 import { PasswordInput } from "./PasswordInput";
 import { SubmitButton } from "./SubmitButton";
 import { OtpVerifyPanel } from "./auth/OtpVerifyPanel";
 import { Smartphone, User, AlertCircle } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
 import { useOtpTimers } from "../hooks/useOtpTimers";
-import { authApi, AuthApiError, describeAuthError, isOtpCodeError } from "../services/authApi";
+import { authApi, AuthApiError, describeAuthError } from "../services/authApi";
 import { OTP_LENGTH, normalizeIranMobile, toLatinDigits } from "../utils/phone";
-import { consumeReturnTo } from "../utils/returnTo";
 
 const MAX_OTP_ATTEMPTS = 5;
 
 interface RegisterFormValues {
-  fullName: string;
   username: string;
-  gender: "male" | "female" | "";
   password: string;
   confirmPassword: string;
   terms: boolean;
@@ -32,7 +31,6 @@ interface RegisterFormValues {
 
 export function RegisterForm() {
   const navigate = useNavigate();
-  const { login } = useAuth();
 
   const [step, setStep] = useState<"phone" | "details">("phone");
   const [phoneInput, setPhoneInput] = useState("");
@@ -45,7 +43,7 @@ export function RegisterForm() {
   const [attempts, setAttempts] = useState(0);
   const timers = useOtpTimers();
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
   const {
@@ -54,14 +52,12 @@ export function RegisterForm() {
     watch,
     getValues,
     trigger,
-    setError,
     formState: { errors, isValid },
   } = useForm<RegisterFormValues>({
     mode: "onTouched",
-    defaultValues: { fullName: "", username: "", gender: "", password: "", confirmPassword: "", terms: false },
+    defaultValues: { username: "", password: "", confirmPassword: "", terms: false },
   });
   const passwordVal = watch("password");
-  const gender = watch("gender");
 
   const sendCode = async (normalized: string) => {
     setSending(true);
@@ -117,46 +113,16 @@ export function RegisterForm() {
   const locked = attempts >= MAX_OTP_ATTEMPTS;
   const otpReady = otp.length === OTP_LENGTH && !locked && timers.expiresIn > 0;
 
-  const onSubmit = async (data: RegisterFormValues) => {
-    if (!otpReady || (data.gender !== "male" && data.gender !== "female")) return;
-    setIsLoading(true);
-    setApiError(null);
-
-    try {
-      const res = await authApi.register({
-        phone_number: phone,
-        otp_code: otp,
-        gender: data.gender,
-        ...(data.fullName.trim() ? { full_name: data.fullName.trim() } : {}),
-        ...(data.username.trim() ? { username: data.username.trim() } : {}),
-        ...(data.password ? { password: data.password } : {}),
-      });
-
-      const access = res.tokens?.access;
-      const refresh = res.tokens?.refresh;
-      if (access && refresh) {
-        const user = res.user as { full_name?: string; username?: string } | undefined;
-        login(access, refresh, res.user ?? null, user?.full_name || data.fullName.trim() || user?.username || "کاربر عزیز", true);
-        navigate(consumeReturnTo() ?? "/home", { replace: true });
-      } else {
-        navigate("/login", { replace: true });
-      }
-    } catch (err) {
-      if (isOtpCodeError(err)) {
-        setAttempts((a) => a + 1);
-      }
-      if (err instanceof AuthApiError && err.status === 400) {
-        // map field errors onto the form where the field exists in step 2
-        const f = err.fields;
-        if (f.username) setError("username", { message: f.username });
-        if (f.password) setError("password", { message: f.password });
-        if (f.full_name) setError("fullName", { message: f.full_name });
-        if (f.gender) setError("gender", { message: f.gender });
-      }
-      setApiError(describeAuthError(err, "ثبت‌نام انجام نشد."));
-    } finally {
-      setIsLoading(false);
-    }
+  const onSubmit = (data: RegisterFormValues) => {
+    if (!otpReady) return;
+    setRegistrationDraft({
+      phone,
+      otp,
+      otpExpiresAt: Date.now() + timers.expiresIn * 1000,
+      ...(data.username.trim() ? { username: data.username.trim() } : {}),
+      ...(data.password ? { password: data.password } : {}),
+    });
+    navigate("/register/profile");
   };
 
   const backToPhone = () => {
@@ -233,47 +199,6 @@ export function RegisterForm() {
         disabled={isLoading}
       />
 
-      <div className="flex flex-col gap-1.5" id="gender-field">
-        <span className="text-xs font-semibold text-on-surface-variant">
-          جنسیت <span className="text-primary">*</span>
-        </span>
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="جنسیت">
-          {([["male", "آقا"], ["female", "خانم"]] as const).map(([value, label]) => (
-            <label
-              key={value}
-              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors ${
-                gender === value
-                  ? "border-primary bg-primary/15 text-primary"
-                  : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/20"
-              }`}
-            >
-              <input
-                type="radio"
-                value={value}
-                className="sr-only"
-                {...register("gender", {
-                  validate: (v) => v === "male" || v === "female" || "انتخاب جنسیت الزامی است",
-                })}
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-        {errors.gender?.message && (
-          <p className="text-[11px] text-red-400" role="alert">{errors.gender.message}</p>
-        )}
-      </div>
-
-      <FormInput
-        id="fullName"
-        label="نام کامل (اختیاری)"
-        placeholder="نام خود را وارد کنید"
-        register={register("fullName", {
-          validate: (v) => !v.trim() || v.trim().length >= 3 || "نام حداقل باید ۳ کاراکتر باشد",
-        })}
-        error={errors.fullName?.message}
-      />
-
       <FormInput
         id="username"
         label="نام کاربری (اختیاری)"
@@ -303,7 +228,7 @@ export function RegisterForm() {
         error={errors.password?.message}
       />
       <p className="-mt-2 text-[11px] text-white/60">
-        بدون رمز هم می‌توانید ثبت‌نام کنید؛ در این صورت همیشه با کد پیامکی وارد می‌شوید.
+        بدون رمز هم می‌توانید ادامه دهید؛ در این صورت همیشه با کد پیامکی وارد می‌شوید.
       </p>
 
       {passwordVal ? (
@@ -335,7 +260,7 @@ export function RegisterForm() {
 
       <div className="pt-1">
         <SubmitButton label="register" loading={isLoading} disabled={!isValid || !otpReady}>
-          ثبت‌نام
+          ادامه
         </SubmitButton>
         {!otpReady && !isLoading ? (
           <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-white/60">

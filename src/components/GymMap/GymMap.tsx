@@ -3,7 +3,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import maplibregl from "@neshan-maps-platform/maplibre-sdk";
 import "@neshan-maps-platform/maplibre-sdk/style.css";
 import {
@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyGyms } from "../../hooks/useNearbyGyms";
+import { useScopedGyms } from "../../hooks/useScopedGyms";
+import { parseGymScope } from "../../utils/gymScope";
 import type { Gym } from "../../types/gym";
 import { NESHAN_API_KEY, NESHAN_MAP_STYLE } from "../../config";
 import GymListView from "./GymListView";
@@ -68,10 +70,14 @@ export default function GymMap() {
     isFallback,
   } = useUserLocation();
 
-  const { gyms, loading: gymsLoading, error: gymsError, refetch } = useNearbyGyms(
-    location.lat,
-    location.lon,
-  );
+  // ?plan=<id> or ?access=mine → server-filtered gyms (GET /gym/?plan= | ?access=mine) instead of "nearby"
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { scope, invalid: invalidScope } = useMemo(() => parseGymScope(searchParams), [searchParams]);
+  const nearby = useNearbyGyms(location.lat, location.lon, !scope && !invalidScope);
+  const scoped = useScopedGyms(scope);
+  const active = scope ? scoped : invalidScope ? { gyms: [] as Gym[], loading: false, error: "شناسه‌ی پلن نامعتبر است.", refetch: () => {} } : nearby;
+  const { gyms, loading: gymsLoading, error: gymsError, refetch } = active;
+  const scopeLabel = scope?.kind === "plan" ? `باشگاه‌های پلن شماره ${scope.planId.toLocaleString("fa-IR")}` : scope?.kind === "mine" ? "باشگاه‌های قابل دسترس اشتراک شما" : invalidScope ? "پلن نامعتبر" : null;
 
   // Sheet: "list" of nearby gyms, or "detail" (gym detail page in an iframe). Hidden by default.
   const [snap, setSnap] = useState<SheetSnap>("collapsed");
@@ -453,6 +459,13 @@ export default function GymMap() {
               ) : null}
             </div>
 
+            {scopeLabel ? (
+              <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-[12px] font-semibold text-primary" role="status">
+                <span className="truncate">{scopeLabel}</span>
+                <button type="button" className="gym-map-link" onClick={() => setSearchParams({}, { replace: true })}>نمایش باشگاه‌های نزدیک</button>
+              </div>
+            ) : null}
+
             <div className="gym-map-filters" role="group" aria-label="فیلترها">
               <button
                 type="button"
@@ -469,10 +482,12 @@ export default function GymMap() {
               ) : null}
               <span className="gym-map-count" aria-live="polite">
                 {gymsLoading
-                  ? "جستجوی باشگاه‌های نزدیک…"
+                  ? "جستجوی باشگاه‌ها…"
                   : hasFilters
                     ? `${visibleGyms.length.toLocaleString("fa-IR")} از ${gyms.length.toLocaleString("fa-IR")} باشگاه`
-                    : `${gyms.length.toLocaleString("fa-IR")} باشگاه نزدیک`}
+                    : scopeLabel
+                      ? gyms.length === 0 && !gymsError ? "باشگاهی برای نمایش نیست" : `${gyms.length.toLocaleString("fa-IR")} باشگاه`
+                      : `${gyms.length.toLocaleString("fa-IR")} باشگاه نزدیک`}
               </span>
             </div>
 

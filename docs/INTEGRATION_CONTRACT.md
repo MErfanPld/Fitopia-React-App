@@ -53,3 +53,19 @@
 - `PRIVATE_MEDIA_URL_TTL` یک ساعت؛ صفحه‌ی بازِ بیش از یک ساعت تصاویر خصوصی را قبل از reload از دست می‌دهد (فقط آواتار پروفایل refresh می‌شود).
 - fetch خام عمومی (`useGymAPI`, `loadGym`) عمداً Authorization ندارد؛ اگر روزی endpointشان خصوصی شود باید به `authFetch` بروند.
 - تاریخ تولد (`react-multi-date-picker`)، رندر واقعی نقشه (تایل‌های Neshan) و service worker با build واقعی تست نشده‌اند.
+
+## ۷. افزوده‌های جدید (ثبت‌نام ۳ مرحله‌ای، پرداخت واقعی، realtime، تاریخچه)
+مبنا بک‌اند: `Fitopia-API` master (شامل `full_name` اجباری، `GET /gym/?plan=|access=mine`، پرداخت `expires_at`، اپ `realtime`). هیچ‌یک روی production تأیید نشده است.
+
+| حوزه | فرانت | قرارداد بک‌اند | وضعیت |
+|---|---|---|---|
+| ثبت‌نام | `/register` (موبایل→کد 5رقمی+شرایط) → `/register/profile` (نام*، جنسیت*، تاریخ تولد، تصویر) | `POST /accounts/register/` همه‌ی `phone_number, otp_code, full_name, gender` را **یک‌جا** می‌گیرد و OTP را همان‌جا تأیید می‌کند (endpoint «فقط تأیید OTP» وجود ندارد). `birth_date` و `avatar` فقط با `PATCH /accounts/profile/` (multipart) | OTP تا مرحله‌ی پروفایل فقط در حافظه می‌ماند (انقضا ≈۲ دقیقه)؛ رفرش در مرحله‌ی پروفایل → شروع از `/register`. پیشنهاد بک‌اند: endpoint تأیید OTP که توکن موقت بدهد |
+| کاربر ناقص | `ProtectedRoute` → `/complete-profile` اگر `userData.full_name` خالی باشد | `PATCH /accounts/profile/` | ✅ |
+| تاریخ تولد | `utils/birthDate.ts`: picker جلالی ⇄ ISO میلادی (قبلاً رشته‌ی جلالی ارسال می‌شد) | `birth_date` DateField میلادی | ✅ |
+| پلن | `/subscriptions/:planId` · `GET /subscriptions/plans/<id>/` · `GET /gym/?plan=<id>` | — | ✅ |
+| پرداخت | خرید → `202 {payment_id, redirect_url}` → رفتن به درگاه → `/subscriptions/payment/result?payment_id=` | نتیجه فقط از `GET /subscriptions/payments/<id>/` (`pending|paid|failed|expired`)؛ پارامترهای بازگشت (`status`, …) **نادیده** | ❌ درگاه واقعی/sandbox تست نشده (merchant لازم است). برای کار کردن: `PAYMENT_RESULT_REDIRECT_URL=https://<app>/subscriptions/payment/result` در بک‌اند |
+| اعتبار پس از پرداخت | `/gym-access/tokens` با داده‌ی تازه‌ی `GET /subscriptions/my/` | — | ✅ |
+| Realtime | `POST /realtime/ticket/` → `wss://<api-host>/ws/user/?ticket=`؛ رویدادها → refetch؛ بدون سوکت، polling ۱۵ثانیه فقط با توکن فعال + refetch هنگام بازگشت به foreground | `docs/REALTIME.md` در API | ❌ روی سرور فعال نیست (daphne/Nginx `/ws/`/Redis) |
+| نقشه‌ی فیلترشده | `/gym-map?plan=<id>` و `/gym-map?access=mine` | `GET /gym/?plan=` / `?access=mine` | ✅ |
+| رشته‌ها | برنامه‌ی کلاس و جنسیت **هر رشته** از `GET /gym/<id>/sport/<sid>/schedule/` (`gender_restriction: all|male|female`) | `sports-access` فقط `has_access` و `subscription` می‌دهد | «ظرفیت/availability جلسه» و «مربی هر جلسه» در API نیست → نمایش داده نمی‌شود |
+| تاریخچه | `/gym-access/history` فقط `status==="used"` | وضعیت‌های بک‌اند: `active|used|expired` (rejected/cancelled وجود ندارد) | ✅ |

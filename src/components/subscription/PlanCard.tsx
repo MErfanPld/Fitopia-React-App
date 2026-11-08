@@ -103,28 +103,17 @@ export default function PlanCard({
           ) : null}
         </ul>
 
-        {plan.price === 0 ? (
-          <button
-            type="button"
-            onClick={() => onSelect(plan)}
-            className={`mt-5 w-full min-h-12 rounded-xl text-sm font-bold transition-transform active:scale-[0.98] ${
-              isPopular
-                ? "btn btn-primary shadow-lg shadow-primary/25"
-                : "border border-white/15 bg-white/[0.07] text-white hover:bg-white/[0.12]"
-            }`}
-          >
-            فعال‌سازی رایگان
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="mt-5 w-full min-h-12 cursor-not-allowed rounded-xl border border-white/10 bg-white/[0.03] text-sm font-semibold text-white/60"
-          >
-            پرداخت آنلاین به‌زودی
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => onSelect(plan)}
+          className={`mt-5 w-full min-h-12 rounded-xl text-sm font-bold transition-transform active:scale-[0.98] ${
+            isPopular || plan.price > 0
+              ? "btn btn-primary shadow-lg shadow-primary/25"
+              : "border border-white/15 bg-white/[0.07] text-white hover:bg-white/[0.12]"
+          }`}
+        >
+          {plan.price === 0 ? "فعال‌سازی رایگان" : "خرید و پرداخت آنلاین"}
+        </button>
       </div>
     </article>
   );

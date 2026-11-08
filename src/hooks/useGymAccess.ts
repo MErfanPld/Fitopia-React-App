@@ -7,8 +7,18 @@ export interface SportAccess extends Sport {
   has_access?: boolean;
 }
 
+export interface AccessSubscriptionInfo {
+  id?: number;
+  status?: string;
+  start_date?: string;
+  end_date?: string | null;
+  gym_access?: boolean;
+  plan?: number | null;
+}
+
 export interface SportScheduleItem {
   day_of_week: number;
+  day_name?: string;
   start_time: string;
   end_time: string;
   gender_restriction?: string;
@@ -38,6 +48,7 @@ export function formatTimeFa(t?: string): string {
 
 export function useGymAccess(gymId?: number) {
   const [sports, setSports] = useState<SportAccess[] | null>(null);
+  const [subscriptionInfo, setSubscriptionInfo] = useState<AccessSubscriptionInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +59,7 @@ export function useGymAccess(gymId?: number) {
     try {
       const res = await apiClient.get(`/gym/${gymId}/sports-access/`);
       const list = res?.data?.sports;
+      setSubscriptionInfo((res?.data?.subscription as AccessSubscriptionInfo | null) ?? null);
       if (Array.isArray(list)) {
         setSports(
           list.map((s: SportAccess) => ({
@@ -114,6 +126,7 @@ export function useGymAccess(gymId?: number) {
 
   return {
     sports,
+    subscriptionInfo,
     loading,
     error,
     hasSportAccess,

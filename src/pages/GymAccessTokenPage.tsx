@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Copy,
@@ -28,6 +28,7 @@ import { tokenService, TokenRequestError } from "../services/tokenService";
 import type { Token } from "../types/token";
 import { formatPersianNumber } from "../utils/formatting";
 import { emitAuthExpired } from "../utils/jwt";
+import { useRealtime, useRealtimeEvents } from "../context/RealtimeContext";
 import { mediaUrl } from "../config";
 
 interface ExpandedToken extends Token {
@@ -121,6 +122,8 @@ function isNoSubErr(err: unknown): boolean {
 
 export function GymAccessTokenPage() {
   const navigate = useNavigate();
+  const paymentSuccess = Boolean((useLocation().state as { paymentSuccess?: boolean } | null)?.paymentSuccess);
+  const { connected } = useRealtime();
   const [accessibleGyms, setAccessibleGyms] = useState<Gym[]>([]);
   const [activeToken, setActiveToken] = useState<ExpandedToken | null>(null);
   const [pastTokens, setPastTokens] = useState<ExpandedToken[]>([]);
@@ -237,15 +240,32 @@ export function GymAccessTokenPage() {
     if (cooldownUntil !== null && cooldownUntil <= now) setCooldownUntil(null);
   }, [now, activeToken, cooldownUntil, loadData]);
 
-  // While a token waits for the gym's confirmation, poll quietly to notice it (starts the cooldown)
+  // Realtime (WebSocket) is the primary channel: any of these events means "refetch the REST state".
+  useRealtimeEvents((m) => {
+    if (["token.created", "token.approved", "token.rejected", "token.expired", "credits.updated", "access.changed", "subscription.updated"].includes(m.event)) {
+      loadData(true);
+    }
+  });
+
+  // Fallback: while a token waits for the gym's confirmation and the socket is NOT connected, poll quietly
+  // (single interval, cleaned up on unmount/inactive/connected). Never polls when no token is active.
   const hasActiveToken = activeToken !== null;
   useEffect(() => {
-    if (!hasActiveToken) return;
+    if (!hasActiveToken || connected) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") loadData(true);
     }, 15000);
     return () => window.clearInterval(id);
-  }, [hasActiveToken, loadData]);
+  }, [hasActiveToken, connected, loadData]);
+
+  // Back in the foreground → resync once
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === "visible") loadData(true);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [loadData]);
 
   useEffect(() => {
     if (!showQRModal) return;
@@ -367,6 +387,13 @@ export function GymAccessTokenPage() {
             </button>
           </div>
 
+          {paymentSuccess && !loading ? (
+            <div role="status" className="flex items-start gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-white">
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+              <p className="leading-relaxed">پرداخت توسط سرور تأیید و اشتراک شما فعال شد.</p>
+            </div>
+          ) : null}
+
           {loading ? (
             <div className="space-y-3" aria-busy="true" aria-label="در حال بارگذاری">
               <div className="skeleton h-28 w-full rounded-2xl" />
@@ -450,15 +477,6 @@ export function GymAccessTokenPage() {
                   <p className="mt-1 text-xl sm:text-2xl font-black text-white tabular-nums">{formatPersianNumber(subscriptionInfo.tokens_total ?? 0)}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate("/subscriptions")}
-                className="relative z-10 mt-4 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-primary/15 px-4 text-sm font-bold text-primary hover:bg-primary/25 active:scale-[0.98] transition-all"
-              >
-                <CreditCard size={18} aria-hidden />
-                مشاهده پلن‌ها
-                <ChevronLeft size={16} aria-hidden />
-              </button>
             </section>
           ) : null}
 
@@ -521,8 +539,14 @@ export function GymAccessTokenPage() {
                   <button type="button" onClick={requestUniversalToken} disabled={!canGenerate} className="btn btn-primary w-full min-h-14 text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 disabled:opacity-45 shadow-lg shadow-primary/20">
                     {requesting ? (<><Loader2 size={20} className="animate-spin" aria-hidden /> در حال صدور…</>) : inCooldown ? ("در بازه‌ی انتظار ۴ ساعته") : remaining <= 0 ? ("اعتبار باقی‌مانده ندارید") : (<><Ticket size={20} aria-hidden /> دریافت کد اعتبار</>)}
                   </button>
+                  <button type="button" onClick={() => navigate("/subscriptions", { state: { from: "/gym-access/tokens" } })} className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-xl bg-primary/15 text-sm font-bold text-primary hover:bg-primary/25 active:scale-[0.98] transition-all">
+                    <CreditCard size={18} aria-hidden /> مشاهده پلن‌ها
+                  </button>
                 </article>
               )}
+              <button type="button" onClick={() => navigate("/gym-access/history")} className="mt-3 inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/[0.05] text-xs font-semibold text-white/80 hover:bg-white/[0.07]">
+                تاریخچه‌ی استفاده <ChevronLeft size={14} aria-hidden />
+              </button>
             </section>
           ) : null}
 
@@ -544,7 +568,7 @@ export function GymAccessTokenPage() {
                   ))}
                 </ul>
               )}
-              <button type="button" onClick={() => navigate("/gym/all?access=mine")} className="mt-3 w-full min-h-11 rounded-xl bg-white/[0.05] text-xs font-semibold text-white/80 hover:bg-white/[0.07] transition-colors inline-flex items-center justify-center gap-1.5">
+              <button type="button" onClick={() => navigate("/gym-map?access=mine")} className="mt-3 w-full min-h-11 rounded-xl bg-white/[0.05] text-xs font-semibold text-white/80 hover:bg-white/[0.07] transition-colors inline-flex items-center justify-center gap-1.5">
                 مشاهده همه <ChevronLeft size={14} aria-hidden />
               </button>
             </section>
