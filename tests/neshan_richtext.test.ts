@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { googleMapsDirectionsUrl, neshanPointUrl, neshanRouteUrl, validCoord } from "../src/utils/neshanLinks.ts";
+import { googleMapsDirectionsUrl, googleMapsPointUrl, neshanPointUrl, neshanRouteUrl, validCoord } from "../src/utils/neshanLinks.ts";
 import { parseDescription } from "../src/utils/richText.ts";
 
 test("neshan: valid coords only, never invented", () => {
@@ -14,7 +14,9 @@ test("neshan: url templates", () => {
   assert.equal(neshanPointUrl(d), "https://nshn.ir/?lat=35.7&lng=51.4");
   assert.equal(neshanRouteUrl(d, { lat: 35.6, lng: 51.3 }), "https://nshn.ir?origin=35.6,51.3&destination=35.7,51.4&vehicle=d");
   assert.equal(neshanRouteUrl(d, null), neshanPointUrl(d), "no real origin → point link");
-  assert.equal(googleMapsDirectionsUrl(d), "https://www.google.com/maps/dir/?api=1&destination=35.7,51.4");
+  assert.equal(googleMapsDirectionsUrl(d), "https://www.google.com/maps/dir/?api=1&destination=35.7,51.4&travelmode=driving");
+  assert.equal(googleMapsDirectionsUrl(d, { lat: 35.6, lng: 51.3 }), "https://www.google.com/maps/dir/?api=1&origin=35.6,51.3&destination=35.7,51.4&travelmode=driving");
+  assert.equal(googleMapsPointUrl(d), "https://www.google.com/maps/search/?api=1&query=35.7,51.4");
 });
 
 test("description: paragraphs, headings, lists; empty → []", () => {

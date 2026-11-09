@@ -142,13 +142,13 @@ export function Header({ showGreeting = false }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="min-w-11 min-h-11 rounded-2xl bg-gradient-to-br from-primary-container/25 to-white/5 border border-primary-container/30 inline-flex items-center justify-center hover:border-primary-container/55 transition-colors"
+                className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-primary-container/25 to-white/5 border border-primary-container/40 inline-flex items-center justify-center p-0 hover:border-primary-container/70 transition-colors"
                 aria-label="منوی کاربر"
                 aria-expanded={open}
                 aria-haspopup="menu"
               >
                 {avatarSrc ? (
-                  <img src={avatarSrc} alt="" onError={onAvatarError} className="h-11 w-11 rounded-2xl object-cover" />
+                  <img src={avatarSrc} alt="" onError={onAvatarError} className="h-full w-full object-cover" />
                 ) : (
                   <User className="w-5 h-5 text-primary" strokeWidth={1.75} aria-hidden />
                 )}

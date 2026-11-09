@@ -13,7 +13,7 @@ export function RegisterPage() {
       <ShaderBackground />
       <AuthLayout
         title="ساخت حساب کاربری"
-        subtitle="برای شروع در فیتوپیا ثبت‌نام کن."
+        subtitle="با شماره موبایل شروع کن؛ بعد از تأیید کد، پروفایلت را کامل می‌کنی."
       >
         <RegisterForm />
 

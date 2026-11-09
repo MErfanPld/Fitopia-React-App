@@ -1,7 +1,7 @@
 /**
  * Registration — step 1 of 3 (phone → code → profile page):
  *  1) phone → POST /accounts/otp/send/ {phone_number, purpose:"register"}
- *  2) 5-digit code (+ optional username/password, terms) → kept in memory, then /register/profile
+ *  2) 5-digit code + terms → kept in memory, then /register/profile (name · gender · birth date · photo)
  *  3) /register/profile collects name · gender · birth date · photo and calls POST /accounts/register/
  *     (the backend verifies the OTP and creates the account in that single call — there is no separate
  *     "verify only" endpoint, so the code is checked there).
@@ -11,11 +11,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { setRegistrationDraft } from "../utils/registrationDraft";
-import { FormInput } from "./FormInput";
-import { PasswordInput } from "./PasswordInput";
 import { SubmitButton } from "./SubmitButton";
 import { OtpVerifyPanel } from "./auth/OtpVerifyPanel";
-import { Smartphone, User, AlertCircle } from "lucide-react";
+import { Smartphone, AlertCircle } from "lucide-react";
 import { useOtpTimers } from "../hooks/useOtpTimers";
 import { authApi, AuthApiError, describeAuthError } from "../services/authApi";
 import { OTP_LENGTH, normalizeIranMobile, toLatinDigits } from "../utils/phone";
@@ -23,9 +21,6 @@ import { OTP_LENGTH, normalizeIranMobile, toLatinDigits } from "../utils/phone";
 const MAX_OTP_ATTEMPTS = 5;
 
 interface RegisterFormValues {
-  username: string;
-  password: string;
-  confirmPassword: string;
   terms: boolean;
 }
 
@@ -49,15 +44,11 @@ export function RegisterForm() {
   const {
     register,
     handleSubmit,
-    watch,
-    getValues,
-    trigger,
     formState: { errors, isValid },
   } = useForm<RegisterFormValues>({
     mode: "onTouched",
-    defaultValues: { username: "", password: "", confirmPassword: "", terms: false },
+    defaultValues: { terms: false },
   });
-  const passwordVal = watch("password");
 
   const sendCode = async (normalized: string) => {
     setSending(true);
@@ -113,14 +104,12 @@ export function RegisterForm() {
   const locked = attempts >= MAX_OTP_ATTEMPTS;
   const otpReady = otp.length === OTP_LENGTH && !locked && timers.expiresIn > 0;
 
-  const onSubmit = (data: RegisterFormValues) => {
+  const onSubmit = () => {
     if (!otpReady) return;
     setRegistrationDraft({
       phone,
       otp,
       otpExpiresAt: Date.now() + timers.expiresIn * 1000,
-      ...(data.username.trim() ? { username: data.username.trim() } : {}),
-      ...(data.password ? { password: data.password } : {}),
     });
     navigate("/register/profile");
   };
@@ -198,50 +187,6 @@ export function RegisterForm() {
         onEditPhone={backToPhone}
         disabled={isLoading}
       />
-
-      <FormInput
-        id="username"
-        label="نام کاربری (اختیاری)"
-        dir="ltr"
-        placeholder="example_username"
-        icon={User}
-        register={register("username", {
-          validate: (v) =>
-            !v.trim() ||
-            (v.trim().length >= 3 && /^[a-zA-Z0-9_.-]+$/.test(v.trim())) ||
-            "حداقل ۳ کاراکتر؛ فقط حروف انگلیسی، عدد، نقطه و خط تیره",
-        })}
-        error={errors.username?.message}
-      />
-
-      <PasswordInput
-        id="password"
-        label="رمز عبور (اختیاری)"
-        placeholder="حداقل ۸ کاراکتر"
-        register={register("password", {
-          validate: (v) => !v || v.length >= 8 || "رمز عبور باید حداقل ۸ کاراکتر باشد",
-          // re-check the confirmation only once the user has typed one (never show a mismatch prematurely)
-          onChange: () => {
-            if (getValues("confirmPassword")) void trigger("confirmPassword");
-          },
-        })}
-        error={errors.password?.message}
-      />
-      <p className="-mt-2 text-[11px] text-white/60">
-        بدون رمز هم می‌توانید ادامه دهید؛ در این صورت همیشه با کد پیامکی وارد می‌شوید.
-      </p>
-
-      {passwordVal ? (
-        <PasswordInput
-          id="confirmPassword"
-          label="تکرار رمز عبور"
-          placeholder="••••••••"
-          register={register("confirmPassword", {
-            validate: (v) => v === getValues("password") || "تکرار رمز عبور با رمز عبور اولیه مطابقت ندارد",
-          })}
-          error={errors.confirmPassword?.message}
-        />
-      ) : null}
 
       <div className="flex flex-col gap-1">
         <label className="custom-checkbox flex items-start gap-3 cursor-pointer">

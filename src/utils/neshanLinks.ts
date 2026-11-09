@@ -32,6 +32,11 @@ export function neshanRouteUrl(dest: Coord, origin: Coord | null, vehicle: "car"
 }
 
 /** Web-map fallback when the Neshan link cannot be used. */
-export function googleMapsDirectionsUrl(dest: Coord): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${fmt(dest.lat)},${fmt(dest.lng)}`;
+export function googleMapsDirectionsUrl(dest: Coord, origin: Coord | null = null): string {
+  const o = origin ? `&origin=${fmt(origin.lat)},${fmt(origin.lng)}` : "";
+  return `https://www.google.com/maps/dir/?api=1${o}&destination=${fmt(dest.lat)},${fmt(dest.lng)}&travelmode=driving`;
+}
+
+export function googleMapsPointUrl(dest: Coord): string {
+  return `https://www.google.com/maps/search/?api=1&query=${fmt(dest.lat)},${fmt(dest.lng)}`;
 }

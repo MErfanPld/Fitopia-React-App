@@ -17,7 +17,7 @@ import { BottomNavigation } from "../components/BottomNavigation";
 import { useAuth } from "../context/AuthContext";
 import { useGymAccess, dayOfWeekFa, formatTimeFa, type SportScheduleResponse } from "../hooks/useGymAccess";
 import { ACCESS_REASON_TEXT } from "../utils/accessReason";
-import { googleMapsDirectionsUrl, neshanPointUrl, neshanRouteUrl, validCoord } from "../utils/neshanLinks";
+import { googleMapsDirectionsUrl, googleMapsPointUrl, validCoord } from "../utils/neshanLinks";
 import { useUserLocation } from "../hooks/useUserLocation";
 import { RichText } from "../components/RichText";
 import Toast from "../components/Toast";
@@ -277,15 +277,15 @@ export function GymDetailPage() {
   const dest = validCoord(gym?.latitude, gym?.longitude);
   const origin = !locIsFallback ? validCoord(userLoc.lat, userLoc.lon) : null;
   const openExternal = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
-  /** «مسیریابی»: Neshan route (app if installed, else Neshan web); Google Maps directions as the web-map fallback */
+  /** «مسیریابی»: Google Maps directions to the gym (opens the Google Maps app when installed) */
   const openNavigation = () => {
     if (!dest) { setToast({ message: "مختصات این باشگاه ثبت نشده است.", type: "warning" }); return; }
-    openExternal(origin ? neshanRouteUrl(dest, origin) : googleMapsDirectionsUrl(dest));
+    openExternal(googleMapsDirectionsUrl(dest, origin));
   };
-  /** «مشاهده روی نقشه»: Neshan point link */
+  /** «مشاهده روی نقشه»: Google Maps pin at the gym */
   const openMap = () => {
     if (!dest) { setToast({ message: "مختصات این باشگاه ثبت نشده است.", type: "warning" }); return; }
-    openExternal(neshanPointUrl(dest));
+    openExternal(googleMapsPointUrl(dest));
   };
 
 

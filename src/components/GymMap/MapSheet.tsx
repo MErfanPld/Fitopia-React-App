@@ -9,8 +9,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type SheetSnap = "collapsed" | "half" | "full";
 
-const HALF = 0.5;
-const FULL = 0.9;
+const HALF = 0.42;
+const FULL = 0.74;
 
 interface MapSheetProps {
   snap: SheetSnap;

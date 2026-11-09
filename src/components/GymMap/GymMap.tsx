@@ -519,7 +519,7 @@ export default function GymMap() {
           style={{
             bottom:
               sheetPx > 0
-                ? `calc(${sheetPx}px + 0.75rem)`
+                ? `calc(${sheetPx}px + 5.75rem + env(safe-area-inset-bottom, 0px) + 0.75rem)`
                 : "calc(9.25rem + env(safe-area-inset-bottom, 0px))",
           }}
         >
