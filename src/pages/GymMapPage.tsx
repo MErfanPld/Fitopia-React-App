@@ -3,11 +3,12 @@
  * Route: /gym-map
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BottomNavigation } from "../components/BottomNavigation";
 import { GymMap } from "../components/GymMap";
 
 export function GymMapPage() {
+  const [sheetOpen, setSheetOpen] = useState(false);
   useEffect(() => {
     document.title = "FITOPIA | نقشه باشگاه‌ها";
   }, []);
@@ -20,10 +21,10 @@ export function GymMapPage() {
         style={{ boxSizing: "border-box" }}
       >
         <div className="relative h-full w-full overflow-hidden">
-          <GymMap />
+          <GymMap onSheetOpenChange={setSheetOpen} />
         </div>
       </main>
-      <BottomNavigation glass />
+      {!sheetOpen ? <BottomNavigation glass /> : null}
     </div>
   );
 }

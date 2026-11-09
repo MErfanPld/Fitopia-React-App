@@ -61,7 +61,7 @@ function userDotHtml(): string {
   return `<div class="user-dot-wrap"><div class="user-dot-pulse"></div><div class="user-dot"></div></div>`;
 }
 
-export default function GymMap() {
+export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (open: boolean) => void }) {
   const navigate = useNavigate();
   const {
     location,
@@ -383,6 +383,12 @@ export default function GymMap() {
     }
   }, [visibleGyms, selectedId]);
 
+  // tell the page when the sheet is open so it can hide the floating bottom nav (no overlap)
+  useEffect(() => {
+    onSheetOpenChange?.(snap !== "collapsed");
+    return () => onSheetOpenChange?.(false);
+  }, [snap, onSheetOpenChange]);
+
   const missingKey = !NESHAN_API_KEY;
 
   return (
@@ -519,7 +525,7 @@ export default function GymMap() {
           style={{
             bottom:
               sheetPx > 0
-                ? `calc(${sheetPx}px + 5.75rem + env(safe-area-inset-bottom, 0px) + 0.75rem)`
+                ? `calc(${sheetPx}px + 0.75rem)`
                 : "calc(9.25rem + env(safe-area-inset-bottom, 0px))",
           }}
         >
