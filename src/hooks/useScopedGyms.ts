@@ -27,7 +27,7 @@ export function useScopedGyms(scope: GymScope) {
     } catch (e) {
       const st = (e as { response?: { status?: number } }).response?.status;
       setGyms([]);
-      setError(st === 404 ? "این پلن پیدا نشد یا دیگر فعال نیست." : st === 400 ? "شناسه‌ی پلن نامعتبر است." : "خطا در دریافت باشگاه‌ها");
+      setError(st === 404 ? "این اشتراک پیدا نشد یا دیگر فعال نیست." : st === 400 ? "شناسه‌ی اشتراک نامعتبر است." : "خطا در دریافت باشگاه‌ها");
     } finally {
       setLoading(false);
     }

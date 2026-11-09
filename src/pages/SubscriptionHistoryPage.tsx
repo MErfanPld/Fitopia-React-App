@@ -87,7 +87,7 @@ export function SubscriptionHistoryPage() {
               className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-white/80 hover:bg-white/[0.07]"
             >
               <CreditCard size={14} className="text-primary" aria-hidden />
-              پلن‌ها
+              اشتراک‌ها
             </button>
           </div>
 
@@ -161,7 +161,7 @@ export function SubscriptionHistoryPage() {
                       onClick={() => navigate("/subscriptions")}
                       className="btn btn-primary mx-auto mt-3 min-h-11 px-5 text-sm"
                     >
-                      مشاهده پلن‌ها
+                      مشاهده اشتراک‌ها
                     </button>
                   </div>
                 )}

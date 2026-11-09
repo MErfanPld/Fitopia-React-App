@@ -160,7 +160,7 @@ function PasswordLogin({
 
       const user = responseData?.user;
       if (!onSession(responseData, user?.full_name || user?.username || data.username)) {
-        setApiError("توکن از سرور دریافت نشد");
+        setApiError("اطلاعات ورود از سرور دریافت نشد");
       }
     } catch (err) {
       console.error(err);
@@ -272,7 +272,7 @@ function OtpLogin({
       const session = await authApi.loginOtp({ phone_number: phone, otp_code: otp, remember_me: rememberMe });
       const user = session.user as { full_name?: string; username?: string } | undefined;
       if (!onSession(session, user?.full_name || user?.username || "کاربر عزیز")) {
-        setError("توکن از سرور دریافت نشد");
+        setError("اطلاعات ورود از سرور دریافت نشد");
       }
     } catch (err) {
       if (isOtpCodeError(err)) setAttempts((a) => a + 1);

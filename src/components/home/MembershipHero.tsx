@@ -74,7 +74,7 @@ export function MembershipHero() {
         }`}>
           {statusActive
             ? isStacked || Number(subscription.stacked_count) > 1
-              ? "چند پلن فعال"
+              ? "چند اشتراک فعال"
               : "اشتراک فعال"
             : subscription.status === "expired"
               ? "منقضی"

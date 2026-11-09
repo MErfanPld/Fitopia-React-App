@@ -10,7 +10,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { isProfileComplete } from "../services/profileService";
+import { useProfile } from "../context/ProfileContext";
 import { PageLoader } from "./PageLoader";
 import { rememberReturnTo } from "../utils/returnTo";
 import {
@@ -35,7 +35,8 @@ function ToWelcome({ from }: { from: string }) {
 }
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isAuthenticated, isLoading, userData } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+  const { profile } = useProfile();
   const location = useLocation();
   const [gate, setGate] = useState<"checking" | "ok" | "deny">(() =>
     isAuthenticated ? "ok" : "checking",
@@ -108,10 +109,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <ToWelcome from={here} />;
   }
 
-  // Mandatory profile data (full_name) missing → finish it first. Only when the cached user object actually
-  // carries a full_name key, so a session without cached user data is never locked out.
-  const u = userData && typeof userData === "object" ? (userData as { full_name?: string | null }) : null;
-  if (u && "full_name" in u && !isProfileComplete(u) && location.pathname !== "/complete-profile") {
+  // Mandatory profile data (name, gender, birth date) — server-computed `profile_complete`.
+  // A failed/pending profile fetch never locks the user out (profile === null).
+  if (profile && profile.profile_complete === false && location.pathname !== "/complete-profile") {
     return <Navigate to="/complete-profile" replace />;
   }
 

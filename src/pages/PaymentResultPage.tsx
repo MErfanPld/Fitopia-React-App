@@ -61,7 +61,7 @@ export function PaymentResultPage() {
           if (!(await succeed()) && alive.current) setPhase("paid_unconfirmed");
           return;
         }
-        if (s.status === "failed" || s.status === "expired") {
+        if (s.status === "failed" || s.status === "expired" || s.status === "cancelled") {
           forgetPendingPayment();
           setPhase(s.status);
           return;
@@ -90,7 +90,8 @@ export function PaymentResultPage() {
     paid: { icon: <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />, title: "پرداخت تأیید شد", body: "در حال انتقال به صفحه‌ی اعتبار…", actions: "none" },
     paid_unconfirmed: { icon: <Clock className="h-8 w-8 text-amber-300" aria-hidden />, title: "اشتراک هنوز نمایش داده نمی‌شود", body: "پرداخت ثبت شده اما اشتراک فعال هنوز دریافت نشد. دوباره بررسی کنید.", actions: "retry" },
     failed: { icon: <XCircle className="h-8 w-8 text-red-300" aria-hidden />, title: "پرداخت ناموفق بود یا لغو شد", body: "مبلغی از شما ثبت نشده و اشتراکی فعال نشد. می‌توانید دوباره تلاش کنید.", actions: "plans" },
-    expired: { icon: <XCircle className="h-8 w-8 text-red-300" aria-hidden />, title: "مهلت پرداخت تمام شد", body: "این تراکنش منقضی شد. برای خرید دوباره پلن را انتخاب کنید.", actions: "plans" },
+    cancelled: { icon: <XCircle className="h-8 w-8 text-white/50" aria-hidden />, title: "پرداخت لغو شد", body: "این خرید لغو شد و اشتراکی فعال نشد.", actions: "plans" },
+    expired: { icon: <XCircle className="h-8 w-8 text-red-300" aria-hidden />, title: "مهلت پرداخت تمام شد", body: "این تراکنش منقضی شد. برای خرید دوباره اشتراک را انتخاب کنید.", actions: "plans" },
     no_payment: { icon: <AlertCircle className="h-8 w-8 text-white/50" aria-hidden />, title: "تراکنشی پیدا نشد", body: "شناسه‌ی پرداخت معتبری وجود ندارد.", actions: "history" },
     error: { icon: <AlertCircle className="h-8 w-8 text-red-300" aria-hidden />, title: "خطا در بررسی پرداخت", body: "ارتباط با سرور برقرار نشد. دوباره تلاش کنید؛ این بررسی امن و تکرارپذیر است.", actions: "retry" },
   };
@@ -105,7 +106,7 @@ export function PaymentResultPage() {
           <h1 className="text-xl font-extrabold text-white">{v.title}</h1>
           <p className="text-sm leading-relaxed text-white/60">{v.body}</p>
           {v.actions === "retry" ? <button type="button" onClick={() => void run()} className="btn btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 text-sm"><RefreshCw size={16} aria-hidden /> بررسی دوباره</button> : null}
-          {v.actions === "plans" ? <button type="button" onClick={() => navigate("/subscriptions", { replace: true })} className="btn btn-primary min-h-12 w-full text-sm">بازگشت به پلن‌ها</button> : null}
+          {v.actions === "plans" ? <button type="button" onClick={() => navigate("/subscriptions", { replace: true })} className="btn btn-primary min-h-12 w-full text-sm">بازگشت به اشتراک‌ها</button> : null}
           {v.actions === "history" || v.actions === "retry" ? <button type="button" onClick={() => navigate("/subscriptions/history", { replace: true })} className="min-h-11 w-full text-xs font-semibold text-white/70 underline underline-offset-4">تاریخچه‌ی اشتراک</button> : null}
           {phase === "paid" ? <CheckCircle2 className="sr-only" aria-hidden /> : null}
         </div>

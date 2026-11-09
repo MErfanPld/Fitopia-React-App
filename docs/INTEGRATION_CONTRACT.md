@@ -69,3 +69,10 @@
 | نقشه‌ی فیلترشده | `/gym-map?plan=<id>` و `/gym-map?access=mine` | `GET /gym/?plan=` / `?access=mine` | ✅ |
 | رشته‌ها | برنامه‌ی کلاس و جنسیت **هر رشته** از `GET /gym/<id>/sport/<sid>/schedule/` (`gender_restriction: all|male|female`) | `sports-access` فقط `has_access` و `subscription` می‌دهد | «ظرفیت/availability جلسه» و «مربی هر جلسه» در API نیست → نمایش داده نمی‌شود |
 | تاریخچه | `/gym-access/history` فقط `status==="used"` | وضعیت‌های بک‌اند: `active|used|expired` (rejected/cancelled وجود ندارد) | ✅ |
+
+## ۸. به‌روزرسانی دوم (ثبت‌نام/پرداخت آزمایشی/اطلاعات رشته)
+- **ثبت‌نام:** `POST /accounts/register/` اکنون `birth_date` (میلادی، اجباری) را هم می‌گیرد؛ آواتار با `PATCH /accounts/profile/`. `GET /accounts/profile/` فیلد `profile_complete` دارد؛ `ProtectedRoute` کاربر ناقص را به `/complete-profile` می‌برد. **ثبت‌نام بدون کد پیاده نشد:** معماری فعلی ورود فقط «رمز» (برای حساب‌هایی که قبلاً با OTP ساخته شده‌اند) یا «OTP» دارد؛ حساب بدون تأیید شماره امکان تصاحب شمارهٔ دیگران را می‌دهد و بدون مدل `phone_verified` و محدودیت‌های جدا امن نیست.
+- **آواتار هدر:** `ProfileContext` (یک درخواست) → هدر؛ `onError` یک‌بار refetch (URL امضاشده) سپس آیکن.
+- **پرداخت آزمایشی:** بک‌اند `PAYMENT_MODE=test` ⇒ خرید پولی ⇒ `202 {is_test:true, redirect_url:"/subscriptions/payment/test?payment_id="}` ⇒ صفحهٔ `/subscriptions/payment/test` فقط `POST /subscriptions/payments/<id>/test-complete/` را صدا می‌زند؛ تصمیم و فعال‌سازی با بک‌اند است. نتیجه همچنان از `GET payments/<id>/`.
+- **اطلاعات رشته:** `GET /gym/<id>/sports-access/` ⇒ `credits_per_session`, `credits`, `access_reason`, `gym_plans`؛ CTA به `/subscriptions?gym=<id>` (`GET /subscriptions/plans/?gym=`).
+- **مسیریابی نشان:** `utils/neshanLinks.ts` (الگوها از سورس رسمی Neshan-MCP، روی دستگاه تأیید نشده).

@@ -413,12 +413,12 @@ export function GymAccessTokenPage() {
               <div className="space-y-1.5">
                 <h2 id="no-sub-title" className="text-base font-extrabold text-white">برای دریافت اعتبار ورود، اشتراک فعال لازم است</h2>
                 <p className="text-xs sm:text-sm leading-relaxed text-white/55">
-                  شما در حال حاضر اشتراک فعالی ندارید. یکی از پلن‌ها را فعال کنید تا بتوانید اعتبار ورود به باشگاه‌ها را دریافت کنید.
+                  شما در حال حاضر اشتراک فعالی ندارید. یکی از اشتراک‌ها را فعال کنید تا بتوانید اعتبار ورود به باشگاه‌ها را دریافت کنید.
                 </p>
               </div>
               <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:justify-center">
                 <button type="button" onClick={() => navigate("/subscriptions", { state: { from: "/gym-access/tokens" } })} className="btn btn-primary min-h-12 px-6 text-sm font-bold inline-flex items-center justify-center gap-2">
-                  <CreditCard size={16} aria-hidden /> مشاهده پلن‌ها
+                  <CreditCard size={16} aria-hidden /> مشاهده اشتراک‌ها
                 </button>
                 <button type="button" onClick={() => navigate("/home")} className="min-h-12 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.04] px-5 text-sm font-semibold text-white/80 hover:bg-white/[0.08] transition-colors">
                   بازگشت به خانه
@@ -540,7 +540,7 @@ export function GymAccessTokenPage() {
                     {requesting ? (<><Loader2 size={20} className="animate-spin" aria-hidden /> در حال صدور…</>) : inCooldown ? ("در بازه‌ی انتظار ۴ ساعته") : remaining <= 0 ? ("اعتبار باقی‌مانده ندارید") : (<><Ticket size={20} aria-hidden /> دریافت کد اعتبار</>)}
                   </button>
                   <button type="button" onClick={() => navigate("/subscriptions", { state: { from: "/gym-access/tokens" } })} className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-xl bg-primary/15 text-sm font-bold text-primary hover:bg-primary/25 active:scale-[0.98] transition-all">
-                    <CreditCard size={18} aria-hidden /> مشاهده پلن‌ها
+                    <CreditCard size={18} aria-hidden /> مشاهده اشتراک‌ها
                   </button>
                 </article>
               )}

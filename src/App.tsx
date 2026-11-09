@@ -26,12 +26,14 @@ const CompleteProfilePage = lazy(() => import("./pages/CompleteProfilePage").the
 const OnboardingPage = lazy(() => import("./pages/OnboardingPage").then((module) => ({ default: module.OnboardingPage })));
 const PlanDetailPage = lazy(() => import("./pages/PlanDetailPage").then((module) => ({ default: module.PlanDetailPage })));
 const PaymentResultPage = lazy(() => import("./pages/PaymentResultPage").then((module) => ({ default: module.PaymentResultPage })));
+const PaymentTestPage = lazy(() => import("./pages/PaymentTestPage").then((module) => ({ default: module.PaymentTestPage })));
 const TokensPage = lazy(() => import("./pages/TokensPage").then((module) => ({ default: module.TokensPage })));
 const GymMapPage = lazy(() => import("./pages/GymMapPage").then((module) => ({ default: module.GymMapPage })));
 
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { RealtimeProvider } from "./context/RealtimeContext";
+import { ProfileProvider } from "./context/ProfileContext";
 
 function AppContent() {
   const { isLoading } = useAuth();
@@ -90,6 +92,11 @@ function AppContent() {
             <PaymentPage />
           </ProtectedRoute>
         } />
+        <Route path="/subscriptions/payment/test" element={
+          <ProtectedRoute>
+            <PaymentTestPage />
+          </ProtectedRoute>
+        } />
         <Route path="/subscriptions/payment/result" element={
           <ProtectedRoute>
             <PaymentResultPage />
@@ -122,6 +129,7 @@ export default function App() {
   return (
     <AuthProvider>
       <RealtimeProvider>
+      <ProfileProvider>
       <BrowserRouter>
         <MobileOnlyGate>
           {/* Global chrome is skipped inside the map's gym-detail iframe (?embed=1) */}
@@ -144,6 +152,7 @@ export default function App() {
           </ErrorBoundary>
         </MobileOnlyGate>
       </BrowserRouter>
+      </ProfileProvider>
       </RealtimeProvider>
     </AuthProvider>
   );

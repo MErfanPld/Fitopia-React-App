@@ -17,9 +17,10 @@ import { AlertCircle, Calendar, Camera, Loader2, Trash2, User } from "lucide-rea
 import { AuthLayout } from "../components/AuthLayout";
 import { ShaderBackground } from "../components/ShaderBackground";
 import { useAuth } from "../context/AuthContext";
+import { useProfile } from "../context/ProfileContext";
 import { authApi, AuthApiError, describeAuthError } from "../services/authApi";
 import { fieldErrors, profileService } from "../services/profileService";
-import { pickerToIso } from "../utils/birthDate";
+import { isoToPicker, pickerToIso } from "../utils/birthDate";
 import { isOnboardingDone } from "../utils/onboarding";
 import { clearRegistrationDraft, getRegistrationDraft, isDraftExpired } from "../utils/registrationDraft";
 import { consumeReturnTo } from "../utils/returnTo";
@@ -29,7 +30,8 @@ type Gender = "male" | "female" | "";
 
 export function CompleteProfilePage() {
   const navigate = useNavigate();
-  const { isAuthenticated, login, setDisplayNameState, updateUserData } = useAuth();
+  const { isAuthenticated, login, setDisplayNameState } = useAuth();
+  const { profile, refresh: refreshProfile } = useProfile();
   const draft = useMemo(() => getRegistrationDraft(), []);
   const mode: "draft" | "signedin" | "none" = draft ? "draft" : isAuthenticated ? "signedin" : "none";
 
@@ -59,6 +61,16 @@ export function CompleteProfilePage() {
     return () => URL.revokeObjectURL(url);
   }, [avatar]);
 
+  // signed-in users: prefill what the server already has (once)
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (mode !== "signedin" || !profile || prefilled.current) return;
+    prefilled.current = true;
+    if (profile.full_name) setFullName(profile.full_name);
+    if (profile.gender === "male" || profile.gender === "female") setGender(profile.gender);
+    if (profile.birth_date) setBirth(isoToPicker(profile.birth_date));
+  }, [mode, profile]);
+
   if (mode === "none") return <Navigate to="/register" replace />;
   if (mode === "draft" && isAuthenticated && !registered) return <Navigate to="/home" replace />;
 
@@ -80,7 +92,8 @@ export function CompleteProfilePage() {
     const n = validateFullName(fullName);
     if (n) next.full_name = n;
     if (gender !== "male" && gender !== "female") next.gender = "انتخاب جنسیت الزامی است.";
-    const b = validateBirthDateIso(pickerToIso(birth));
+    const iso = pickerToIso(birth);
+    const b = iso ? validateBirthDateIso(iso) : "تاریخ تولد الزامی است.";
     if (b) next.birth_date = b;
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -88,7 +101,7 @@ export function CompleteProfilePage() {
 
   const saveExtras = async (): Promise<boolean> => {
     const iso = pickerToIso(birth);
-    if (!iso && !avatar && mode !== "signedin") return true;
+    if (!avatar && mode !== "signedin") return true;
     setProgress(avatar ? 0 : null);
     try {
       const updated = await profileService.update(
@@ -97,8 +110,8 @@ export function CompleteProfilePage() {
       );
       if (updated.full_name) {
         setDisplayNameState(updated.full_name);
-        updateUserData({ full_name: updated.full_name });
       }
+      await refreshProfile();
       return true;
     } catch (e) {
       const data = (e as { response?: { data?: unknown; status?: number } }).response?.data;
@@ -106,7 +119,7 @@ export function CompleteProfilePage() {
       setErrors((x) => ({ ...x, ...(f.avatar ? { avatar: f.avatar } : {}), ...(f.birth_date ? { birth_date: f.birth_date } : {}), ...(f.full_name ? { full_name: f.full_name } : {}) }));
       setApiError(
         registered || mode === "draft"
-          ? "حساب شما ساخته شد، اما ذخیره‌ی تاریخ تولد یا تصویر انجام نشد. دوباره تلاش کنید یا بعداً از پروفایل تکمیل کنید."
+          ? "حساب شما ساخته شد، اما ذخیره‌ی تصویر انجام نشد. دوباره تلاش کنید یا بعداً از پروفایل تکمیل کنید."
           : f.avatar || f.birth_date || f.full_name || "ذخیره‌ی پروفایل انجام نشد.",
       );
       return false;
@@ -135,6 +148,7 @@ export function CompleteProfilePage() {
             otp_code: draft.otp,
             gender: gender as "male" | "female",
             full_name: normalizeFullName(fullName),
+            birth_date: pickerToIso(birth),
             ...(draft.username ? { username: draft.username } : {}),
             ...(draft.password ? { password: draft.password } : {}),
           });
@@ -165,7 +179,8 @@ export function CompleteProfilePage() {
         login(access, refresh, res.user ?? null, u?.full_name || normalizeFullName(fullName), true);
         setRegistered(true);
         clearRegistrationDraft(); // OTP is single-use; never keep it after the account exists
-        if (!pickerToIso(birth) && !avatar) {
+        if (!avatar) {
+          void refreshProfile();
           finish();
           return;
         }
@@ -245,7 +260,7 @@ export function CompleteProfilePage() {
           </div>
 
           <div className="field">
-            <label htmlFor="birth_date" className="field-label">تاریخ تولد (اختیاری)</label>
+            <label htmlFor="birth_date" className="field-label">تاریخ تولد <span className="text-primary" aria-hidden>*</span></label>
             <div className={`field-control !py-0 ${errors.birth_date ? "!border-red-400/50" : ""}`}>
               <Calendar size={18} className="shrink-0 text-white/60" aria-hidden />
               <DatePicker

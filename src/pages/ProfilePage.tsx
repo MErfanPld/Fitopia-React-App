@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { useProfile } from "../context/ProfileContext";
 import { isoToPicker, pickerToIso } from "../utils/birthDate";
 import DatePicker from "react-multi-date-picker";
 import DateObject from "react-date-object";
@@ -48,6 +49,7 @@ const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 export function ProfilePage() {
   const navigate = useNavigate();
   const { token, setDisplayNameState, logout, displayName } = useAuth();
+  const { refresh: refreshProfile } = useProfile();
   const { register, handleSubmit, reset, setValue, watch } = useForm<ProfileForm>({
     defaultValues: {
       username: "",
@@ -174,6 +176,7 @@ export function ProfilePage() {
         setMessageType("success");
 
         if (updated.full_name) setDisplayNameState(updated.full_name);
+        void refreshProfile();
         if (updated.avatar) setAvatarPreview(updated.avatar);
         setAvatarFile(null);
 

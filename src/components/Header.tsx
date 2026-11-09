@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, User, LogOut } from "lucide-react";
+import { Menu, User, LogOut, CreditCard } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useProfile } from "../context/ProfileContext";
+import { mediaUrl } from "../config";
 import { useNavigate, useLocation } from "react-router-dom";
 import SidebarMenu from "./SidebarMenu";
 
@@ -27,6 +29,22 @@ type HeaderProps = {
 
 export function Header({ showGreeting = false }: HeaderProps) {
   const { logout, displayName } = useAuth();
+  const { profile, refresh: refreshProfile } = useProfile();
+  const [imgFailed, setImgFailed] = useState(false);
+  const retried = useRef(false);
+  const avatarSrc = !imgFailed ? mediaUrl(profile?.avatar ?? null) : null;
+  // signed private URLs expire (≈1h): refetch the profile once for a fresh URL before falling back to the icon
+  const onAvatarError = () => {
+    if (!retried.current) {
+      retried.current = true;
+      void refreshProfile();
+    } else {
+      setImgFailed(true);
+    }
+  };
+  useEffect(() => {
+    setImgFailed(false);
+  }, [profile?.avatar]);
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -129,13 +147,17 @@ export function Header({ showGreeting = false }: HeaderProps) {
                 aria-expanded={open}
                 aria-haspopup="menu"
               >
-                <User className="w-5 h-5 text-primary" strokeWidth={1.75} aria-hidden />
+                {avatarSrc ? (
+                  <img src={avatarSrc} alt="" onError={onAvatarError} className="h-11 w-11 rounded-2xl object-cover" />
+                ) : (
+                  <User className="w-5 h-5 text-primary" strokeWidth={1.75} aria-hidden />
+                )}
               </button>
 
               {open && (
                 <div
                   role="menu"
-                  className="absolute left-0 top-12 w-48 rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] elevation-3 overflow-hidden z-50"
+                  className="absolute left-0 top-12 w-52 rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] elevation-3 overflow-hidden z-50"
                 >
                   <button
                     type="button"
@@ -145,6 +167,15 @@ export function Header({ showGreeting = false }: HeaderProps) {
                   >
                     <User size={16} aria-hidden />
                     پروفایل
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setOpen(false); navigate("/subscriptions"); }}
+                    className="w-full flex items-center gap-2 px-4 py-3 text-sm text-white/85 hover:bg-white/[0.05] text-right border-t border-[var(--fx-border)]"
+                  >
+                    <CreditCard size={16} aria-hidden />
+                    اشتراک من
                   </button>
                   <button
                     type="button"

@@ -13,7 +13,7 @@ import { isSafeRedirect } from "../utils/safeRedirect";
  * parameters are never trusted — only GET payments/<id>/ decides the outcome.
  */
 
-export type PaymentStatus = "pending" | "paid" | "failed" | "expired";
+export type PaymentStatus = "pending" | "paid" | "failed" | "expired" | "cancelled";
 
 export interface PurchaseResult {
   kind: "free_activated" | "redirect" | "pending" | "paid";
@@ -27,6 +27,10 @@ export interface PaymentState {
   amount: number;
   subscription_id: number | null;
   expires_at?: string | null;
+  is_test?: boolean;
+  plan_id?: number;
+  plan_name?: string;
+  created_at?: string;
 }
 
 export class PurchaseError extends Error {
@@ -98,6 +102,18 @@ export const paymentService = {
               : detail || "ثبت درخواست خرید انجام نشد.";
       throw new PurchaseError(msg, status, err.response?.data?.code);
     }
+  },
+
+  /** Test mode only (PAYMENT_MODE=test): asks the BACKEND to approve/fail/cancel; the backend decides and activates. */
+  async completeTest(id: number, action: "approve" | "fail" | "cancel"): Promise<PaymentState> {
+    const res = await apiClient.post<PaymentState>(`/subscriptions/payments/${id}/test-complete/`, { action });
+    return res.data;
+  },
+
+  async listPayments(): Promise<PaymentState[]> {
+    const res = await apiClient.get("/subscriptions/payments/");
+    const d = res.data as PaymentState[] | { results?: PaymentState[] };
+    return Array.isArray(d) ? d : (d.results ?? []);
   },
 
   async getPayment(id: number): Promise<PaymentState> {

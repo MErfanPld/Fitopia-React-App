@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   RefreshCw,
@@ -45,7 +45,10 @@ function daysLabel(days: number | string | null | undefined): number | null {
 export default function Subscriptions() {
   const navigate = useNavigate();
   const fromState = (useLocation().state as { from?: string } | null)?.from;
-  const { plans, loading, error, refetch } = useSubscriptionPlans();
+  const [sp, setSp] = useSearchParams();
+  const gymParam = Number(sp.get("gym"));
+  const gymFilter = Number.isInteger(gymParam) && gymParam > 0 ? gymParam : null;
+  const { plans, loading, error, refetch } = useSubscriptionPlans(gymFilter);
   const { subscription, loading: subLoading, hasSubscription } = useUserSubscription();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -133,6 +136,13 @@ export default function Subscriptions() {
             </section>
           ) : null}
 
+          {gymFilter ? (
+            <div role="status" className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-[12px] font-semibold text-primary">
+              <span>اشتراک‌های شامل این باشگاه</span>
+              <button type="button" className="min-h-11 px-2 underline underline-offset-4" onClick={() => setSp({}, { replace: true })}>همهٔ اشتراک‌ها</button>
+            </div>
+          ) : null}
+
           <section aria-label="اشتراک‌ها">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
@@ -142,7 +152,7 @@ export default function Subscriptions() {
               </h2>
               {!loading && !error && plans.length > 0 ? (
                 <span className="text-[11px] text-white/60">
-                  {plans.length.toLocaleString("fa-IR")} پلن
+                  {plans.length.toLocaleString("fa-IR")} اشتراک
                 </span>
               ) : null}
             </div>

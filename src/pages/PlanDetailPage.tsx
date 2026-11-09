@@ -48,7 +48,7 @@ export function PlanDetailPage() {
   }, [id, valid]);
 
   useEffect(() => {
-    document.title = "FITOPIA | جزئیات پلن";
+    document.title = "FITOPIA | جزئیات اشتراک";
     void load();
   }, [load]);
 
@@ -60,23 +60,23 @@ export function PlanDetailPage() {
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
           <div className="flex items-center gap-3 pt-1">
-            <button type="button" onClick={() => navigate("/subscriptions")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت به پلن‌ها">
+            <button type="button" onClick={() => navigate("/subscriptions")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت به اشتراک‌ها">
               <ArrowRight size={20} aria-hidden />
             </button>
-            <h1 className="text-lg font-extrabold text-white">جزئیات پلن</h1>
+            <h1 className="text-lg font-extrabold text-white">جزئیات اشتراک</h1>
           </div>
 
           {state === "loading" ? <div className="skeleton h-64 rounded-2xl" aria-busy="true" aria-label="در حال بارگذاری" /> : null}
           {state === "notfound" ? (
             <div role="alert" className="space-y-3 rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] px-5 py-10 text-center">
               <AlertCircle className="mx-auto h-9 w-9 text-white/40" aria-hidden />
-              <p className="text-sm font-bold text-white">این پلن وجود ندارد یا دیگر فعال نیست.</p>
-              <button type="button" onClick={() => navigate("/subscriptions", { replace: true })} className="btn btn-primary min-h-12 px-6 text-sm">مشاهده پلن‌ها</button>
+              <p className="text-sm font-bold text-white">این اشتراک وجود ندارد یا دیگر فعال نیست.</p>
+              <button type="button" onClick={() => navigate("/subscriptions", { replace: true })} className="btn btn-primary min-h-12 px-6 text-sm">مشاهده اشتراک‌ها</button>
             </div>
           ) : null}
           {state === "error" ? (
             <div role="alert" className="space-y-3 rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-10 text-center">
-              <p className="text-sm font-bold text-white">خطا در بارگذاری پلن</p>
+              <p className="text-sm font-bold text-white">خطا در بارگذاری اشتراک</p>
               <button type="button" onClick={() => void load()} className="btn btn-primary mx-auto inline-flex min-h-12 items-center gap-2 px-6 text-sm"><RefreshCw size={16} aria-hidden /> تلاش مجدد</button>
             </div>
           ) : null}
@@ -92,12 +92,12 @@ export function PlanDetailPage() {
                   <li className="flex items-center gap-2"><CalendarDays size={15} className="text-primary" aria-hidden />{(plan.duration_days ?? 0).toLocaleString("fa-IR")} روز اعتبار</li>
                   <li className="flex items-center gap-2"><Building2 size={15} className="text-primary" aria-hidden />{(gyms.length || plan.gyms_count || 0).toLocaleString("fa-IR")} باشگاه</li>
                 </ul>
-                <p className="text-[11px] leading-relaxed text-white/60">رشته‌های هر باشگاه را در صفحه‌ی همان باشگاه ببینید؛ پلن بر اساس باشگاه‌ها محدود می‌شود، نه رشته.</p>
+                <p className="text-[11px] leading-relaxed text-white/60">رشته‌های هر باشگاه را در صفحه‌ی همان باشگاه ببینید؛ اشتراک بر اساس باشگاه‌ها محدود می‌شود، نه رشته.</p>
               </section>
 
               {gyms.length > 0 ? (
-                <section className="space-y-2 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-4" aria-label="باشگاه‌های پلن">
-                  <h3 className="text-sm font-bold text-white">باشگاه‌های این پلن</h3>
+                <section className="space-y-2 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-4" aria-label="باشگاه‌های اشتراک">
+                  <h3 className="text-sm font-bold text-white">باشگاه‌های این اشتراک</h3>
                   <ul className="space-y-1.5">
                     {gyms.slice(0, 5).map((g) => (
                       <li key={g.id}><button type="button" onClick={() => navigate(`/gym/${g.id}`)} className="min-h-11 w-full text-right text-sm text-white/80 hover:text-white">{g.name}</button></li>
@@ -108,7 +108,7 @@ export function PlanDetailPage() {
               ) : null}
 
               <button type="button" onClick={() => navigate(`/gym-map?plan=${plan.id}`)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] text-sm font-semibold text-white">
-                <MapPin size={16} className="text-primary" aria-hidden /> مشاهده باشگاه‌های این پلن
+                <MapPin size={16} className="text-primary" aria-hidden /> مشاهده باشگاه‌های این اشتراک
               </button>
 
               {buyError ? (
@@ -117,7 +117,7 @@ export function PlanDetailPage() {
                 </div>
               ) : null}
               <button type="button" disabled={buying} aria-busy={buying} onClick={() => void purchase(plan.id)} className="btn btn-primary inline-flex min-h-14 w-full items-center justify-center gap-2 text-sm font-bold disabled:opacity-60">
-                {buying ? (<><Loader2 size={18} className="animate-spin" aria-hidden /> در حال انتقال…</>) : plan.price === 0 ? "فعال‌سازی رایگان" : (<><CreditCard size={17} aria-hidden /> خرید و پرداخت آنلاین</>)}
+                {buying ? (<><Loader2 size={18} className="animate-spin" aria-hidden /> در حال انتقال…</>) : plan.price === 0 ? "فعال‌سازی رایگان" : (<><CreditCard size={17} aria-hidden /> خرید اشتراک</>)}
               </button>
             </>
           ) : null}

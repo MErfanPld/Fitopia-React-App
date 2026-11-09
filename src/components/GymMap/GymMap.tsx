@@ -19,6 +19,7 @@ import {
   ArrowRight,
   ExternalLink,
   Loader2,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyGyms } from "../../hooks/useNearbyGyms";
@@ -75,9 +76,9 @@ export default function GymMap() {
   const { scope, invalid: invalidScope } = useMemo(() => parseGymScope(searchParams), [searchParams]);
   const nearby = useNearbyGyms(location.lat, location.lon, !scope && !invalidScope);
   const scoped = useScopedGyms(scope);
-  const active = scope ? scoped : invalidScope ? { gyms: [] as Gym[], loading: false, error: "شناسه‌ی پلن نامعتبر است.", refetch: () => {} } : nearby;
+  const active = scope ? scoped : invalidScope ? { gyms: [] as Gym[], loading: false, error: "شناسه‌ی اشتراک نامعتبر است.", refetch: () => {} } : nearby;
   const { gyms, loading: gymsLoading, error: gymsError, refetch } = active;
-  const scopeLabel = scope?.kind === "plan" ? `باشگاه‌های پلن شماره ${scope.planId.toLocaleString("fa-IR")}` : scope?.kind === "mine" ? "باشگاه‌های قابل دسترس اشتراک شما" : invalidScope ? "پلن نامعتبر" : null;
+  const scopeLabel = scope?.kind === "plan" ? `باشگاه‌های اشتراک شماره ${scope.planId.toLocaleString("fa-IR")}` : scope?.kind === "mine" ? "باشگاه‌های قابل دسترس اشتراک شما" : invalidScope ? "اشتراک نامعتبر" : null;
 
   // Sheet: "list" of nearby gyms, or "detail" (gym detail page in an iframe). Hidden by default.
   const [snap, setSnap] = useState<SheetSnap>("collapsed");
@@ -90,6 +91,7 @@ export default function GymMap() {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const [query, setQuery] = useState("");
   const [onlyPopular, setOnlyPopular] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -427,74 +429,85 @@ export default function GymMap() {
 
         <div className="gym-map-top" hidden={mode === "detail"}>
           <div className="gym-map-status">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-extrabold text-white">نقشه باشگاه‌ها</h1>
-                <p className="hidden sm:block mt-0.5 text-[11px] text-white/50">
-                  باشگاه‌های نزدیک را روی نقشه ببینید و جزئیاتشان را باز کنید.
-                </p>
+            <div className="flex items-center gap-2">
+              <div className="gym-map-search !m-0 flex-1">
+                <Search size={16} className="gym-map-search__icon" aria-hidden />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="جستجوی نام یا آدرس باشگاه"
+                  aria-label="جستجوی باشگاه‌ها"
+                  className="gym-map-search__input"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                />
+                {query ? (
+                  <button type="button" className="gym-map-search__clear" onClick={() => setQuery("")} aria-label="پاک کردن جستجو">
+                    <X size={14} aria-hidden />
+                  </button>
+                ) : null}
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-primary">
-                <MapPin size={12} aria-hidden />
-                {isFallback ? "تقریبی (تهران)" : "موقعیت شما"}
-              </span>
+              <button
+                type="button"
+                className={`gym-map-btn !min-h-11 !min-w-11 !px-0 justify-center ${filtersOpen || hasFilters || scope ? "is-on" : ""}`}
+                onClick={() => setFiltersOpen((v) => !v)}
+                aria-expanded={filtersOpen}
+                aria-controls="gym-map-filter-panel"
+                aria-label="فیلترها"
+              >
+                <SlidersHorizontal size={16} aria-hidden />
+              </button>
             </div>
 
-            <div className="gym-map-search">
-              <Search size={16} className="gym-map-search__icon" aria-hidden />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="جستجوی نام یا آدرس باشگاه"
-                aria-label="جستجوی باشگاه‌های نزدیک"
-                className="gym-map-search__input"
-                enterKeyHint="search"
-                autoComplete="off"
-              />
-              {query ? (
-                <button type="button" className="gym-map-search__clear" onClick={() => setQuery("")} aria-label="پاک کردن جستجو">
-                  <X size={14} aria-hidden />
-                </button>
-              ) : null}
-            </div>
-
-            {scopeLabel ? (
-              <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-[12px] font-semibold text-primary" role="status">
-                <span className="truncate">{scopeLabel}</span>
-                <button type="button" className="gym-map-link" onClick={() => setSearchParams({}, { replace: true })}>نمایش باشگاه‌های نزدیک</button>
+            {filtersOpen ? (
+              <div id="gym-map-filter-panel" className="mt-2 space-y-2 rounded-xl border border-white/10 bg-black/30 p-2.5" role="group" aria-label="فیلترها">
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" className={`gym-map-chip ${onlyPopular ? "is-on" : ""}`} aria-pressed={onlyPopular} onClick={() => setOnlyPopular((v) => !v)}>
+                    <Star size={12} aria-hidden /> محبوب‌ها
+                  </button>
+                  <button
+                    type="button"
+                    className={`gym-map-chip ${scope?.kind === "mine" ? "is-on" : ""}`}
+                    aria-pressed={scope?.kind === "mine"}
+                    onClick={() => setSearchParams(scope?.kind === "mine" ? {} : { access: "mine" }, { replace: true })}
+                  >
+                    <MapPin size={12} aria-hidden /> قابل دسترس با اشتراک من
+                  </button>
+                  {hasFilters ? (
+                    <button type="button" className="gym-map-chip gym-map-chip--clear" onClick={clearFilters}>
+                      <X size={12} aria-hidden /> پاک کردن
+                    </button>
+                  ) : null}
+                </div>
+                <p className="text-[11px] text-white/55">فیلتر رشته و جنسیت فعلاً در API فهرست باشگاه‌ها پشتیبانی نمی‌شود.</p>
               </div>
             ) : null}
 
-            <div className="gym-map-filters" role="group" aria-label="فیلترها">
-              <button
-                type="button"
-                className={`gym-map-chip ${onlyPopular ? "is-on" : ""}`}
-                aria-pressed={onlyPopular}
-                onClick={() => setOnlyPopular((v) => !v)}
-              >
-                <Star size={12} aria-hidden /> محبوب‌ها
-              </button>
-              {hasFilters ? (
-                <button type="button" className="gym-map-chip gym-map-chip--clear" onClick={clearFilters}>
-                  <X size={12} aria-hidden /> پاک کردن فیلترها
-                </button>
-              ) : null}
-              <span className="gym-map-count" aria-live="polite">
+            {scopeLabel ? (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-[12px] font-semibold text-primary" role="status">
+                <span className="truncate">{scopeLabel}</span>
+                <button type="button" className="gym-map-link" onClick={() => setSearchParams({}, { replace: true })}>نزدیک من</button>
+              </div>
+            ) : null}
+
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-white/60" aria-live="polite">
+              <span>
                 {gymsLoading
                   ? "جستجوی باشگاه‌ها…"
-                  : hasFilters
-                    ? `${visibleGyms.length.toLocaleString("fa-IR")} از ${gyms.length.toLocaleString("fa-IR")} باشگاه`
-                    : scopeLabel
-                      ? gyms.length === 0 && !gymsError ? "باشگاهی برای نمایش نیست" : `${gyms.length.toLocaleString("fa-IR")} باشگاه`
-                      : `${gyms.length.toLocaleString("fa-IR")} باشگاه نزدیک`}
+                  : gyms.length === 0 && !gymsError
+                    ? "باشگاهی برای نمایش نیست"
+                    : hasFilters
+                      ? `${visibleGyms.length.toLocaleString("fa-IR")} از ${gyms.length.toLocaleString("fa-IR")} باشگاه`
+                      : `${gyms.length.toLocaleString("fa-IR")} باشگاه`}
               </span>
+              {isFallback && !scope ? <span className="text-amber-200/90">موقعیت تقریبی (تهران)</span> : null}
             </div>
 
             {locError || gymsError ? (
-              <p className="mt-1.5 flex items-start gap-1 text-[11px] text-amber-200/90" role="status">
+              <p className="mt-1 flex items-start gap-1 text-[11px] text-amber-200/90" role="status">
                 <AlertCircle size={12} className="shrink-0 mt-0.5" aria-hidden />
-                <span className="flex-1">{locError || gymsError}</span>
+                <span className="flex-1">{gymsError || locError}</span>
                 <button type="button" className="gym-map-link" onClick={handleRetry}>تلاش مجدد</button>
               </p>
             ) : null}

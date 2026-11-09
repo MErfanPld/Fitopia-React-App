@@ -13,6 +13,7 @@ import { CategorySlider } from "../components/CategorySlider";
 import { NearbyGymsMap } from "../components/NearbyGymsMap";
 import { PopularGyms } from "../components/PopularGyms";
 import { MembershipHero } from "../components/home/MembershipHero";
+import { FitopiaIntro } from "../components/home/FitopiaIntro";
 import { PWAInstallButton } from "../components/PWAInstallButton";
 import { BottomNavigation } from "../components/BottomNavigation";
 
@@ -42,6 +43,7 @@ export function HomePage() {
           {/* Subscription + remaining days / tokens in ONE box */}
           <MembershipHero />
           <PWAInstallButton />
+          <FitopiaIntro />
         </div>
       </main>
 

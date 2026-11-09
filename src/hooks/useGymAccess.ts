@@ -5,6 +5,8 @@ import { logError } from "../utils/logError";
 
 export interface SportAccess extends Sport {
   has_access?: boolean;
+  /** credits deducted per approved entry (server constant) */
+  credits_per_session?: number;
 }
 
 export interface AccessSubscriptionInfo {
@@ -14,6 +16,21 @@ export interface AccessSubscriptionInfo {
   end_date?: string | null;
   gym_access?: boolean;
   plan?: number | null;
+}
+
+export interface GymPlanInfo {
+  id: number;
+  name: string;
+  price: number;
+  token_count: number;
+  duration_days: number;
+  gyms_count: number;
+}
+
+export interface SportAccessInfo {
+  credits: { total: number; used: number; remaining: number } | null;
+  access_reason: string | null;
+  gym_plans: GymPlanInfo[];
 }
 
 export interface SportScheduleItem {
@@ -48,6 +65,7 @@ export function formatTimeFa(t?: string): string {
 
 export function useGymAccess(gymId?: number) {
   const [sports, setSports] = useState<SportAccess[] | null>(null);
+  const [info, setInfo] = useState<SportAccessInfo>({ credits: null, access_reason: null, gym_plans: [] });
   const [subscriptionInfo, setSubscriptionInfo] = useState<AccessSubscriptionInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +78,11 @@ export function useGymAccess(gymId?: number) {
       const res = await apiClient.get(`/gym/${gymId}/sports-access/`);
       const list = res?.data?.sports;
       setSubscriptionInfo((res?.data?.subscription as AccessSubscriptionInfo | null) ?? null);
+      setInfo({
+        credits: res?.data?.credits ?? null,
+        access_reason: res?.data?.access_reason ?? null,
+        gym_plans: Array.isArray(res?.data?.gym_plans) ? res.data.gym_plans : [],
+      });
       if (Array.isArray(list)) {
         setSports(
           list.map((s: SportAccess) => ({
@@ -126,6 +149,7 @@ export function useGymAccess(gymId?: number) {
 
   return {
     sports,
+    info,
     subscriptionInfo,
     loading,
     error,

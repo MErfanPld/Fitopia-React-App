@@ -16,8 +16,10 @@ import type { Gym, Sport } from "../hooks/useGymAPI";
 import { BottomNavigation } from "../components/BottomNavigation";
 import { useAuth } from "../context/AuthContext";
 import { useGymAccess, dayOfWeekFa, formatTimeFa, type SportScheduleResponse } from "../hooks/useGymAccess";
-import { useUserSubscription } from "../hooks/useUserSubscription";
-import { ACCESS_REASON_TEXT, resolveAccessReason } from "../utils/accessReason";
+import { ACCESS_REASON_TEXT } from "../utils/accessReason";
+import { googleMapsDirectionsUrl, neshanPointUrl, neshanRouteUrl, validCoord } from "../utils/neshanLinks";
+import { useUserLocation } from "../hooks/useUserLocation";
+import { RichText } from "../components/RichText";
 import Toast from "../components/Toast";
 import { inferGymGender, type GymGender } from "../components/GymCard";
 
@@ -156,8 +158,8 @@ export function GymDetailPage() {
   const [commentSubmitting, setCommentSubmitting] = useState(false);
   const [comments, setComments] = useState<{ id: number; user_name: string; text: string; rating?: number }[]>([]);
   const { isAuthenticated } = useAuth();
-  const { sports: accessSports, subscriptionInfo, loading: accessLoading, hasSportAccess, fetchCoaches, fetchSchedule } = useGymAccess(Number(gymId));
-  const { subscription: mySub } = useUserSubscription();
+  const { sports: accessSports, info: accessInfo, subscriptionInfo, loading: accessLoading, hasSportAccess, fetchCoaches, fetchSchedule } = useGymAccess(Number(gymId));
+  const { location: userLoc, isFallback: locIsFallback } = useUserLocation();
   const [sportSchedule, setSportSchedule] = useState<SportScheduleResponse | null>(null);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [sportOpen, setSportOpen] = useState(false);
@@ -268,22 +270,24 @@ export function GymDetailPage() {
     setSportLoading(false);
   };
 
-  const accessReason = resolveAccessReason({
-    isAuthenticated,
-    hasAccess: selectedSport ? hasSportAccess(selectedSport.id) : false,
-    subscription: subscriptionInfo,
-    mySubscription: mySub ? { tokens_remaining: mySub.tokens_remaining, is_active: mySub.is_active } : null,
-  });
+  // server-computed reason (sports-access.access_reason) is the source of truth
+  const accessReason = (isAuthenticated ? (accessInfo.access_reason ?? "no_subscription") : "login_required") as keyof typeof ACCESS_REASON_TEXT | "ok";
+  const selectedSportInfo = selectedSport ? accessSports?.find((x) => x.id === selectedSport.id) : undefined;
 
-  const openMap = () => {
-    if (!gym) return;
-    if (gym.google_map_url) { window.open(gym.google_map_url, "_blank", "noopener,noreferrer"); return; }
-    if (gym.latitude && gym.longitude) {
-      window.open(`https://www.google.com/maps?q=${gym.latitude},${gym.longitude}`, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (!isEmbedded()) navigate("/gym-map");
+  const dest = validCoord(gym?.latitude, gym?.longitude);
+  const origin = !locIsFallback ? validCoord(userLoc.lat, userLoc.lon) : null;
+  const openExternal = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
+  /** «مسیریابی»: Neshan route (app if installed, else Neshan web); Google Maps directions as the web-map fallback */
+  const openNavigation = () => {
+    if (!dest) { setToast({ message: "مختصات این باشگاه ثبت نشده است.", type: "warning" }); return; }
+    openExternal(origin ? neshanRouteUrl(dest, origin) : googleMapsDirectionsUrl(dest));
   };
+  /** «مشاهده روی نقشه»: Neshan point link */
+  const openMap = () => {
+    if (!dest) { setToast({ message: "مختصات این باشگاه ثبت نشده است.", type: "warning" }); return; }
+    openExternal(neshanPointUrl(dest));
+  };
+
 
   /** Backend: POST /gym/{id}/reviews/ {rating 1–5, comment} (auth required) → the created review */
   const handleAddComment = async () => {
@@ -428,9 +432,14 @@ export function GymDetailPage() {
             </div>
           </div>
 
-          <button type="button" onClick={openMap} className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/15">
-            <Navigation size={16} aria-hidden /> مسیر و نقشه
-          </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button type="button" onClick={openNavigation} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-bold text-black">
+              <Navigation size={16} aria-hidden /> مسیریابی
+            </button>
+            <button type="button" onClick={openMap} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/15">
+              <MapPin size={16} aria-hidden /> مشاهده روی نقشه
+            </button>
+          </div>
 
           <div className="flex flex-wrap gap-2">
             <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
@@ -517,7 +526,7 @@ export function GymDetailPage() {
           {gym.description && (
             <Card>
               <div className="mb-2"><SectionTitle>درباره</SectionTitle></div>
-              <p className="text-sm text-white/65 leading-relaxed whitespace-pre-wrap">{gym.description}</p>
+              <RichText text={gym.description} />
             </Card>
           )}
 
@@ -630,13 +639,37 @@ export function GymDetailPage() {
 
       <BottomSheet open={sportOpen} onClose={() => setSportOpen(false)} title={selectedSport?.name || ""}>
         <div className="space-y-4">
+          {selectedSport && accessReason === "ok" ? (
+            <div role="status" className="space-y-1.5 rounded-xl border border-primary/30 bg-primary/[0.08] p-3.5 text-right">
+              <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Check size={14} className="text-primary" aria-hidden />این رشته در اشتراک فعلی شما فعال است.</p>
+              <p className="text-xs text-white/75">هزینه هر جلسه: {toPersianDigits(selectedSportInfo?.credits_per_session ?? 1)} اعتبار</p>
+              {accessInfo.credits ? <p className="text-xs text-white/75">اعتبار باقی‌مانده: {toPersianDigits(accessInfo.credits.remaining)} از {toPersianDigits(accessInfo.credits.total)}</p> : null}
+              {subscriptionInfo?.end_date ? <p className="text-xs text-white/60">انقضا: {new Date(subscriptionInfo.end_date).toLocaleDateString("fa-IR")}</p> : null}
+            </div>
+          ) : null}
           {selectedSport && accessReason !== "ok" ? (
-            <div role="alert" className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-3.5 text-right">
-              <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Lock size={14} className="text-amber-300" aria-hidden />{ACCESS_REASON_TEXT[accessReason].title}</p>
-              <p className="text-xs leading-relaxed text-white/65">{ACCESS_REASON_TEXT[accessReason].body}</p>
+            <div role="alert" className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-3.5 text-right">
+              <div className="space-y-1">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Lock size={14} className="text-amber-300" aria-hidden />{ACCESS_REASON_TEXT[accessReason].title}</p>
+                <p className="text-xs leading-relaxed text-white/65">{ACCESS_REASON_TEXT[accessReason].body}</p>
+                <p className="text-xs text-white/60">هزینه هر جلسه: {toPersianDigits(selectedSportInfo?.credits_per_session ?? 1)} اعتبار</p>
+              </div>
+              {accessReason !== "login_required" && accessInfo.gym_plans.length > 0 ? (
+                <ul className="space-y-1.5" aria-label="اشتراک‌های این باشگاه">
+                  {accessInfo.gym_plans.map((p) => (
+                    <li key={p.id}>
+                      <button type="button" onClick={() => navigate(`/subscriptions/${p.id}`, { state: { from: `/gym/${gymId}` } })} className="w-full rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-right">
+                        <span className="flex items-center justify-between gap-2 text-sm font-bold text-white"><span className="truncate">{p.name}</span><span className="shrink-0 tabular-nums text-primary">{p.price === 0 ? "رایگان" : `${toPersianDigits(p.price.toLocaleString("en-US"))} تومان`}</span></span>
+                        <span className="mt-0.5 block text-[11px] text-white/60">{toPersianDigits(p.token_count)} اعتبار · {toPersianDigits(p.duration_days)} روز · {toPersianDigits(p.gyms_count)} باشگاه</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {accessReason !== "login_required" && accessInfo.gym_plans.length === 0 ? <p className="text-xs text-white/60">فعلاً اشتراکی که این باشگاه را شامل شود وجود ندارد.</p> : null}
               <button type="button" className="btn btn-primary min-h-11 w-full text-sm font-bold"
-                onClick={() => navigate("/subscriptions", { state: { from: `/gym/${gymId}`, gymId: Number(gymId), sportId: selectedSport.id } })}>
-                {accessReason === "login_required" ? "ورود به حساب" : "تهیه پلن"}
+                onClick={() => navigate(accessReason === "login_required" ? "/login" : `/subscriptions?gym=${gymId}`, { state: { from: `/gym/${gymId}` } })}>
+                {accessReason === "login_required" ? "ورود به حساب" : "مشاهده اشتراک‌های این باشگاه"}
               </button>
             </div>
           ) : null}

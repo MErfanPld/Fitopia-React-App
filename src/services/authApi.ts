@@ -101,6 +101,8 @@ export const authApi = {
     gender: "male" | "female";
     /** required by the API (blank → 400) */
     full_name: string;
+    /** Gregorian YYYY-MM-DD, required */
+    birth_date: string;
     password?: string;
     username?: string;
   }): Promise<AuthSession> {

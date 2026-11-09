@@ -48,7 +48,7 @@ export const profileService = {
   },
 };
 
-/** A profile is complete when the mandatory name exists (gender is required at registration). */
-export function isProfileComplete(p: { full_name?: string | null } | null | undefined): boolean {
-  return !!p?.full_name && p.full_name.trim().length > 0;
+/** Complete = name + gender + birth date (mirrors the API `profile_complete`). */
+export function isProfileComplete(p: { full_name?: string | null; gender?: string | null; birth_date?: string | null } | null | undefined): boolean {
+  return !!(p?.full_name && p.full_name.trim() && p.gender && p.birth_date);
 }

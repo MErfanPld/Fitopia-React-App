@@ -515,3 +515,9 @@
 @media (prefers-reduced-motion: reduce) {
   .map-sheet, .gym-map-fabs { transition: none; }
 }
+
+.gym-map-btn.is-on {
+  border-color: rgba(255, 106, 0, 0.6);
+  background: rgba(255, 106, 0, 0.18);
+  color: #ff8a4c;
+}

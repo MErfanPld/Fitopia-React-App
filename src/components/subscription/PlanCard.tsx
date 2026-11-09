@@ -112,7 +112,7 @@ export default function PlanCard({
               : "border border-white/15 bg-white/[0.07] text-white hover:bg-white/[0.12]"
           }`}
         >
-          {plan.price === 0 ? "فعال‌سازی رایگان" : "خرید و پرداخت آنلاین"}
+          {plan.price === 0 ? "فعال‌سازی رایگان" : "خرید اشتراک"}
         </button>
       </div>
     </article>
