@@ -107,7 +107,7 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
             >
               <ChevronRight size={18} aria-hidden />
             </button>
-            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5" role="tablist">
+            <div className="absolute bottom-1.5 left-1/2 z-20 flex -translate-x-1/2 gap-0.5" role="tablist">
               {sliders.map((s, i) => (
                 <button
                   key={s.id}
@@ -116,10 +116,16 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
                   aria-selected={i === index}
                   aria-label={`اسلاید ${i + 1}`}
                   onClick={() => go(i)}
-                  className={`h-1.5 rounded-full transition-all duration-200 ${
-                    i === index ? "w-5 bg-[#FF6A00]" : "w-1.5 bg-white/40"
-                  }`}
-                />
+                  className="no-tap-min flex h-6 items-center px-0.5"
+                >
+                  {/* the global 44px tap-size rule must not inflate the dot itself: the button is the hit area, the span is the dot */}
+                  <span
+                    aria-hidden
+                    className={`block h-1.5 rounded-full transition-all duration-200 ${
+                      i === index ? "w-5 bg-[#FF6A00]" : "w-1.5 bg-white/40"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </>

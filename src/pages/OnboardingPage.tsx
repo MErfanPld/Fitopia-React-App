@@ -56,7 +56,7 @@ export function OnboardingPage() {
       <div className="relative z-10 mx-auto w-full max-w-md space-y-4">
         <div className="flex items-center justify-center gap-2" role="tablist" aria-label="مراحل معرفی">
           {SLIDES.map((_, k) => (
-            <button key={k} type="button" role="tab" aria-selected={k === i} aria-label={`مرحله ${k + 1}`} onClick={() => setI(k)} className="flex min-h-11 min-w-6 items-center justify-center">
+            <button key={k} type="button" role="tab" aria-selected={k === i} aria-label={`مرحله ${k + 1}`} onClick={() => setI(k)} className="no-tap-min flex h-8 w-7 items-center justify-center">
               <span className={`h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-primary" : "w-1.5 bg-white/25"}`} />
             </button>
           ))}
