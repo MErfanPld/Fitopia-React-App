@@ -108,3 +108,15 @@ test("a connection that opened once keeps reconnecting (never gives up)", async 
   assert.equal(FakeWS.all.length, 6);
   c.stop();
 });
+
+test("server reports realtime disabled: no socket is ever opened", async () => {
+  FakeWS.all = [];
+  const c = new RealtimeClient({ apiBase: "/api", origin: "http://x", getTicket: async () => null,
+    createSocket: (u) => new FakeWS(u) as unknown as WebSocket, setTimer: () => 1, clearTimer: () => {} });
+  c.start(); await tick();
+  assert.equal(FakeWS.all.length, 0);
+  assert.equal(c.status, "closed");
+  c.resume(Date.now() + 1000); await tick();
+  assert.equal(FakeWS.all.length, 0);
+  c.stop();
+});

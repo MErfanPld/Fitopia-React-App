@@ -19,7 +19,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   if (!clientRef.current) clientRef.current = new RealtimeClient({
     apiBase: API_BASE_URL,
     origin: window.location.origin,
-    getTicket: async () => (await apiClient.post<{ ticket: string }>("/realtime/ticket/")).data.ticket,
+    getTicket: async () => {
+      const d = (await apiClient.post<{ enabled?: boolean; ticket?: string }>("/realtime/ticket/")).data;
+      return d.enabled === false || !d.ticket ? null : d.ticket;
+    },
   });
   const [status, setStatus] = useState<RealtimeStatus>("idle");
 

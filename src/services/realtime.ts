@@ -37,8 +37,8 @@ export function backoffDelay(attempt: number, rnd = Math.random): number {
 }
 
 export interface RealtimeDeps {
-  /** POST /realtime/ticket/ → ticket string */
-  getTicket: () => Promise<string>;
+  /** POST /realtime/ticket/ → ticket string, or null when the server reports realtime is disabled */
+  getTicket: () => Promise<string | null>;
   /** API base ("/api" or "https://host/api") — decides the ws host */
   apiBase: string;
   origin: string;
@@ -153,7 +153,7 @@ export class RealtimeClient {
   private async connect(): Promise<void> {
     if (this.stopped) return;
     this.setStatus("connecting");
-    let ticket: string;
+    let ticket: string | null;
     try {
       ticket = await this.deps.getTicket();
     } catch {
@@ -162,6 +162,13 @@ export class RealtimeClient {
       return;
     }
     if (this.stopped) return;
+    if (!ticket) {
+      // server says realtime is off (no WebSocket endpoint deployed): never open a socket → no console errors.
+      // resume() re-checks at most every 5 minutes.
+      this.gaveUpAt = Date.now();
+      this.setStatus("closed");
+      return;
+    }
     const ws = (this.deps.createSocket ?? ((u) => new WebSocket(u)))(wsUrlFor(ticket, this.deps.apiBase, { origin: this.deps.origin }));
     this.ws = ws;
     ws.onopen = () => {
