@@ -56,6 +56,13 @@ export class RealtimeClient {
   private stopped = true;
   private recent = new Map<string, number>();
   status: RealtimeStatus = "idle";
+  /** consecutive failed attempts since the last successful open */
+  private failures = 0;
+  private everOpened = false;
+  private gaveUpAt = 0;
+  /** server without WebSocket support (never opened): stop after this many failures to avoid console spam */
+  static MAX_COLD_FAILURES = 3;
+  static RESUME_AFTER_MS = 5 * 60_000;
 
   private deps: RealtimeDeps;
   constructor(deps: RealtimeDeps) {
@@ -121,8 +128,24 @@ export class RealtimeClient {
     this.handlers.forEach((h) => h(m));
   }
 
+  /** Called on `online` / tab-visible: retries once if we gave up and enough time has passed. */
+  resume(now = Date.now()): void {
+    if (this.stopped || this.gaveUpAt === 0 || this.ws) return;
+    if (now - this.gaveUpAt < RealtimeClient.RESUME_AFTER_MS) return;
+    this.gaveUpAt = 0;
+    this.failures = 0;
+    void this.connect();
+  }
+
   private schedule() {
     if (this.stopped) return;
+    this.failures++;
+    // never connected at all → the server most likely has no WebSocket endpoint; stop hammering it
+    if (!this.everOpened && this.failures >= RealtimeClient.MAX_COLD_FAILURES) {
+      this.gaveUpAt = Date.now();
+      this.setStatus("closed");
+      return;
+    }
     const ms = backoffDelay(this.attempt++);
     this.timer = (this.deps.setTimer ?? ((fn, t) => setTimeout(fn, t) as unknown as number))(() => void this.connect(), ms);
   }
@@ -143,6 +166,8 @@ export class RealtimeClient {
     this.ws = ws;
     ws.onopen = () => {
       this.attempt = 0;
+      this.failures = 0;
+      this.everOpened = true;
       this.setStatus("open");
     };
     ws.onmessage = (e) => this.handleRaw(String(e.data));

@@ -79,3 +79,32 @@ test("unsubscribed handlers are not called (no leaks)", async () => {
   assert.equal(n, 0);
   c.stop();
 });
+
+test("server without websocket: gives up after 3 cold failures, resumes only after 5 min", async () => {
+  const { c, timers } = make();
+  c.start(); await tick();
+  FakeWS.all[0].onclose!({ code: 1006 });          // failure 1 → retry scheduled
+  timers[0](); await tick();
+  FakeWS.all[1].onclose!({ code: 1006 });          // failure 2 → retry scheduled
+  timers[1](); await tick();
+  FakeWS.all[2].onclose!({ code: 1006 });          // failure 3 → give up
+  assert.equal(timers.length, 2, "no 3rd retry scheduled");
+  assert.equal(FakeWS.all.length, 3);
+  c.resume(Date.now() + 10_000); await tick();
+  assert.equal(FakeWS.all.length, 3, "too early to resume");
+  c.resume(Date.now() + 6 * 60_000); await tick();
+  assert.equal(FakeWS.all.length, 4, "resumed after 5 minutes");
+  c.stop();
+});
+
+test("a connection that opened once keeps reconnecting (never gives up)", async () => {
+  const { c, timers } = make();
+  c.start(); await tick();
+  FakeWS.all[0].onopen!();
+  for (let i = 0; i < 5; i++) {
+    FakeWS.all[i].onclose!({ code: 1006 });
+    timers[i](); await tick();
+  }
+  assert.equal(FakeWS.all.length, 6);
+  c.stop();
+});

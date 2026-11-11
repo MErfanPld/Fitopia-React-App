@@ -36,6 +36,20 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     return () => c.stop();
   }, [isAuthenticated]);
 
+  // after giving up (server without WebSocket), try again only when the tab returns / network comes back, at most every 5 min
+  useEffect(() => {
+    const c = clientRef.current!;
+    const onWake = () => {
+      if (document.visibilityState === "visible") c.resume();
+    };
+    window.addEventListener("online", onWake);
+    document.addEventListener("visibilitychange", onWake);
+    return () => {
+      window.removeEventListener("online", onWake);
+      document.removeEventListener("visibilitychange", onWake);
+    };
+  }, []);
+
   const value = useMemo<RealtimeCtx>(
     () => ({ status, connected: status === "open", subscribe: (h) => clientRef.current!.subscribe(h) }),
     [status],
