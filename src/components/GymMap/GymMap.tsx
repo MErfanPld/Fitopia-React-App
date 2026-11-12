@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyGyms } from "../../hooks/useNearbyGyms";
+import { useSports } from "../../hooks/useGymAPI";
 import { useScopedGyms } from "../../hooks/useScopedGyms";
 import { parseGymScope } from "../../utils/gymScope";
 import type { Gym } from "../../types/gym";
@@ -92,6 +93,9 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
   const [query, setQuery] = useState("");
   const [onlyPopular, setOnlyPopular] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sportFilter, setSportFilter] = useState<number | null>(null);
+  const [genderFilter, setGenderFilter] = useState<"all" | "women" | "men">("all");
+  const [onlyOpen, setOnlyOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -101,19 +105,43 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
   const gymMarkersRef = useRef<Map<number, maplibregl.Marker>>(new Map());
   const accuracySourceId = "user-accuracy";
 
-  // Only filters the API data actually supports: name/address text + is_popular
+  // Client-side filters over fields the gym API returns: text, popular, sport, gender, open-now
+  type GymX = Gym & { gender?: string | null; is_open?: boolean | null; is_open_now?: boolean | null };
+  const sportIdsOf = (g: Gym): number[] =>
+    (Array.isArray(g.sports) ? (g.sports as unknown as Array<number | { id: number }>) : []).map((x) => (typeof x === "number" ? x : x?.id));
+  const { sports: allSports } = useSports();
+  const sportOptions = useMemo(() => {
+    const present = new Set<number>();
+    gyms.forEach((g) => sportIdsOf(g).forEach((id) => present.add(id)));
+    return (Array.isArray(allSports) ? allSports : []).filter((x) => present.has(x.id));
+  }, [gyms, allSports]);
+
   const visibleGyms = useMemo(() => {
     const q = normalizeFa(query);
-    return gyms.filter((g) => {
+    return (gyms as GymX[]).filter((g) => {
       if (onlyPopular && !g.is_popular) return false;
+      if (sportFilter != null && !sportIdsOf(g).includes(sportFilter)) return false;
+      if (genderFilter !== "all") {
+        const gg = (g.gender || "both").toLowerCase();
+        // «بانوان» = باشگاه‌هایی که بانوان می‌توانند بروند (زنانه یا مختلط)؛ همین‌طور برای آقایان
+        if (genderFilter === "women" && gg === "men") return false;
+        if (genderFilter === "men" && gg === "women") return false;
+      }
+      if (onlyOpen) {
+        const open = typeof g.is_open_now === "boolean" ? g.is_open_now : g.is_open !== false;
+        if (!open) return false;
+      }
       if (!q) return true;
       return normalizeFa(`${g.name ?? ""} ${g.address ?? ""}`).includes(q);
     });
-  }, [gyms, query, onlyPopular]);
-  const hasFilters = query.trim() !== "" || onlyPopular;
+  }, [gyms, query, onlyPopular, sportFilter, genderFilter, onlyOpen]);
+  const hasFilters = query.trim() !== "" || onlyPopular || sportFilter != null || genderFilter !== "all" || onlyOpen;
   const clearFilters = () => {
     setQuery("");
     setOnlyPopular(false);
+    setSportFilter(null);
+    setGenderFilter("all");
+    setOnlyOpen(false);
   };
 
   const center = useMemo(
@@ -383,6 +411,21 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
     }
   }, [visibleGyms, selectedId]);
 
+  // a search/filter that finds gyms must SHOW them: open the list sheet and move the map to the first match
+  useEffect(() => {
+    if (!query.trim() || visibleGyms.length === 0) return;
+    const t = window.setTimeout(() => {
+      setMode("list");
+      setSnap((p) => (p === "collapsed" ? "half" : p));
+      const g = visibleGyms[0];
+      if (g && typeof g.latitude === "number" && typeof g.longitude === "number") {
+        mapRef.current?.flyTo({ center: [g.longitude, g.latitude], zoom: 14, essential: true });
+      }
+    }, 450);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, visibleGyms.length]);
+
   // tell the page when the sheet is open so it can hide the floating bottom nav (no overlap)
   useEffect(() => {
     onSheetOpenChange?.(snap !== "collapsed");
@@ -447,6 +490,9 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
                   className="gym-map-search__input"
                   enterKeyHint="search"
                   autoComplete="off"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") (e.target as HTMLInputElement).blur(); // close the on-screen keyboard
+                  }}
                 />
                 {query ? (
                   <button type="button" className="gym-map-search__clear" onClick={() => setQuery("")} aria-label="پاک کردن جستجو">
@@ -486,7 +532,25 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
                     </button>
                   ) : null}
                 </div>
-                <p className="text-[11px] text-white/55">فیلتر رشته و جنسیت فعلاً در API فهرست باشگاه‌ها پشتیبانی نمی‌شود.</p>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="وضعیت و جنسیت">
+                  <button type="button" className={`gym-map-chip ${onlyOpen ? "is-on" : ""}`} aria-pressed={onlyOpen} onClick={() => setOnlyOpen((v) => !v)}>الان باز</button>
+                  {([["all", "همه"], ["women", "بانوان"], ["men", "آقایان"]] as const).map(([v, label]) => (
+                    <button key={v} type="button" className={`gym-map-chip ${genderFilter === v ? "is-on" : ""}`} aria-pressed={genderFilter === v} onClick={() => setGenderFilter(v)}>{label}</button>
+                  ))}
+                </div>
+                {sportOptions.length > 0 ? (
+                  <label className="flex items-center gap-2 text-[11px] text-white/70">
+                    رشته
+                    <select
+                      className="min-h-9 flex-1 rounded-lg border border-white/15 bg-[#141418] px-2 text-xs text-white"
+                      value={sportFilter ?? ""}
+                      onChange={(e) => setSportFilter(e.target.value ? Number(e.target.value) : null)}
+                    >
+                      <option value="">همهٔ رشته‌ها</option>
+                      {sportOptions.map((sp) => <option key={sp.id} value={sp.id}>{sp.name}</option>)}
+                    </select>
+                  </label>
+                ) : null}
               </div>
             ) : null}
 

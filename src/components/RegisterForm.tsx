@@ -197,7 +197,7 @@ export function RegisterForm() {
             className="mt-1 h-5 w-5 accent-[var(--color-primary,#FF6A00)]"
           />
           <span className="text-sm text-on-surface-variant leading-snug font-medium">
-            قوانین و شرایط FITOPIA را می‌پذیرم.
+            <Link to="/terms" className="text-primary underline underline-offset-4">قوانین و مقررات فیتوپیا</Link> را می‌پذیرم.
           </span>
         </label>
         {errors.terms && <span className="field-error" role="alert">{errors.terms.message}</span>}

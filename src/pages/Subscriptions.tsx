@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { useSubscriptionPlans } from "../hooks/useSubscriptionPlans";
 import { useUserSubscription } from "../hooks/useUserSubscription";
+import { useSubscriptionHistory } from "../hooks/useSubscriptionHistory";
+import HistoryItem from "../components/subscription/HistoryItem";
 import PlanCard from "../components/subscription/PlanCard";
 import PlanCardSkeleton from "../components/subscription/PlanCardSkeleton";
 import { BottomNavigation } from "../components/BottomNavigation";
@@ -51,6 +53,8 @@ export default function Subscriptions() {
   const { plans, loading, error, refetch } = useSubscriptionPlans(gymFilter);
   const { subscription, loading: subLoading, hasSubscription } = useUserSubscription();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const { history, loading: historyLoading, error: historyError } = useSubscriptionHistory();
+  const reserved = subscription?.reserved ?? [];
 
   const remainingDays = daysLabel(subscription?.days_remaining);
 
@@ -136,6 +140,29 @@ export default function Subscriptions() {
             </section>
           ) : null}
 
+          {!subLoading && reserved.length > 0 ? (
+            <section className="space-y-2" aria-label="اشتراک‌های رزروشده">
+              <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
+                <span className="inline-block h-4 w-1 rounded-full bg-primary-container" aria-hidden />
+                اشتراک‌های رزروشده
+              </h2>
+              <p className="text-xs leading-relaxed text-white/60">بعد از پایان یا اتمام اعتبار اشتراک فعلی، به‌ترتیب خودکار فعال می‌شوند و مدت هر کدام از همان لحظه شروع می‌شود.</p>
+              <ul className="space-y-2">
+                {reserved.map((r, i) => (
+                  <li key={r.id} className="flex items-center justify-between gap-3 rounded-2xl border border-sky-500/25 bg-sky-500/[0.06] p-3.5">
+                    <div className="min-w-0 text-right">
+                      <p className="truncate text-sm font-bold text-white">{r.plan_name}</p>
+                      <p className="mt-0.5 text-[11px] text-white/60">
+                        {(r.tokens_total ?? 0).toLocaleString("fa-IR")} اعتبار · {(r.duration_days ?? 0).toLocaleString("fa-IR")} روز
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200">نوبت {(i + 1).toLocaleString("fa-IR")}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           {gymFilter ? (
             <div role="status" className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-[12px] font-semibold text-primary">
               <span>اشتراک‌های شامل این باشگاه</span>
@@ -202,6 +229,21 @@ export default function Subscriptions() {
                     onSelect={(p) => navigate(`/subscriptions/${p.id}`, { state: { from: fromState } })}
                   />
                 ))}
+              </div>
+            ) : null}
+          </section>
+
+          <section className="space-y-3" aria-label="تاریخچهٔ اشتراک‌ها">
+            <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
+              <span className="inline-block h-4 w-1 rounded-full bg-primary-container" aria-hidden />
+              تاریخچهٔ اشتراک‌ها
+            </h2>
+            {historyLoading ? <div className="skeleton h-20 rounded-2xl" aria-busy="true" /> : null}
+            {!historyLoading && historyError ? <p className="text-xs text-red-300" role="alert">تاریخچه بارگذاری نشد.</p> : null}
+            {!historyLoading && !historyError && history.length === 0 ? <p className="text-xs text-white/60">هنوز اشتراکی نخریده‌اید.</p> : null}
+            {!historyLoading && !historyError && history.length > 0 ? (
+              <div className="space-y-2">
+                {history.map((h) => <HistoryItem key={h.id} item={h} isActive={h.status === "active"} />)}
               </div>
             ) : null}
           </section>

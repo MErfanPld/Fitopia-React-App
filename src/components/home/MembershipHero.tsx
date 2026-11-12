@@ -73,8 +73,8 @@ export function MembershipHero() {
           statusActive ? "bg-[#FF6A00]/15 text-[#FF8A4C]" : "bg-white/8 text-white/60"
         }`}>
           {statusActive
-            ? isStacked || Number(subscription.stacked_count) > 1
-              ? "چند اشتراک فعال"
+            ? Number(subscription.reserved_count) > 0
+              ? `اشتراک فعال · ${Number(subscription.reserved_count).toLocaleString("fa-IR")} رزرو`
               : "اشتراک فعال"
             : subscription.status === "expired"
               ? "منقضی"

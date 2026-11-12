@@ -343,6 +343,15 @@ export function ProfilePage() {
                 </button>
               </section>
 
+              <section className="grid grid-cols-2 gap-2.5" aria-label="پشتیبانی و اطلاعات">
+                <button type="button" onClick={() => navigate("/support")} className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 text-sm font-bold text-primary">
+                  ارسال تیکت به پشتیبانی
+                </button>
+                <button type="button" onClick={() => navigate("/about")} className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85">درباره ما</button>
+                <button type="button" onClick={() => navigate("/contact")} className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85">تماس با ما</button>
+                <button type="button" onClick={() => navigate("/terms")} className="col-span-2 inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85">قوانین و مقررات فیتوپیا</button>
+              </section>
+
               <button type="button" onClick={() => navigate("/onboarding")} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/85">
                 معرفی فیتوپیا
               </button>

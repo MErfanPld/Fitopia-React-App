@@ -27,6 +27,8 @@ const OnboardingPage = lazy(() => import("./pages/OnboardingPage").then((module)
 const PlanDetailPage = lazy(() => import("./pages/PlanDetailPage").then((module) => ({ default: module.PlanDetailPage })));
 const PaymentResultPage = lazy(() => import("./pages/PaymentResultPage").then((module) => ({ default: module.PaymentResultPage })));
 const PaymentTestPage = lazy(() => import("./pages/PaymentTestPage").then((module) => ({ default: module.PaymentTestPage })));
+const SupportPage = lazy(() => import("./pages/SupportPage").then((module) => ({ default: module.SupportPage })));
+const InfoPage = lazy(() => import("./pages/InfoPage").then((module) => ({ default: module.InfoPage })));
 const TokensPage = lazy(() => import("./pages/TokensPage").then((module) => ({ default: module.TokensPage })));
 const GymMapPage = lazy(() => import("./pages/GymMapPage").then((module) => ({ default: module.GymMapPage })));
 
@@ -51,6 +53,10 @@ function AppContent() {
         <Route path="/register/profile" element={<CompleteProfilePage />} />
         <Route path="/complete-profile" element={<ProtectedRoute><CompleteProfilePage /></ProtectedRoute>} />
         <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
+        <Route path="/about" element={<InfoPage page="about" />} />
+        <Route path="/contact" element={<InfoPage page="contact" />} />
+        <Route path="/terms" element={<InfoPage page="terms" />} />
+        <Route path="/support" element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/home" element={
           <ProtectedRoute>

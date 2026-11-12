@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, User, LogOut, CreditCard } from "lucide-react";
+import { Menu, User, LogOut, CreditCard, MessageSquare, Info, Phone } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { mediaUrl } from "../config";
@@ -177,6 +177,18 @@ export function Header({ showGreeting = false }: HeaderProps) {
                     <CreditCard size={16} aria-hidden />
                     اشتراک من
                   </button>
+                  {([["/support", "تیکت پشتیبانی", MessageSquare], ["/about", "درباره ما", Info], ["/contact", "تماس با ما", Phone]] as const).map(([to, label, Icon]) => (
+                    <button
+                      key={to}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { setOpen(false); navigate(to); }}
+                      className="w-full flex items-center gap-2 px-4 py-3 text-sm text-white/85 hover:bg-white/[0.05] text-right border-t border-[var(--fx-border)]"
+                    >
+                      <Icon size={16} aria-hidden />
+                      {label}
+                    </button>
+                  ))}
                   <button
                     type="button"
                     role="menuitem"

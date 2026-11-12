@@ -15,6 +15,8 @@ export type GymCardData = {
   description?: string | null;
   gender?: GymGender | string | null;
   is_open?: boolean | null;
+  /** server-computed from working days/hours (null = hours unknown) */
+  is_open_now?: boolean | null;
   distance_km?: number | null;
 };
 
@@ -77,7 +79,9 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
     gym.address && gym.address.trim().length > 0 ? gym.address.trim() : null;
   const gender = inferGymGender(gym);
   const genderLabel = genderText(gender);
-  const isOpen = inferIsOpen(gym.working_hours, gym.is_open);
+  // server value first (real working hours); manual "closed" switch wins; otherwise infer from the hours text
+  const isOpen =
+    typeof gym.is_open_now === "boolean" ? gym.is_open_now : gym.is_open === false ? false : inferIsOpen(gym.working_hours, null);
 
   return (
     <button
@@ -149,9 +153,8 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
           </span>
           {typeof gym.distance_km === "number" ? (
             <span className="text-[11px] text-primary/90 font-semibold tabular-nums">
-              {gym.distance_km < 1
-                ? `${Math.round(gym.distance_km * 1000)} م`
-                : `${gym.distance_km.toFixed(1)} کم`}
+              {gym.distance_km < 1 ? Math.round(gym.distance_km * 1000).toLocaleString("fa-IR") : gym.distance_km.toLocaleString("fa-IR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+              <span className="ms-0.5 text-[9px] font-medium text-primary/75">{gym.distance_km < 1 ? "متر" : "کیلومتر"}</span>
             </span>
           ) : null}
         </div>

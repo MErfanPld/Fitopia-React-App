@@ -16,6 +16,11 @@ const STATUS: Record<
     className: "bg-[#FF6A00]/15 text-[#FF8A4C] border-[#FF6A00]/35",
     Icon: CheckCircle2,
   },
+  reserved: {
+    label: "رزروشده",
+    className: "bg-sky-500/15 text-sky-200 border-sky-500/25",
+    Icon: Clock,
+  },
   expired: {
     label: "منقضی",
     className: "bg-amber-500/15 text-amber-200 border-amber-500/25",

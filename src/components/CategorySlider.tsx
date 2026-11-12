@@ -70,7 +70,7 @@ export function CategorySlider() {
               key={sport.id}
               type="button"
               onClick={() =>
-                navigate(`/gym/all?q=${encodeURIComponent(sport.name)}`)
+                navigate(`/gym/all?sport=${sport.id}`)
               }
               className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1 py-2.5 min-h-[4.5rem] active:scale-[0.97] transition-transform"
             >

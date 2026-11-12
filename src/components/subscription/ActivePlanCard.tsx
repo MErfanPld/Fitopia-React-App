@@ -40,9 +40,7 @@ export default function ActivePlanCard({ subscription }: ActivePlanCardProps) {
         >
           <Sparkles size={11} aria-hidden />
           {statusActive
-            ? Number(subscription.stacked_count) > 1
-              ? `چند اشتراک فعال (${subscription.stacked_count})`
-              : "اشتراک فعال"
+            ? "اشتراک فعال"
             : subscription.status === "expired"
               ? "منقضی"
               : "غیرفعال"}

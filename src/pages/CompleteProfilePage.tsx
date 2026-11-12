@@ -13,7 +13,7 @@ import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import type DateObject from "react-date-object";
-import { AlertCircle, Calendar, Camera, Loader2, Trash2, User } from "lucide-react";
+import { AlertCircle, ArrowRight, Calendar, Camera, Loader2, Trash2, User } from "lucide-react";
 import { AuthLayout } from "../components/AuthLayout";
 import { ShaderBackground } from "../components/ShaderBackground";
 import { useAuth } from "../context/AuthContext";
@@ -196,6 +196,12 @@ export function CompleteProfilePage() {
   return (
     <>
       <ShaderBackground />
+      {mode === "draft" && !registered ? (
+        <button type="button" onClick={() => navigate("/register")} aria-label="بازگشت به مرحلهٔ قبل"
+          className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 inline-flex h-11 items-center gap-1.5 rounded-2xl border border-white/10 bg-black/40 px-3 text-sm font-semibold text-white backdrop-blur">
+          <ArrowRight size={18} aria-hidden /> بازگشت
+        </button>
+      ) : null}
       <AuthLayout title="تکمیل پروفایل" subtitle="چند اطلاعات ساده تا شروع کنی.">
         <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-4" id="complete-profile-form">
           {apiError && (

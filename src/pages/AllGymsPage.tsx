@@ -144,6 +144,8 @@ export function AllGymsPage() {
   }, [debouncedSearch]);
 
   const accessMine = searchParams.get("access") === "mine";
+  const sportParam = Number(searchParams.get("sport"));
+  const sportId = Number.isInteger(sportParam) && sportParam > 0 ? sportParam : null;
 
   const loadGyms = useCallback(async () => {
     try {
@@ -178,10 +180,17 @@ export function AllGymsPage() {
       return { ...g, distance_km };
     });
 
+    // sports come from the API either as ids or as {id, name} objects
+    const sportsOf = (g: Gym) => (Array.isArray(g.sports) ? (g.sports as unknown as Array<number | { id: number; name?: string }>) : []);
+    if (sportId) {
+      list = list.filter((g) => sportsOf(g).some((s) => (typeof s === "number" ? s : s?.id) === sportId));
+    }
+
     const q = debouncedSearch.trim().toLowerCase();
     if (q) {
       list = list.filter((g) => {
-        const hay = `${g.name} ${g.address || ""} ${g.description || ""}`.toLowerCase();
+        const sportNames = sportsOf(g).map((s) => (typeof s === "number" ? "" : s?.name || "")).join(" ");
+        const hay = `${g.name} ${g.address || ""} ${g.description || ""} ${sportNames}`.toLowerCase();
         return hay.includes(q);
       });
     }
@@ -201,7 +210,16 @@ export function AllGymsPage() {
     }
 
     return list;
-  }, [gyms, debouncedSearch, filter, location.lat, location.lon]);
+  }, [gyms, debouncedSearch, filter, location.lat, location.lon, sportId]);
+
+  const sportName = useMemo(() => {
+    if (!sportId) return null;
+    for (const g of gyms) {
+      const hit = (Array.isArray(g.sports) ? (g.sports as unknown as Array<number | { id: number; name?: string }>) : []).find((s) => typeof s !== "number" && s?.id === sportId);
+      if (hit && typeof hit !== "number" && hit.name) return hit.name;
+    }
+    return null;
+  }, [gyms, sportId]);
 
   const hasActiveFilters = Boolean(searchTerm.trim()) || filter !== "all";
 
@@ -248,7 +266,11 @@ export function AllGymsPage() {
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="جستجوی نام باشگاه، منطقه یا امکانات..."
+              enterKeyHint="search"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") (e.target as HTMLInputElement).blur(); // close the on-screen keyboard
+              }}
+              placeholder="جستجوی نام باشگاه، منطقه یا رشته..."
               className="field w-full min-h-[48px] rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] pe-11 ps-11 text-sm text-white placeholder:text-white/60 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30"
               aria-label="جستجوی باشگاه"
             />
@@ -263,6 +285,15 @@ export function AllGymsPage() {
               </button>
             ) : null}
           </div>
+
+          {sportId ? (
+            <div role="status" className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-[12px] font-semibold text-primary">
+              <span className="truncate">باشگاه‌های رشته‌ی {sportName ?? "انتخاب‌شده"}</span>
+              <button type="button" className="min-h-11 px-2 underline underline-offset-4" onClick={() => { const n = new URLSearchParams(searchParams); n.delete("sport"); setSearchParams(n, { replace: true }); }}>
+                همهٔ باشگاه‌ها
+              </button>
+            </div>
+          ) : null}
 
           {/* Only 3 filters */}
           <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-0.5" role="tablist" aria-label="فیلتر باشگاه‌ها">

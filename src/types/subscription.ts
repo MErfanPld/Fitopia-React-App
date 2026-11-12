@@ -34,7 +34,7 @@ export interface UserSubscription {
   id: number;
   plan: number;
   plan_name: string;
-  status: "active" | "expired" | "cancelled" | string;
+  status: "active" | "reserved" | "expired" | "cancelled" | string;
   start_date: string;
   end_date: string;
   tokens_total: number;
@@ -45,9 +45,24 @@ export interface UserSubscription {
   paid_amount?: number;
   discount_applied?: number;
   created_at?: string;
-  /** Present when API returns stacked aggregation on GET /subscriptions/my/ */
+  /** always 1 now: subscriptions are no longer merged; extra purchases are queued as "reserved" */
   stacked_count?: number;
+  duration_days?: number;
+  /** purchased subscriptions waiting for the current one to end (GET /subscriptions/my/) */
+  reserved?: ReservedSubscription[];
+  reserved_count?: number;
   active_subscription_ids?: number[];
+}
+
+export interface ReservedSubscription {
+  id: number;
+  plan: number;
+  plan_name: string;
+  status: "reserved";
+  tokens_total: number;
+  duration_days: number;
+  paid_amount?: number;
+  created_at?: string;
 }
 
 export type UserSubscriptionResponse = UserSubscription;

@@ -13,6 +13,8 @@ export function HomeSearch() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    // close the on-screen keyboard
+    (document.activeElement as HTMLElement | null)?.blur?.();
     const term = q.trim();
     if (term) {
       navigate(`/gym/all?q=${encodeURIComponent(term)}`);
