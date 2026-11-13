@@ -9,18 +9,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import DatePicker from "react-multi-date-picker";
-import persian from "react-date-object/calendars/persian";
-import persian_fa from "react-date-object/locales/persian_fa";
-import type DateObject from "react-date-object";
-import { AlertCircle, ArrowRight, Calendar, Camera, Loader2, Trash2, User } from "lucide-react";
+import { AlertCircle, ArrowRight, Camera, Loader2, Trash2, User } from "lucide-react";
 import { AuthLayout } from "../components/AuthLayout";
 import { ShaderBackground } from "../components/ShaderBackground";
 import { useAuth } from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { authApi, AuthApiError, describeAuthError } from "../services/authApi";
 import { fieldErrors, profileService } from "../services/profileService";
-import { isoToPicker, pickerToIso } from "../utils/birthDate";
+import { JalaliDateSelect } from "../components/JalaliDateSelect";
 import { isOnboardingDone } from "../utils/onboarding";
 import { clearRegistrationDraft, getRegistrationDraft, isDraftExpired } from "../utils/registrationDraft";
 import { consumeReturnTo } from "../utils/returnTo";
@@ -30,14 +26,14 @@ type Gender = "male" | "female" | "";
 
 export function CompleteProfilePage() {
   const navigate = useNavigate();
-  const { isAuthenticated, login, setDisplayNameState } = useAuth();
+  const { isAuthenticated, login, logout, setDisplayNameState } = useAuth();
   const { profile, refresh: refreshProfile } = useProfile();
   const draft = useMemo(() => getRegistrationDraft(), []);
   const mode: "draft" | "signedin" | "none" = draft ? "draft" : isAuthenticated ? "signedin" : "none";
 
   const [fullName, setFullName] = useState("");
   const [gender, setGender] = useState<Gender>("");
-  const [birth, setBirth] = useState<DateObject | null>(null);
+  const [birth, setBirth] = useState(""); // Gregorian ISO (API format); edited through Jalali selects
   const [avatar, setAvatar] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -68,7 +64,7 @@ export function CompleteProfilePage() {
     prefilled.current = true;
     if (profile.full_name) setFullName(profile.full_name);
     if (profile.gender === "male" || profile.gender === "female") setGender(profile.gender);
-    if (profile.birth_date) setBirth(isoToPicker(profile.birth_date));
+    if (profile.birth_date) setBirth(profile.birth_date);
   }, [mode, profile]);
 
   if (mode === "none") return <Navigate to="/register" replace />;
@@ -92,7 +88,7 @@ export function CompleteProfilePage() {
     const n = validateFullName(fullName);
     if (n) next.full_name = n;
     if (gender !== "male" && gender !== "female") next.gender = "انتخاب جنسیت الزامی است.";
-    const iso = pickerToIso(birth);
+    const iso = birth;
     const b = iso ? validateBirthDateIso(iso) : "تاریخ تولد الزامی است.";
     if (b) next.birth_date = b;
     setErrors(next);
@@ -100,7 +96,7 @@ export function CompleteProfilePage() {
   };
 
   const saveExtras = async (): Promise<boolean> => {
-    const iso = pickerToIso(birth);
+    const iso = birth;
     if (!avatar && mode !== "signedin") return true;
     setProgress(avatar ? 0 : null);
     try {
@@ -148,7 +144,7 @@ export function CompleteProfilePage() {
             otp_code: draft.otp,
             gender: gender as "male" | "female",
             full_name: normalizeFullName(fullName),
-            birth_date: pickerToIso(birth),
+            birth_date: birth,
             ...(draft.username ? { username: draft.username } : {}),
             ...(draft.password ? { password: draft.password } : {}),
           });
@@ -196,8 +192,12 @@ export function CompleteProfilePage() {
   return (
     <>
       <ShaderBackground />
-      {mode === "draft" && !registered ? (
-        <button type="button" onClick={() => navigate("/register")} aria-label="بازگشت به مرحلهٔ قبل"
+      {!registered ? (
+        <button type="button" aria-label={mode === "draft" ? "بازگشت به مرحلهٔ قبل" : "بازگشت به صفحهٔ ورود"}
+          onClick={() => {
+            if (mode === "draft") navigate("/register");
+            else void logout().then(() => navigate("/login", { replace: true })); // signed-in but incomplete: leave the session
+          }}
           className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 inline-flex h-11 items-center gap-1.5 rounded-2xl border border-white/10 bg-black/40 px-3 text-sm font-semibold text-white backdrop-blur">
           <ArrowRight size={18} aria-hidden /> بازگشت
         </button>
@@ -266,22 +266,8 @@ export function CompleteProfilePage() {
           </div>
 
           <div className="field">
-            <label htmlFor="birth_date" className="field-label">تاریخ تولد <span className="text-primary" aria-hidden>*</span></label>
-            <div className={`field-control !py-0 ${errors.birth_date ? "!border-red-400/50" : ""}`}>
-              <Calendar size={18} className="shrink-0 text-white/60" aria-hidden />
-              <DatePicker
-                id="birth_date"
-                value={birth}
-                onChange={(d: DateObject | DateObject[] | null) => setBirth((Array.isArray(d) ? d[0] : d) ?? null)}
-                calendar={persian}
-                locale={persian_fa}
-                maxDate={new Date()}
-                calendarPosition="bottom-right"
-                inputClass="flex-1 w-full bg-transparent border-0 outline-none text-white text-sm py-3 min-w-0"
-                containerClassName="w-full flex-1"
-                placeholder="انتخاب تاریخ"
-              />
-            </div>
+            <label id="birth_date-label" htmlFor="birth_date" className="field-label">تاریخ تولد (شمسی) <span className="text-primary" aria-hidden>*</span></label>
+            <JalaliDateSelect id="birth_date" value={birth} onChange={setBirth} invalid={!!errors.birth_date} />
             {errors.birth_date ? <span className="field-error" role="alert">{errors.birth_date}</span> : null}
           </div>
 

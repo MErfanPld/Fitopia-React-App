@@ -92,7 +92,7 @@ export function AddToHomeScreen() {
       {/* Compact bottom banner */}
       {!showGuide && (
         <div
-          className="fixed inset-x-0 z-[90] flex justify-center pointer-events-none px-3"
+          className="fixed inset-x-0 z-[45] flex justify-center pointer-events-none px-3"
           style={{ bottom: "max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.5rem))" }}
         >
           <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#FF6A00]/25 bg-[rgba(18,18,22,0.96)] backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-3.5 flex items-center gap-3">

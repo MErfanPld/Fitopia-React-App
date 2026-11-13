@@ -8,11 +8,8 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useProfile } from "../context/ProfileContext";
-import { isoToPicker, pickerToIso } from "../utils/birthDate";
-import DatePicker from "react-multi-date-picker";
+import { JalaliDateSelect } from "../components/JalaliDateSelect";
 import DateObject from "react-date-object";
-import persian from "react-date-object/calendars/persian";
-import persian_fa from "react-date-object/locales/persian_fa";
 import {
   User,
   Camera,
@@ -65,7 +62,7 @@ export function ProfilePage() {
   const [messageType, setMessageType] = useState<"success" | "error" | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [birthDateValue, setBirthDateValue] = useState<DateObject | null>(null);
+  const [birthIso, setBirthIso] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
 
   const fullNameWatch = watch("full_name");
@@ -107,7 +104,7 @@ export function ProfilePage() {
 
         if (json.birth_date) {
           // API value is Gregorian ISO; the picker shows Jalali → convert (never reinterpret the string as Jalali)
-          setBirthDateValue(isoToPicker(json.birth_date));
+          setBirthIso(json.birth_date);
           setValue("birth_date", json.birth_date);
         }
       } catch (err: unknown) {
@@ -311,24 +308,8 @@ export function ProfilePage() {
                   </div>
                 </div>
                 <div className="field">
-                  <label htmlFor="birth_date" className="field-label">تاریخ تولد</label>
-                  <div className="field-control !py-0">
-                    <Calendar size={18} className="text-white/60 shrink-0" aria-hidden />
-                    <DatePicker
-                      value={birthDateValue}
-                      onChange={(date: DateObject | DateObject[] | null) => {
-                        const d = Array.isArray(date) ? date[0] : date;
-                        setBirthDateValue(d || null);
-                        setValue("birth_date", pickerToIso(d));
-                      }}
-                      calendar={persian}
-                      locale={persian_fa}
-                      calendarPosition="bottom-right"
-                      inputClass="flex-1 w-full bg-transparent border-0 outline-none text-white text-sm py-3 min-w-0"
-                      containerClassName="w-full flex-1"
-                      placeholder="انتخاب تاریخ"
-                    />
-                  </div>
+                  <label id="birth_date-label" htmlFor="birth_date" className="field-label">تاریخ تولد (شمسی)</label>
+                  <JalaliDateSelect id="birth_date" value={birthIso} onChange={(iso) => { setBirthIso(iso); setValue("birth_date", iso, { shouldDirty: true }); }} />
                   <input type="hidden" {...register("birth_date")} />
                 </div>
                 <SubmitButton loading={loading} label="save" className="mt-2">ذخیره تغییرات</SubmitButton>

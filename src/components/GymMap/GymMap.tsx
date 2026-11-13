@@ -20,9 +20,10 @@ import {
   ExternalLink,
   Loader2,
   SlidersHorizontal,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { useUserLocation } from "../../hooks/useUserLocation";
-import { useNearbyGyms } from "../../hooks/useNearbyGyms";
 import { useSports } from "../../hooks/useGymAPI";
 import { useScopedGyms } from "../../hooks/useScopedGyms";
 import { parseGymScope } from "../../utils/gymScope";
@@ -75,11 +76,11 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
   // ?plan=<id> or ?access=mine → server-filtered gyms (GET /gym/?plan= | ?access=mine) instead of "nearby"
   const [searchParams, setSearchParams] = useSearchParams();
   const { scope, invalid: invalidScope } = useMemo(() => parseGymScope(searchParams), [searchParams]);
-  const nearby = useNearbyGyms(location.lat, location.lon, !scope && !invalidScope);
-  const scoped = useScopedGyms(scope);
-  const active = scope ? scoped : invalidScope ? { gyms: [] as Gym[], loading: false, error: "شناسه‌ی اشتراک نامعتبر است.", refetch: () => {} } : nearby;
+  // default: ALL gyms (not only those within the "nearby" radius), so no registered gym is missing from the map
+  const scoped = useScopedGyms(scope, !invalidScope);
+  const active = invalidScope ? { gyms: [] as Gym[], loading: false, error: "شناسه‌ی اشتراک نامعتبر است.", refetch: () => {} } : scoped;
   const { gyms, loading: gymsLoading, error: gymsError, refetch } = active;
-  const scopeLabel = scope?.kind === "plan" ? `باشگاه‌های اشتراک شماره ${scope.planId.toLocaleString("fa-IR")}` : scope?.kind === "mine" ? "باشگاه‌های قابل دسترس اشتراک شما" : invalidScope ? "اشتراک نامعتبر" : null;
+  const focusGymId = Number(searchParams.get("gym")) || null; // /gym-map?gym=<id> → open that gym
 
   // Sheet: "list" of nearby gyms, or "detail" (gym detail page in an iframe). Hidden by default.
   const [snap, setSnap] = useState<SheetSnap>("collapsed");
@@ -96,6 +97,21 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
   const [sportFilter, setSportFilter] = useState<number | null>(null);
   const [genderFilter, setGenderFilter] = useState<"all" | "women" | "men">("all");
   const [onlyOpen, setOnlyOpen] = useState(false);
+  // filters are edited as a draft and applied with «تأیید»
+  type Draft = { popular: boolean; open: boolean; gender: "all" | "women" | "men"; sport: number | null; mine: boolean };
+  const [draft, setDraft] = useState<Draft>({ popular: false, open: false, gender: "all", sport: null, mine: false });
+  const openFilters = () => {
+    setDraft({ popular: onlyPopular, open: onlyOpen, gender: genderFilter, sport: sportFilter, mine: scope?.kind === "mine" });
+    setFiltersOpen(true);
+  };
+  const applyFilters = () => {
+    setOnlyPopular(draft.popular);
+    setOnlyOpen(draft.open);
+    setGenderFilter(draft.gender);
+    setSportFilter(draft.sport);
+    if (draft.mine !== (scope?.kind === "mine")) setSearchParams(draft.mine ? { access: "mine" } : {}, { replace: true });
+    setFiltersOpen(false);
+  };
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -135,13 +151,15 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
       return normalizeFa(`${g.name ?? ""} ${g.address ?? ""}`).includes(q);
     });
   }, [gyms, query, onlyPopular, sportFilter, genderFilter, onlyOpen]);
-  const hasFilters = query.trim() !== "" || onlyPopular || sportFilter != null || genderFilter !== "all" || onlyOpen;
+  const hasFilters = query.trim() !== "" || onlyPopular || sportFilter != null || genderFilter !== "all" || onlyOpen || !!scope;
   const clearFilters = () => {
     setQuery("");
     setOnlyPopular(false);
     setSportFilter(null);
     setGenderFilter("all");
     setOnlyOpen(false);
+    if (scope) setSearchParams({}, { replace: true });
+    setFiltersOpen(false);
   };
 
   const center = useMemo(
@@ -244,7 +262,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
       container: containerRef.current,
       style: NESHAN_MAP_STYLE,
       center,
-      zoom: 14,
+      zoom: 11,
       minZoom: 4,
       maxZoom: 20,
       trackResize: true,
@@ -252,10 +270,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
       attributionControl: { compact: true },
     });
 
-    map.addControl(
-      new maplibregl.NavigationControl({ showCompass: false }),
-      "bottom-left",
-    );
+    // zoom buttons are our own (in the single control column) so they never overlap the other controls
 
     map.on("error", () => {
       // Tile hiccups after load are non-fatal; only surface failures before the first render
@@ -426,6 +441,24 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, visibleGyms.length]);
 
+  // first load: zoom out to show every gym; /gym-map?gym=<id> opens that gym instead
+  const fitted = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || fitted.current || gyms.length === 0) return;
+    fitted.current = true;
+    const target = focusGymId ? gyms.find((g) => g.id === focusGymId) : null;
+    if (target) {
+      openDetailRef.current(target);
+      return;
+    }
+    const pts = gyms.filter((g) => Number.isFinite(g.latitude) && Number.isFinite(g.longitude) && !(g.latitude === 0 && g.longitude === 0));
+    if (pts.length === 0) return;
+    const lats = pts.map((g) => g.latitude), lngs = pts.map((g) => g.longitude);
+    map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 70, maxZoom: 13, duration: 600 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReady, gyms]);
+
   // tell the page when the sheet is open so it can hide the floating bottom nav (no overlap)
   useEffect(() => {
     onSheetOpenChange?.(snap !== "collapsed");
@@ -503,7 +536,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
               <button
                 type="button"
                 className={`gym-map-btn !min-h-11 !min-w-11 !px-0 justify-center ${filtersOpen || hasFilters || scope ? "is-on" : ""}`}
-                onClick={() => setFiltersOpen((v) => !v)}
+                onClick={() => (filtersOpen ? setFiltersOpen(false) : openFilters())}
                 aria-expanded={filtersOpen}
                 aria-controls="gym-map-filter-panel"
                 aria-label="فیلترها"
@@ -513,66 +546,37 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
             </div>
 
             {filtersOpen ? (
-              <div id="gym-map-filter-panel" className="mt-2 space-y-2 rounded-xl border border-white/10 bg-black/30 p-2.5" role="group" aria-label="فیلترها">
-                <div className="flex flex-wrap gap-1.5">
-                  <button type="button" className={`gym-map-chip ${onlyPopular ? "is-on" : ""}`} aria-pressed={onlyPopular} onClick={() => setOnlyPopular((v) => !v)}>
-                    <Star size={12} aria-hidden /> محبوب‌ها
+              <div id="gym-map-filter-panel" className="mt-1.5 space-y-2 rounded-xl border border-white/10 bg-[#101014]/95 p-2" role="group" aria-label="فیلترها">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-white/80">فیلتر باشگاه‌ها</span>
+                  <button type="button" className="no-tap-min inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80" onClick={() => setFiltersOpen(false)} aria-label="بستن فیلترها">
+                    <X size={14} aria-hidden />
                   </button>
-                  <button
-                    type="button"
-                    className={`gym-map-chip ${scope?.kind === "mine" ? "is-on" : ""}`}
-                    aria-pressed={scope?.kind === "mine"}
-                    onClick={() => setSearchParams(scope?.kind === "mine" ? {} : { access: "mine" }, { replace: true })}
-                  >
-                    <MapPin size={12} aria-hidden /> قابل دسترس با اشتراک من
-                  </button>
-                  {hasFilters ? (
-                    <button type="button" className="gym-map-chip gym-map-chip--clear" onClick={clearFilters}>
-                      <X size={12} aria-hidden /> پاک کردن
-                    </button>
-                  ) : null}
                 </div>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="وضعیت و جنسیت">
-                  <button type="button" className={`gym-map-chip ${onlyOpen ? "is-on" : ""}`} aria-pressed={onlyOpen} onClick={() => setOnlyOpen((v) => !v)}>الان باز</button>
-                  {([["all", "همه"], ["women", "بانوان"], ["men", "آقایان"]] as const).map(([v, label]) => (
-                    <button key={v} type="button" className={`gym-map-chip ${genderFilter === v ? "is-on" : ""}`} aria-pressed={genderFilter === v} onClick={() => setGenderFilter(v)}>{label}</button>
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" className={`gym-map-chip ${draft.popular ? "is-on" : ""}`} aria-pressed={draft.popular} onClick={() => setDraft((d) => ({ ...d, popular: !d.popular }))}><Star size={12} aria-hidden /> محبوب‌ها</button>
+                  <button type="button" className={`gym-map-chip ${draft.open ? "is-on" : ""}`} aria-pressed={draft.open} onClick={() => setDraft((d) => ({ ...d, open: !d.open }))}>الان باز</button>
+                  <button type="button" className={`gym-map-chip ${draft.mine ? "is-on" : ""}`} aria-pressed={draft.mine} onClick={() => setDraft((d) => ({ ...d, mine: !d.mine }))}>اشتراک من</button>
+                  {([["women", "بانوان"], ["men", "آقایان"]] as const).map(([v, label]) => (
+                    <button key={v} type="button" className={`gym-map-chip ${draft.gender === v ? "is-on" : ""}`} aria-pressed={draft.gender === v} onClick={() => setDraft((d) => ({ ...d, gender: d.gender === v ? "all" : v }))}>{label}</button>
                   ))}
                 </div>
                 {sportOptions.length > 0 ? (
-                  <label className="flex items-center gap-2 text-[11px] text-white/70">
-                    رشته
-                    <select
-                      className="min-h-9 flex-1 rounded-lg border border-white/15 bg-[#141418] px-2 text-xs text-white"
-                      value={sportFilter ?? ""}
-                      onChange={(e) => setSportFilter(e.target.value ? Number(e.target.value) : null)}
-                    >
-                      <option value="">همهٔ رشته‌ها</option>
-                      {sportOptions.map((sp) => <option key={sp.id} value={sp.id}>{sp.name}</option>)}
-                    </select>
-                  </label>
+                  <div>
+                    <p className="mb-1 text-[10px] text-white/55">رشته (یکی را انتخاب کنید)</p>
+                    <div className="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5" role="radiogroup" aria-label="رشته">
+                      {sportOptions.map((sp) => (
+                        <button key={sp.id} type="button" role="radio" aria-checked={draft.sport === sp.id} className={`gym-map-chip shrink-0 ${draft.sport === sp.id ? "is-on" : ""}`} onClick={() => setDraft((d) => ({ ...d, sport: d.sport === sp.id ? null : sp.id }))}>{sp.name}</button>
+                      ))}
+                    </div>
+                  </div>
                 ) : null}
+                <div className="flex gap-1.5">
+                  <button type="button" className="no-tap-min h-9 flex-1 rounded-lg bg-[#FF6A00] text-xs font-bold text-black" onClick={applyFilters}>تأیید</button>
+                  {hasFilters ? <button type="button" className="no-tap-min h-9 rounded-lg border border-white/15 px-3 text-xs font-semibold text-white/80" onClick={clearFilters}>حذف فیلترها</button> : null}
+                </div>
               </div>
             ) : null}
-
-            {scopeLabel ? (
-              <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-[12px] font-semibold text-primary" role="status">
-                <span className="truncate">{scopeLabel}</span>
-                <button type="button" className="gym-map-link" onClick={() => setSearchParams({}, { replace: true })}>نزدیک من</button>
-              </div>
-            ) : null}
-
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-white/60" aria-live="polite">
-              <span>
-                {gymsLoading
-                  ? "جستجوی باشگاه‌ها…"
-                  : gyms.length === 0 && !gymsError
-                    ? "باشگاهی برای نمایش نیست"
-                    : hasFilters
-                      ? `${visibleGyms.length.toLocaleString("fa-IR")} از ${gyms.length.toLocaleString("fa-IR")} باشگاه`
-                      : `${gyms.length.toLocaleString("fa-IR")} باشگاه`}
-              </span>
-              {isFallback && !scope ? <span className="text-amber-200/90">موقعیت تقریبی (تهران)</span> : null}
-            </div>
 
             {locError || gymsError ? (
               <p className="mt-1 flex items-start gap-1 text-[11px] text-amber-200/90" role="status">
@@ -596,23 +600,14 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
           {locHint ? (
             <p className="gym-map-hint" role="status">{locHint}</p>
           ) : null}
-          <button
-            type="button"
-            onClick={handleLocate}
-            className="gym-map-locate"
-            disabled={missingKey}
-          >
-            <Crosshair size={16} aria-hidden />
-            موقعیت من
-          </button>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="gym-map-fab"
-            aria-label="بروزرسانی"
-          >
-            <RefreshCcw size={17} aria-hidden />
-          </button>
+          <div className="gym-map-ctrls" role="group" aria-label="کنترل‌های نقشه">
+            <button type="button" onClick={handleLocate} className="gym-map-ctrl gym-map-ctrl--primary no-tap-min" disabled={missingKey} aria-label="موقعیت من" title="موقعیت من">
+              <Crosshair size={15} aria-hidden />
+            </button>
+            <button type="button" onClick={() => mapRef.current?.zoomIn()} className="gym-map-ctrl no-tap-min" aria-label="بزرگ‌نمایی"><Plus size={15} aria-hidden /></button>
+            <button type="button" onClick={() => mapRef.current?.zoomOut()} className="gym-map-ctrl no-tap-min" aria-label="کوچک‌نمایی"><Minus size={15} aria-hidden /></button>
+            <button type="button" onClick={handleRetry} className="gym-map-ctrl no-tap-min" aria-label="بروزرسانی"><RefreshCcw size={14} aria-hidden /></button>
+          </div>
         </div>
       </div>
 
@@ -621,12 +616,12 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
           type="button"
           className="nearby-chip"
           onClick={openList}
-          aria-label="باز کردن باشگاه‌های نزدیک"
+          aria-label="باز کردن فهرست باشگاه‌ها"
         >
           <span className="nearby-chip__grip" />
           <List size={15} aria-hidden />
           <span className="nearby-chip__label">
-            باشگاه‌های نزدیک
+            باشگاه‌ها
             {!gymsLoading && gyms.length > 0
               ? ` · ${visibleGyms.length.toLocaleString("fa-IR")}`
               : ""}
@@ -640,7 +635,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
         onSnap={onSheetSnap}
         containerHeight={shellH}
         onHeightChange={setSheetPx}
-        label={mode === "detail" ? "جزئیات باشگاه" : "باشگاه‌های نزدیک"}
+        label={mode === "detail" ? "جزئیات باشگاه" : "باشگاه‌ها"}
         header={
           mode === "detail" ? (
             <>
@@ -665,7 +660,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
           ) : (
             <>
               <div className="min-w-0 flex-1 text-right">
-                <h2 className="text-sm font-extrabold text-white">باشگاه‌های نزدیک</h2>
+                <h2 className="text-sm font-extrabold text-white">باشگاه‌ها</h2>
                 <p className="text-[11px] text-white/60">
                   {gymsLoading ? "در حال بارگذاری…" : `${visibleGyms.length.toLocaleString("fa-IR")} مورد`}
                 </p>

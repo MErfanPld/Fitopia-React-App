@@ -40,7 +40,7 @@ export default function MapSheet({
   children,
 }: MapSheetProps) {
   const [dragH, setDragH] = useState<number | null>(null);
-  const start = useRef<{ y: number; h: number; moved: boolean } | null>(null);
+  const start = useRef<{ y: number; h: number; moved: boolean; onHandle: boolean } | null>(null);
 
   const restH = snapHeight(snap, containerHeight);
   const height = dragH ?? restH;
@@ -51,29 +51,38 @@ export default function MapSheet({
 
   const clampH = (h: number) => Math.max(0, Math.min(snapHeight("full", containerHeight), h));
 
-  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    start.current = { y: e.clientY, h: height, moved: false };
+  // Drag works from the handle and the header always, and from ANYWHERE on the sheet while it is half-open
+  // (at full height the body scrolls normally). Pointer capture starts only after real movement, so taps on
+  // list items / buttons keep working.
+  const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    const inChrome = !!(e.target as HTMLElement).closest(".map-sheet__handle, .map-sheet__head");
+    if (!inChrome && snap !== "half") return;
+    start.current = { y: e.clientY, h: height, moved: false, onHandle: !!(e.target as HTMLElement).closest(".map-sheet__handle") };
   };
 
-  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const s = start.current;
     if (!s) return;
     const dy = s.y - e.clientY;
-    if (Math.abs(dy) > 4) s.moved = true;
+    if (!s.moved && Math.abs(dy) > 6) {
+      s.moved = true;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
     if (s.moved) setDragH(clampH(s.h + dy));
   };
 
-  const finish = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const finish = (e: React.PointerEvent<HTMLElement>) => {
     const s = start.current;
     start.current = null;
     if (!s) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
 
     if (!s.moved) {
-      // plain tap toggles half ↔ full
-      setDragH(null);
-      onSnap(snap === "half" ? "full" : "half");
+      // plain tap on the handle toggles half ↔ full; taps elsewhere are normal clicks
+      if (s.onHandle) {
+        setDragH(null);
+        onSnap(snap === "half" ? "full" : "half");
+      }
       return;
     }
     const h = dragH ?? s.h;
@@ -101,17 +110,17 @@ export default function MapSheet({
 
   return (
     <section
-      className={`map-sheet ${dragH !== null ? "is-dragging" : ""}`}
+      className={`map-sheet ${dragH !== null ? "is-dragging" : ""} ${snap === "half" ? "is-half" : ""}`}
       style={{ height }}
       aria-label={label}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={finish}
+      onPointerCancel={finish}
     >
       <button
         type="button"
         className="map-sheet__handle"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finish}
-        onPointerCancel={finish}
         onKeyDown={onKeyDown}
         aria-label="تغییر اندازه منو؛ بکشید یا ضربه بزنید"
       >

@@ -10,14 +10,14 @@ import { isEmbedded } from "../utils/embed";
 import {
   ArrowRight, Share2, MapPin, Clock, Star, Phone, Globe, Instagram,
   MessageCircle, Users, AlertCircle, ChevronLeft, ChevronRight, Check, Lock,
-  Building2, RefreshCw, Navigation, Dumbbell, Send, Play, X, Copy, Link2,
+  Building2, RefreshCw, Navigation, Dumbbell, Send, Play, X, Copy, Link2, ChevronDown,
 } from "lucide-react";
 import type { Gym, Sport } from "../hooks/useGymAPI";
 import { BottomNavigation } from "../components/BottomNavigation";
 import { useAuth } from "../context/AuthContext";
 import { useGymAccess, dayOfWeekFa, formatTimeFa, type SportScheduleResponse } from "../hooks/useGymAccess";
 import { ACCESS_REASON_TEXT } from "../utils/accessReason";
-import { neshanPointUrl, neshanRouteUrl, validCoord } from "../utils/neshanLinks";
+import { googleMapsDirectionsUrl, neshanPointUrl, neshanRouteUrl, validCoord } from "../utils/neshanLinks";
 import { useUserLocation } from "../hooks/useUserLocation";
 import { RichText } from "../components/RichText";
 import Toast from "../components/Toast";
@@ -162,6 +162,7 @@ export function GymDetailPage() {
   const { location: userLoc, isFallback: locIsFallback } = useUserLocation();
   const [sportSchedule, setSportSchedule] = useState<SportScheduleResponse | null>(null);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [coachesLocked, setCoachesLocked] = useState(false);
   const [sportOpen, setSportOpen] = useState(false);
   const [selectedSport, setSelectedSport] = useState<{ id: number; name: string } | null>(null);
   const [sportCoaches, setSportCoaches] = useState<CoachView[] | null>(null);
@@ -170,6 +171,8 @@ export function GymDetailPage() {
   const [coachOpen, setCoachOpen] = useState(false);
   const [selectedCoach, setSelectedCoach] = useState<CoachView | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" | "warning" } | null>(null);
   const touchStartX = useRef<number | null>(null);
 
@@ -256,6 +259,7 @@ export function GymDetailPage() {
     setSportOpen(true);
     setSportLoading(true);
     setSportError(null);
+    setCoachesLocked(false);
     setScheduleError(null);
     setSportSchedule(null);
     setSportCoaches(null);
@@ -263,7 +267,14 @@ export function GymDetailPage() {
     if (coachesRes.status === "fulfilled") {
       setSportCoaches((coachesRes.value || []).map((c, i) => normalizeCoach(c as unknown as Record<string, unknown>, i)));
     } else {
-      setSportError("خطا در دریافت مربیان");
+      // the API returns 403 for sports the user's subscription does not cover — that is not an error
+      const st = (coachesRes.reason as { response?: { status?: number } })?.response?.status;
+      if (st === 403 || st === 401) {
+        setSportCoaches([]);
+        setCoachesLocked(true);
+      } else {
+        setSportError("خطا در دریافت مربیان");
+      }
     }
     if (scheduleRes.status === "fulfilled") setSportSchedule(scheduleRes.value);
     else setScheduleError("خطا در دریافت برنامه‌ی کلاس‌ها");
@@ -280,13 +291,18 @@ export function GymDetailPage() {
   /** «مسیریابی»: Neshan route (nshn.ir opens the Neshan app when installed, else the Neshan web app) */
   const openNavigation = () => {
     if (!dest) { setToast({ message: "مختصات این باشگاه ثبت نشده است.", type: "warning" }); return; }
-    // Neshan routing needs a real origin; without one Neshan opens the destination point (route from there)
-    openExternal(origin ? neshanRouteUrl(dest, origin) : neshanPointUrl(dest));
+    setNavOpen(true); // ask: Neshan or Google Maps
   };
-  /** «مشاهده روی نقشه»: Neshan point link */
+  const goNavigate = (app: "neshan" | "google") => {
+    if (!dest) return;
+    setNavOpen(false);
+    // Neshan routing needs a real origin; without one it opens the destination point (route from there)
+    openExternal(app === "neshan" ? (origin ? neshanRouteUrl(dest, origin) : neshanPointUrl(dest)) : googleMapsDirectionsUrl(dest, origin));
+  };
+  /** «مشاهده روی نقشه»: this gym on the app's own map page */
   const openMap = () => {
-    if (!dest) { setToast({ message: "مختصات این باشگاه ثبت نشده است.", type: "warning" }); return; }
-    openExternal(neshanPointUrl(dest));
+    if (!gym) return;
+    navigate(`/gym-map?gym=${gym.id}`);
   };
 
 
@@ -351,6 +367,102 @@ export function GymDetailPage() {
   const phoneHref = gym.phone ? `tel:${String(gym.phone).replace(/\s/g, "")}` : null;
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
 
+  // inline details of the opened sport (schedule · gender · access/credits · coaches)
+  const sportPanel = (
+        <div className="space-y-4">
+          {selectedSport && accessReason === "ok" ? (
+            <div role="status" className="space-y-1.5 rounded-xl border border-primary/30 bg-primary/[0.08] p-3.5 text-right">
+              <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Check size={14} className="text-primary" aria-hidden />این رشته در اشتراک فعلی شما فعال است.</p>
+              <p className="text-xs text-white/75">هزینه هر جلسه: {toPersianDigits(selectedSportInfo?.credits_per_session ?? 1)} اعتبار</p>
+              {accessInfo.credits ? <p className="text-xs text-white/75">اعتبار باقی‌مانده: {toPersianDigits(accessInfo.credits.remaining)} از {toPersianDigits(accessInfo.credits.total)}</p> : null}
+              {subscriptionInfo?.end_date ? <p className="text-xs text-white/60">انقضا: {new Date(subscriptionInfo.end_date).toLocaleDateString("fa-IR")}</p> : null}
+            </div>
+          ) : null}
+          {selectedSport && accessReason !== "ok" ? (
+            <div role="alert" className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-3.5 text-right">
+              <div className="space-y-1">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Lock size={14} className="text-amber-300" aria-hidden />{ACCESS_REASON_TEXT[accessReason].title}</p>
+                <p className="text-xs leading-relaxed text-white/65">{ACCESS_REASON_TEXT[accessReason].body}</p>
+                <p className="text-xs text-white/60">هزینه هر جلسه: {toPersianDigits(selectedSportInfo?.credits_per_session ?? 1)} اعتبار</p>
+              </div>
+              {accessReason !== "login_required" && accessInfo.gym_plans.length > 0 ? (
+                <ul className="space-y-1.5" aria-label="اشتراک‌های این باشگاه">
+                  {accessInfo.gym_plans.map((p) => (
+                    <li key={p.id}>
+                      <button type="button" onClick={() => navigate(`/subscriptions/${p.id}`, { state: { from: `/gym/${gymId}` } })} className="w-full rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-right">
+                        <span className="flex items-center justify-between gap-2 text-sm font-bold text-white"><span className="truncate">{p.name}</span><span className="shrink-0 tabular-nums text-primary">{p.price === 0 ? "رایگان" : `${toPersianDigits(p.price.toLocaleString("en-US"))} تومان`}</span></span>
+                        <span className="mt-0.5 block text-[11px] text-white/60">{toPersianDigits(p.token_count)} اعتبار · {toPersianDigits(p.duration_days)} روز · {toPersianDigits(p.gyms_count)} باشگاه</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {accessReason !== "login_required" && accessInfo.gym_plans.length === 0 ? <p className="text-xs text-white/60">فعلاً اشتراکی که این باشگاه را شامل شود وجود ندارد.</p> : null}
+              <button type="button" className="btn btn-primary min-h-11 w-full text-sm font-bold"
+                onClick={() => navigate(accessReason === "login_required" ? "/login" : `/subscriptions?gym=${gymId}`, { state: { from: `/gym/${gymId}` } })}>
+                {accessReason === "login_required" ? "ورود به حساب" : "مشاهده اشتراک‌های این باشگاه"}
+              </button>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap gap-2 justify-end">
+            {sportSchedule && SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""] ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-white/80">
+                <Users size={12} aria-hidden /> {SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""]}
+              </span>
+            ) : null}
+          </div>
+          <div>
+            <p className="mb-2 text-xs font-bold text-white/80">برنامه‌ی کلاس‌ها</p>
+            {sportLoading ? <p className="py-3 text-center text-sm text-white/60">در حال بارگذاری…</p>
+            : scheduleError ? <p className="py-3 text-center text-sm text-red-300/90">{scheduleError}</p>
+            : !sportSchedule || sportSchedule.schedules.length === 0 ? <p className="py-3 text-center text-sm text-white/60">برنامه‌ای برای این رشته ثبت نشده است</p>
+            : (
+              <ul className="space-y-1.5">
+                {sportSchedule.schedules.map((it, k) => (
+                  <li key={`${it.day_of_week}-${it.start_time}-${k}`} className="flex items-center justify-between rounded-xl border border-[var(--fx-border)] bg-white/[0.03] px-3 py-2.5 text-sm">
+                    <span className="font-semibold text-white">{it.day_name || dayOfWeekFa(it.day_of_week)}</span>
+                    <span className="tabular-nums text-white/75" dir="ltr">{toPersianDigits(formatTimeFa(it.start_time))} – {toPersianDigits(formatTimeFa(it.end_time))}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {gym.working_hours && (
+            <div className="rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3.5 text-right">
+              <p className="text-[11px] text-white/60 mb-1">ساعت فعالیت</p>
+              <p className="text-sm font-semibold text-white">{gym.working_hours}</p>
+            </div>
+          )}
+          <div>
+            <p className="mb-2 text-xs font-bold text-white/80">مربیان این رشته</p>
+            {sportLoading ? <p className="py-6 text-center text-sm text-white/60">در حال بارگذاری…</p>
+            : sportError ? <p className="py-6 text-center text-sm text-red-300/90">{sportError}</p>
+            : !sportCoaches || sportCoaches.length === 0 ? <p className="py-6 text-center text-sm text-white/60">{coachesLocked ? "فهرست مربیان این رشته بعد از تهیهٔ اشتراک نمایش داده می‌شود." : "مربی‌ای ثبت نشده است"}</p>
+            : (
+              <ul className="space-y-2">
+                {sportCoaches.map((c) => (
+                  <li key={c.id}>
+                    <button type="button" onClick={() => { setSelectedCoach(c); setCoachOpen(true); }}
+                      className="flex w-full items-center gap-3 rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3 text-right hover:bg-white/[0.06]">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.05]">
+                        {c.image ? <img src={c.image} alt="" className="h-full w-full object-cover" /> : (
+                          <div className="flex h-full w-full items-center justify-center"><Users size={18} className="text-white/60" aria-hidden /></div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-white truncate">{c.name}</p>
+                        {c.specialty && <p className="text-[11px] text-white/50 truncate">{c.specialty}</p>}
+                      </div>
+                      <ChevronLeft size={16} className="text-white/60 shrink-0" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+  );
+
   return (
     <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
       <header className={`sticky top-0 z-40 border-b border-[var(--fx-border)] bg-[#07070A]/88 backdrop-blur-md ${embedded ? "hidden" : ""}`}>
@@ -384,13 +496,15 @@ export function GymDetailPage() {
               }}
             >
               {slides.length > 0 ? (
-                <img src={slides[slideIndex]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <button type="button" onClick={() => setViewerOpen(true)} className="no-tap-min absolute inset-0 h-full w-full" aria-label="نمایش بزرگ تصویر">
+                  <img src={slides[slideIndex]} alt="" className="h-full w-full object-cover" />
+                </button>
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#1a1410] to-[#0e0e12] flex items-center justify-center">
                   <Building2 className="h-12 w-12 text-white/20" aria-hidden />
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07070A] via-[#07070A]/35 to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07070A] via-[#07070A]/35 to-transparent" />
               <div className="absolute top-3 inset-x-3 flex items-start justify-between gap-2">
                 {gym.is_popular ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-black">
@@ -433,11 +547,11 @@ export function GymDetailPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className={`grid gap-2.5 ${embedded ? "grid-cols-1" : "grid-cols-2"}`}>
             <button type="button" onClick={openNavigation} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-bold text-black">
               <Navigation size={16} aria-hidden /> مسیریابی
             </button>
-            <button type="button" onClick={openMap} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/15">
+            <button type="button" onClick={openMap} hidden={embedded} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/15">
               <MapPin size={16} aria-hidden /> مشاهده روی نقشه
             </button>
           </div>
@@ -471,22 +585,30 @@ export function GymDetailPage() {
             {sportsList.length === 0 ? (
               <p className="text-sm text-white/60">رشته‌ای ثبت نشده است.</p>
             ) : (
-              <div className="flex flex-wrap gap-2">
+              <ul className="space-y-2">
                 {sportsList.map((sport) => {
                   const allowed = hasSportAccess(sport.id);
+                  const isOpen = sportOpen && selectedSport?.id === sport.id;
                   return (
-                    <button key={sport.id} type="button" onClick={() => openSport(sport)}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold ${
-                        allowed ? "border-primary/40 bg-primary/12 text-primary" : "border-white/10 bg-white/[0.04] text-white/70"
-                      }`}>
-                      {allowed ? <Check size={13} aria-hidden /> : <Lock size={12} className="opacity-70" aria-hidden />}
-                      {sport.name}
-                    </button>
+                    <li key={sport.id} className={`overflow-hidden rounded-2xl border transition-colors ${isOpen ? "border-primary/40 bg-primary/[0.05]" : "border-[var(--fx-border)] bg-white/[0.03]"}`}>
+                      <button type="button" aria-expanded={isOpen} aria-controls={`sport-panel-${sport.id}`}
+                        onClick={() => (isOpen ? setSportOpen(false) : void openSport(sport))}
+                        className="flex min-h-14 w-full items-center gap-3 px-3.5 text-right">
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${allowed ? "bg-primary/15 text-primary" : "bg-white/[0.06] text-white/60"}`}>
+                          {allowed ? <Check size={16} aria-hidden /> : <Lock size={15} aria-hidden />}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold text-white">{sport.name}</span>
+                          <span className="block text-[11px] text-white/55">{allowed ? "در اشتراک شما فعال است" : "برنامه، مربی و شرایط دسترسی"}</span>
+                        </span>
+                        <ChevronDown size={18} className={`shrink-0 text-white/60 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
+                      </button>
+                      {isOpen ? <div id={`sport-panel-${sport.id}`} className="border-t border-white/[0.07] p-3.5">{sportPanel}</div> : null}
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             )}
-            <p className="mt-3 text-[11px] text-white/60">روی هر رشته بزن تا ساعت، مربی و جزئیات را ببینی.</p>
           </Card>
 
           {gym.facilities && gym.facilities.length > 0 && (
@@ -638,100 +760,6 @@ export function GymDetailPage() {
         </div>
       </main>
 
-      <BottomSheet open={sportOpen} onClose={() => setSportOpen(false)} title={selectedSport?.name || ""}>
-        <div className="space-y-4">
-          {selectedSport && accessReason === "ok" ? (
-            <div role="status" className="space-y-1.5 rounded-xl border border-primary/30 bg-primary/[0.08] p-3.5 text-right">
-              <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Check size={14} className="text-primary" aria-hidden />این رشته در اشتراک فعلی شما فعال است.</p>
-              <p className="text-xs text-white/75">هزینه هر جلسه: {toPersianDigits(selectedSportInfo?.credits_per_session ?? 1)} اعتبار</p>
-              {accessInfo.credits ? <p className="text-xs text-white/75">اعتبار باقی‌مانده: {toPersianDigits(accessInfo.credits.remaining)} از {toPersianDigits(accessInfo.credits.total)}</p> : null}
-              {subscriptionInfo?.end_date ? <p className="text-xs text-white/60">انقضا: {new Date(subscriptionInfo.end_date).toLocaleDateString("fa-IR")}</p> : null}
-            </div>
-          ) : null}
-          {selectedSport && accessReason !== "ok" ? (
-            <div role="alert" className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-3.5 text-right">
-              <div className="space-y-1">
-                <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Lock size={14} className="text-amber-300" aria-hidden />{ACCESS_REASON_TEXT[accessReason].title}</p>
-                <p className="text-xs leading-relaxed text-white/65">{ACCESS_REASON_TEXT[accessReason].body}</p>
-                <p className="text-xs text-white/60">هزینه هر جلسه: {toPersianDigits(selectedSportInfo?.credits_per_session ?? 1)} اعتبار</p>
-              </div>
-              {accessReason !== "login_required" && accessInfo.gym_plans.length > 0 ? (
-                <ul className="space-y-1.5" aria-label="اشتراک‌های این باشگاه">
-                  {accessInfo.gym_plans.map((p) => (
-                    <li key={p.id}>
-                      <button type="button" onClick={() => navigate(`/subscriptions/${p.id}`, { state: { from: `/gym/${gymId}` } })} className="w-full rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-right">
-                        <span className="flex items-center justify-between gap-2 text-sm font-bold text-white"><span className="truncate">{p.name}</span><span className="shrink-0 tabular-nums text-primary">{p.price === 0 ? "رایگان" : `${toPersianDigits(p.price.toLocaleString("en-US"))} تومان`}</span></span>
-                        <span className="mt-0.5 block text-[11px] text-white/60">{toPersianDigits(p.token_count)} اعتبار · {toPersianDigits(p.duration_days)} روز · {toPersianDigits(p.gyms_count)} باشگاه</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {accessReason !== "login_required" && accessInfo.gym_plans.length === 0 ? <p className="text-xs text-white/60">فعلاً اشتراکی که این باشگاه را شامل شود وجود ندارد.</p> : null}
-              <button type="button" className="btn btn-primary min-h-11 w-full text-sm font-bold"
-                onClick={() => navigate(accessReason === "login_required" ? "/login" : `/subscriptions?gym=${gymId}`, { state: { from: `/gym/${gymId}` } })}>
-                {accessReason === "login_required" ? "ورود به حساب" : "مشاهده اشتراک‌های این باشگاه"}
-              </button>
-            </div>
-          ) : null}
-          <div className="flex flex-wrap gap-2 justify-end">
-            {sportSchedule && SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""] ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-white/80">
-                <Users size={12} aria-hidden /> {SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""]}
-              </span>
-            ) : null}
-          </div>
-          <div>
-            <p className="mb-2 text-xs font-bold text-white/80">برنامه‌ی کلاس‌ها</p>
-            {sportLoading ? <p className="py-3 text-center text-sm text-white/60">در حال بارگذاری…</p>
-            : scheduleError ? <p className="py-3 text-center text-sm text-red-300/90">{scheduleError}</p>
-            : !sportSchedule || sportSchedule.schedules.length === 0 ? <p className="py-3 text-center text-sm text-white/60">برنامه‌ای برای این رشته ثبت نشده است</p>
-            : (
-              <ul className="space-y-1.5">
-                {sportSchedule.schedules.map((it, k) => (
-                  <li key={`${it.day_of_week}-${it.start_time}-${k}`} className="flex items-center justify-between rounded-xl border border-[var(--fx-border)] bg-white/[0.03] px-3 py-2.5 text-sm">
-                    <span className="font-semibold text-white">{it.day_name || dayOfWeekFa(it.day_of_week)}</span>
-                    <span className="tabular-nums text-white/75" dir="ltr">{toPersianDigits(formatTimeFa(it.start_time))} – {toPersianDigits(formatTimeFa(it.end_time))}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          {gym.working_hours && (
-            <div className="rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3.5 text-right">
-              <p className="text-[11px] text-white/60 mb-1">ساعت فعالیت</p>
-              <p className="text-sm font-semibold text-white">{gym.working_hours}</p>
-            </div>
-          )}
-          <div>
-            <p className="mb-2 text-xs font-bold text-white/80">مربیان این رشته</p>
-            {sportLoading ? <p className="py-6 text-center text-sm text-white/60">در حال بارگذاری…</p>
-            : sportError ? <p className="py-6 text-center text-sm text-red-300/90">{sportError}</p>
-            : !sportCoaches || sportCoaches.length === 0 ? <p className="py-6 text-center text-sm text-white/60">مربی‌ای ثبت نشده است</p>
-            : (
-              <ul className="space-y-2">
-                {sportCoaches.map((c) => (
-                  <li key={c.id}>
-                    <button type="button" onClick={() => { setSelectedCoach(c); setCoachOpen(true); }}
-                      className="flex w-full items-center gap-3 rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3 text-right hover:bg-white/[0.06]">
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.05]">
-                        {c.image ? <img src={c.image} alt="" className="h-full w-full object-cover" /> : (
-                          <div className="flex h-full w-full items-center justify-center"><Users size={18} className="text-white/60" aria-hidden /></div>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-white truncate">{c.name}</p>
-                        {c.specialty && <p className="text-[11px] text-white/50 truncate">{c.specialty}</p>}
-                      </div>
-                      <ChevronLeft size={16} className="text-white/60 shrink-0" aria-hidden />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      </BottomSheet>
 
       <BottomSheet open={coachOpen} onClose={() => setCoachOpen(false)} title="پروفایل مربی" z={70}>
         {selectedCoach && (
@@ -790,6 +818,35 @@ export function GymDetailPage() {
       </BottomSheet>
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      <BottomSheet open={navOpen} onClose={() => setNavOpen(false)} title="مسیریابی با کدام برنامه؟">
+        <div className="grid grid-cols-1 gap-2.5">
+          <button type="button" onClick={() => goNavigate("neshan")} className="btn btn-primary min-h-12 text-sm font-bold">نشان</button>
+          <button type="button" onClick={() => goNavigate("google")} className="min-h-12 rounded-xl border border-white/15 bg-white/[0.06] text-sm font-semibold text-white">Google Maps</button>
+        </div>
+      </BottomSheet>
+
+      {viewerOpen && slides.length > 0 ? (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/95" role="dialog" aria-modal="true" aria-label="تصاویر باشگاه"
+          onTouchStart={(e) => { touchStartX.current = e.changedTouches[0]?.clientX ?? null; }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current == null) return;
+            const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+            touchStartX.current = null;
+            if (Math.abs(dx) < 40) return;
+            if (dx > 0) prevSlide(); else nextSlide();
+          }}>
+          <img src={slides[slideIndex]} alt="" className="max-h-full max-w-full object-contain" />
+          <button type="button" onClick={() => setViewerOpen(false)} className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white" aria-label="بستن"><X size={20} aria-hidden /></button>
+          {slides.length > 1 ? (
+            <>
+              <button type="button" onClick={prevSlide} className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white" aria-label="تصویر قبلی"><ChevronRight size={20} aria-hidden /></button>
+              <button type="button" onClick={nextSlide} className="absolute left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white" aria-label="تصویر بعدی"><ChevronLeft size={20} aria-hidden /></button>
+              <span className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white">{toPersianDigits(slideIndex + 1)} / {toPersianDigits(slides.length)}</span>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
       {!embedded ? <BottomNavigation /> : null}
     </div>
   );
