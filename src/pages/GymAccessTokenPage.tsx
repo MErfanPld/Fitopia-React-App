@@ -83,6 +83,22 @@ function formatCountdown(ms: number): string {
   return toFaDigits(txt);
 }
 
+/** «شنبه ۲۰ آبان ۱۴۰۵ · ساعت ۱۸:۳۰» — the moment it was used, else when it was issued */
+function historyWhen(t: { used_at?: string | null; issued_at: string }): string {
+  const d = new Date(t.used_at || t.issued_at);
+  if (Number.isNaN(d.getTime())) return "—";
+  const date = d.toLocaleDateString("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const time = d.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+  return `${date} · ساعت ${time}`;
+}
+
+function historyKind(status: string): string {
+  if (status === "used") return "ورود تأییدشده — یک اعتبار از اشتراک کم شد";
+  if (status === "expired") return "کد استفاده نشد و منقضی شد — اعتباری کم نشد";
+  if (status === "active") return "کد صادرشده، در انتظار تأیید باشگاه";
+  return "درخواست اعتبار ورود";
+}
+
 function statusMeta(status: string) {
   switch (status) {
     case "active":
@@ -373,7 +389,7 @@ export function GymAccessTokenPage() {
     <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
       <Header />
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
-        <div className="mx-auto w-full max-w-md sm:max-w-lg md:max-w-xl flex flex-col gap-4">
+        <div className="mx-auto w-full max-w-md sm:max-w-lg md:max-w-xl flex flex-col gap-6 sm:gap-7">
           <div className="flex items-center gap-3 pt-1">
             <button type="button" onClick={() => navigate(-1)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] transition-colors" aria-label="بازگشت">
               <ArrowRight size={20} aria-hidden />
@@ -576,18 +592,27 @@ export function GymAccessTokenPage() {
 
           {!loading && pastTokens.length > 0 ? (
             <section className="space-y-3">
-              <h3 className="text-sm font-bold text-white px-0.5">اعتبارهای قبلی</h3>
-              <ul className="space-y-2">
+              <h3 className="text-sm font-bold text-white px-0.5">سوابق اعتبار ورود</h3>
+              <ul className="space-y-2.5">
                 {pastTokens.map((t) => {
                   const meta = statusMeta(t.status);
                   const StatusIcon = meta.Icon;
                   return (
-                    <li key={t.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3.5 py-3">
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${meta.className}`}>
-                        <StatusIcon size={11} aria-hidden />
-                        {meta.label}
-                      </span>
-                      <code className="flex-1 min-w-0 truncate text-xs font-mono text-white/55 text-left" dir="ltr">{t.token_code}</code>
+                    <li key={t.id} className="rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-1 text-right">
+                          <p className="flex items-center gap-1.5 truncate text-sm font-bold text-white">
+                            <Building2 size={14} className="shrink-0 text-primary" aria-hidden />
+                            {t.gym_name || (t.is_universal || t.gym == null ? "همهٔ باشگاه‌های اشتراک" : "باشگاه")}
+                          </p>
+                          <p className="text-xs text-white/60">{historyWhen(t)}</p>
+                          <p className="text-[11px] text-white/45">{historyKind(t.status)}</p>
+                        </div>
+                        <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${meta.className}`}>
+                          <StatusIcon size={11} aria-hidden />
+                          {meta.label}
+                        </span>
+                      </div>
                     </li>
                   );
                 })}

@@ -1,6 +1,6 @@
 /**
  * Fitopia navigation
- * Order: خانه → باشگاه‌ها → اعتبار → نقشه → پروفایل
+ * Order: خانه → باشگاه‌ها → اعتبار → نقشه → اشتراک‌ها
  * Mobile: floating pill, اعتبار raised center
  * Desktop: thin 68px icon rail (RTL)
  */
@@ -62,11 +62,12 @@ const primaryNav: NavItem[] = [
     match: (p) => p.startsWith("/gym-map"),
   },
   {
-    id: "profile",
-    to: "/profile",
-    label: "پروفایل",
-    icon: UserRound,
-    match: (p) => p === "/profile" || p.startsWith("/profile/"),
+    // پروفایل از منوی عکس بالای صفحه در دسترس است؛ این جایگاه به اشتراک‌ها می‌رود
+    id: "subscriptions",
+    to: "/subscriptions",
+    label: "اشتراک‌ها",
+    icon: CreditCard,
+    match: (p) => p.startsWith("/subscriptions"),
   },
 ];
 
@@ -80,11 +81,11 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
   return (
     <nav
       className="fixed inset-x-0 z-50 flex justify-center pointer-events-none md:hidden"
-      style={{ bottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}
+      style={{ bottom: "calc(max(12px, env(safe-area-inset-bottom, 0px)) + 6px)" }}
       aria-label="منوی اصلی"
     >
       <div
-        className={`pointer-events-auto relative flex items-end justify-between w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] px-1.5 pb-1.5 rounded-full border shadow-[0_10px_32px_rgba(0,0,0,0.45)] ${
+        className={`pointer-events-auto relative flex items-center justify-between w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] px-1.5 rounded-full border shadow-[0_10px_32px_rgba(0,0,0,0.45)] ${
           glass
             ? "border-white/[0.16] bg-[rgba(24,24,30,0.38)] backdrop-blur-xl backdrop-saturate-150"
             : "border-[var(--fx-border)] bg-[rgba(18,18,22,0.94)] backdrop-blur-md"
@@ -102,22 +103,20 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
                 role="listitem"
                 aria-label={label}
                 aria-current={current ? "page" : undefined}
-                className="relative flex flex-1 items-center justify-center min-h-12 min-w-0 no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/70 rounded-full"
+                className="relative flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/70 rounded-full py-1"
               >
                 <span
-                  className={`flex items-center justify-center rounded-full transition-all duration-200 ease-out motion-reduce:transition-none ${
+                  className={`flex items-center justify-center rounded-full transition-all duration-200 ease-out motion-reduce:transition-none -mt-5 ${
                     current
-                      ? "h-[3.35rem] w-[3.35rem] -translate-y-3.5 bg-[#FF6A00] text-white shadow-[0_6px_16px_rgba(255,106,0,0.28)]"
-                      : "h-11 w-11 -translate-y-2 bg-[#FF6A00]/90 text-white/95 shadow-[0_4px_12px_rgba(255,106,0,0.2)] active:scale-95"
+                      ? "h-12 w-12 bg-[#FF6A00] text-white shadow-[0_6px_16px_rgba(255,106,0,0.32)]"
+                      : "h-11 w-11 bg-[#FF6A00]/90 text-white/95 shadow-[0_4px_12px_rgba(255,106,0,0.22)] active:scale-95"
                   }`}
                 >
-                  <Icon
-                    size={current ? 24 : 22}
-                    strokeWidth={current ? 2.15 : 1.9}
-                    aria-hidden
-                  />
+                  <Icon size={current ? 23 : 21} strokeWidth={current ? 2.15 : 1.9} aria-hidden />
                 </span>
-                <span className="sr-only">{label}</span>
+                <span className={`text-[11px] font-semibold leading-none tracking-tight ${current ? "text-[#FF6A00]" : "text-[#9B97A2]"}`}>
+                  {label}
+                </span>
               </Link>
             );
           }

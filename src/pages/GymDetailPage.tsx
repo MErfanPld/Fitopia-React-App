@@ -7,6 +7,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { API_BASE_URL, API_ORIGIN, mediaUrl } from "../config";
 import apiService from "../services/api";
 import { isEmbedded } from "../utils/embed";
+import { SHEET_MSG, isSheetMessage, swipeIntent, type SheetSnapMsg } from "../utils/sheetBridge";
 import {
   ArrowRight, Share2, MapPin, Clock, Star, Phone, Globe, Instagram,
   MessageCircle, Users, AlertCircle, ChevronLeft, ChevronRight, Check, Lock,
@@ -176,6 +177,46 @@ export function GymDetailPage() {
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" | "warning" } | null>(null);
   const touchStartX = useRef<number | null>(null);
 
+  // Inside the map's bottom sheet: report swipes to the parent so the whole sheet follows the gesture
+  useEffect(() => {
+    if (!isEmbedded()) return;
+    let snap: SheetSnapMsg = "half";
+    let startY: number | null = null;
+    let sent = false;
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || !isSheetMessage(e.data) || !e.data.snap) return;
+      snap = e.data.snap;
+    };
+    const send = (request: "expand" | "shrink") => {
+      window.parent.postMessage({ type: SHEET_MSG, request }, window.location.origin);
+      snap = request === "expand" ? "full" : "half";
+    };
+    const onStart = (e: TouchEvent) => { startY = e.touches[0]?.clientY ?? null; sent = false; };
+    const onMove = (e: TouchEvent) => {
+      if (startY == null || sent) return;
+      const dy = startY - (e.touches[0]?.clientY ?? startY);
+      const intent = swipeIntent(dy, snap, window.scrollY || document.documentElement.scrollTop);
+      if (intent) { sent = true; send(intent); }
+    };
+    const onEnd = () => { startY = null; };
+    const onWheel = (e: WheelEvent) => {
+      const intent = swipeIntent(e.deltaY, snap, window.scrollY || document.documentElement.scrollTop, 10);
+      if (intent) send(intent);
+    };
+    window.addEventListener("message", onMsg);
+    window.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: true });
+    window.addEventListener("touchend", onEnd, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      window.removeEventListener("message", onMsg);
+      window.removeEventListener("touchstart", onStart);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onEnd);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, []);
+
   const loadGym = async () => {
     if (!gymId) return;
     try {
@@ -263,8 +304,17 @@ export function GymDetailPage() {
     setScheduleError(null);
     setSportSchedule(null);
     setSportCoaches(null);
-    const [coachesRes, scheduleRes] = await Promise.allSettled([fetchCoaches(sport.id), fetchSchedule(sport.id)]);
-    if (coachesRes.status === "fulfilled") {
+    // coaches are only served to users whose subscription covers this gym (API returns 403 otherwise);
+    // don't request what we know will be refused
+    const canSeeCoaches = isAuthenticated && hasSportAccess(sport.id);
+    const [coachesRes, scheduleRes] = await Promise.allSettled([
+      canSeeCoaches ? fetchCoaches(sport.id) : Promise.resolve(null),
+      fetchSchedule(sport.id),
+    ]);
+    if (coachesRes.status === "fulfilled" && coachesRes.value === null) {
+      setSportCoaches([]);
+      setCoachesLocked(true);
+    } else if (coachesRes.status === "fulfilled") {
       setSportCoaches((coachesRes.value || []).map((c, i) => normalizeCoach(c as unknown as Record<string, unknown>, i)));
     } else {
       // the API returns 403 for sports the user's subscription does not cover — that is not an error
@@ -363,6 +413,7 @@ export function GymDetailPage() {
   }
 
   const embedded = isEmbedded();
+
   const phoneDisplay = gym.phone ? toPersianDigits(gym.phone) : null;
   const phoneHref = gym.phone ? `tel:${String(gym.phone).replace(/\s/g, "")}` : null;
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";

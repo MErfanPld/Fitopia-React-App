@@ -27,6 +27,7 @@ import { useUserLocation } from "../../hooks/useUserLocation";
 import { useSports } from "../../hooks/useGymAPI";
 import { useScopedGyms } from "../../hooks/useScopedGyms";
 import { parseGymScope } from "../../utils/gymScope";
+import { SHEET_MSG, isSheetMessage } from "../../utils/sheetBridge";
 import type { Gym } from "../../types/gym";
 import { NESHAN_API_KEY, NESHAN_MAP_STYLE } from "../../config";
 import GymListView from "./GymListView";
@@ -277,6 +278,26 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
       if (!map.loaded()) setMapError("بارگذاری نقشه با خطا مواجه شد.");
     });
 
+    // Neshan's style references an "arrow" icon (one-way street markers) that is not in its sprite.
+    // Provide a small arrow so the layer renders instead of logging "Image could not be loaded".
+    map.on("styleimagemissing", (e: { id: string }) => {
+      if (map.hasImage(e.id)) return;
+      if (e.id !== "arrow") return;
+      const size = 16;
+      const data = new Uint8Array(size * size * 4);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          // right-pointing chevron, 2px thick, grey
+          const dy = Math.abs(y - size / 2);
+          const onChevron = x >= 4 + dy && x <= 6 + dy && dy <= 6;
+          if (!onChevron) continue;
+          const i = (y * size + x) * 4;
+          data[i] = 150; data[i + 1] = 150; data[i + 2] = 160; data[i + 3] = 220;
+        }
+      }
+      map.addImage(e.id, { width: size, height: size, data });
+    });
+
     map.on("load", () => {
       setMapReady(true);
       setMapError(null);
@@ -458,6 +479,23 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
     map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 70, maxZoom: 13, duration: 600 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady, gyms]);
+
+  // bottom sheet ⇄ gym-detail iframe: swipes inside the details resize the whole sheet (see utils/sheetBridge)
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const postSnapToFrame = useCallback(() => {
+    const w = frameRef.current?.contentWindow;
+    if (w && (snap === "half" || snap === "full")) w.postMessage({ type: SHEET_MSG, snap }, window.location.origin);
+  }, [snap]);
+  useEffect(() => { postSnapToFrame(); }, [postSnapToFrame]);
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== frameRef.current?.contentWindow) return;
+      if (!isSheetMessage(e.data) || !e.data.request) return;
+      setSnap(e.data.request === "expand" ? "full" : "half");
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
 
   // tell the page when the sheet is open so it can hide the floating bottom nav (no overlap)
   useEffect(() => {
@@ -683,9 +721,10 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
             <iframe
               key={selectedId}
               title={selectedGym ? `جزئیات ${selectedGym.name}` : "جزئیات باشگاه"}
+              ref={frameRef}
               src={`/gym/${selectedId}?embed=1`}
               className="map-sheet__frame"
-              onLoad={() => setFrameLoaded(true)}
+              onLoad={() => { setFrameLoaded(true); postSnapToFrame(); }}
             />
           </div>
         ) : (

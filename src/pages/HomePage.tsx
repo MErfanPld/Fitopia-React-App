@@ -32,7 +32,7 @@ export function HomePage() {
       <Header showGreeting />
 
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 sm:gap-6 lg:max-w-4xl xl:max-w-5xl">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 sm:gap-10 lg:max-w-4xl xl:max-w-5xl">
           <HomeSearch />
           {/* Actions ABOVE slider */}
           <QuickActions />

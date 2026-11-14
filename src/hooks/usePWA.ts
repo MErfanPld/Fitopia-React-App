@@ -21,10 +21,46 @@ export interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+// ── One shared install-prompt store (several components use this hook; listening once avoids duplicate
+// preventDefault calls). We only defer the browser's own install banner when OUR install UI can actually
+// be shown; otherwise the event is left alone so the browser can show its native banner.
+const A2HS_DISMISS_KEY = "fitopia_a2hs_dismissed";
+const A2HS_DISMISS_DAYS = 7;
+
+function customInstallUiSuppressed(): boolean {
+  try {
+    if (window.self !== window.top) return true; // map gym-detail iframe
+  } catch {
+    return true;
+  }
+  try {
+    const ts = Number(localStorage.getItem(A2HS_DISMISS_KEY));
+    return Number.isFinite(ts) && ts > 0 && Date.now() - ts < A2HS_DISMISS_DAYS * 86_400_000;
+  } catch {
+    return false;
+  }
+}
+
+let sharedPrompt: BeforeInstallPromptEvent | null = null;
+const promptListeners = new Set<(e: BeforeInstallPromptEvent | null) => void>();
+const setSharedPrompt = (e: BeforeInstallPromptEvent | null) => {
+  sharedPrompt = e;
+  promptListeners.forEach((l) => l(e));
+};
+
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e: Event) => {
+    if (customInstallUiSuppressed()) return; // let the browser handle it natively
+    e.preventDefault(); // defer: shown later from our own «نصب» button via prompt()
+    setSharedPrompt(e as BeforeInstallPromptEvent);
+  });
+  window.addEventListener("appinstalled", () => setSharedPrompt(null));
+}
+
 export function usePWA() {
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstallable, setIsInstallable] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(sharedPrompt);
+  const [isInstallable, setIsInstallable] = useState(!!sharedPrompt);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null);
 
@@ -36,15 +72,12 @@ export function usePWA() {
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 
-    // 2. Installation Prompt Events
-    const handleBeforeInstallPrompt = (e: Event) => {
-      // Prevent browser default installer menu banner
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setIsInstallable(true);
+    // 2. Installation prompt (shared store above)
+    const onPrompt = (e: BeforeInstallPromptEvent | null) => {
+      setDeferredPrompt(e);
+      setIsInstallable(!!e);
     };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    promptListeners.add(onPrompt);
 
     // If app is already running in standalone display mode (installed)
     if (window.matchMedia("(display-mode: standalone)").matches) {
@@ -90,7 +123,7 @@ export function usePWA() {
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      promptListeners.delete(onPrompt);
     };
   }, []);
 
@@ -102,15 +135,9 @@ export function usePWA() {
     await deferredPrompt.prompt();
     const choiceResult = await deferredPrompt.userChoice;
     
-    if (choiceResult.outcome === "accepted") {
-      console.log("User accepted the FITOPIA installer prompt");
-      setIsInstallable(false);
-      setDeferredPrompt(null);
-      return true;
-    } else {
-      console.log("User dismissed the FITOPIA installer prompt");
-      return false;
-    }
+    // a prompt event can be used only once
+    setSharedPrompt(null);
+    return choiceResult.outcome === "accepted";
   };
 
   // Perform Service Worker Update
