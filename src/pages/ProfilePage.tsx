@@ -324,6 +324,10 @@ export function ProfilePage() {
                 </button>
               </section>
 
+              <button type="button" onClick={() => navigate("/my-programs")} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 text-sm font-bold text-primary">
+                برنامه‌های تمرینی و غذایی من
+              </button>
+
               <section className="grid grid-cols-2 gap-2.5" aria-label="پشتیبانی و اطلاعات">
                 <button type="button" onClick={() => navigate("/support")} className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 text-sm font-bold text-primary">
                   ارسال تیکت به پشتیبانی
