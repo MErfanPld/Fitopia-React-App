@@ -28,6 +28,10 @@ const PlanDetailPage = lazy(() => import("./pages/PlanDetailPage").then((module)
 const PaymentResultPage = lazy(() => import("./pages/PaymentResultPage").then((module) => ({ default: module.PaymentResultPage })));
 const PaymentTestPage = lazy(() => import("./pages/PaymentTestPage").then((module) => ({ default: module.PaymentTestPage })));
 const MyProgramsPage = lazy(() => import("./pages/MyProgramsPage").then((module) => ({ default: module.MyProgramsPage })));
+const CoachesPage = lazy(() => import("./pages/CoachesPage").then((module) => ({ default: module.CoachesPage })));
+const CoachProfilePage = lazy(() => import("./pages/CoachProfilePage").then((module) => ({ default: module.CoachProfilePage })));
+const MyCoachPage = lazy(() => import("./pages/MyCoachPage").then((module) => ({ default: module.MyCoachPage })));
+const CoachChatPage = lazy(() => import("./pages/CoachChatPage").then((module) => ({ default: module.CoachChatPage })));
 const SupportPage = lazy(() => import("./pages/SupportPage").then((module) => ({ default: module.SupportPage })));
 const InfoPage = lazy(() => import("./pages/InfoPage").then((module) => ({ default: module.InfoPage })));
 const TokensPage = lazy(() => import("./pages/TokensPage").then((module) => ({ default: module.TokensPage })));
@@ -58,6 +62,10 @@ function AppContent() {
         <Route path="/contact" element={<InfoPage page="contact" />} />
         <Route path="/terms" element={<InfoPage page="terms" />} />
         <Route path="/my-programs" element={<ProtectedRoute><MyProgramsPage /></ProtectedRoute>} />
+        <Route path="/coaches" element={<ProtectedRoute><CoachesPage /></ProtectedRoute>} />
+        <Route path="/coaches/:handle" element={<ProtectedRoute><CoachProfilePage /></ProtectedRoute>} />
+        <Route path="/my-coach" element={<ProtectedRoute><MyCoachPage /></ProtectedRoute>} />
+        <Route path="/my-coach/chat/:linkId" element={<ProtectedRoute><CoachChatPage /></ProtectedRoute>} />
         <Route path="/support" element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/home" element={

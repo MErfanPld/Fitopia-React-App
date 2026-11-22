@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, User, LogOut, CreditCard, MessageSquare, Info, Phone, Dumbbell } from "lucide-react";
+import { Menu, User, LogOut, CreditCard, MessageSquare, Info, Phone, Dumbbell, UserRound, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { mediaUrl } from "../config";
@@ -177,7 +177,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
                     <CreditCard size={16} aria-hidden />
                     اشتراک من
                   </button>
-                  {([["/my-programs", "برنامه‌های من", Dumbbell], ["/support", "تیکت پشتیبانی", MessageSquare], ["/about", "درباره ما", Info], ["/contact", "تماس با ما", Phone]] as const).map(([to, label, Icon]) => (
+                  {([["/my-coach", "مربی من", UserRound], ["/coaches", "مربیان", Users], ["/my-programs", "برنامه‌های من", Dumbbell], ["/support", "تیکت پشتیبانی", MessageSquare], ["/about", "درباره ما", Info], ["/contact", "تماس با ما", Phone]] as const).map(([to, label, Icon]) => (
                     <button
                       key={to}
                       type="button"

@@ -406,3 +406,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   [class*="animate-[fadeIn"] { animation: none !important; }
 }
+
+/* ---------- Iranian bank card (coaching payments) ---------- */
+.bank-card { position:relative; aspect-ratio: 1.586; width:100%; max-width: 380px; border-radius: 18px; padding: 18px 20px; display:flex; flex-direction:column; justify-content:space-between;
+  box-shadow: 0 18px 36px -18px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.25); overflow:hidden; isolation:isolate; }
+.bank-card::before { content:""; position:absolute; inset:-30% -10% auto auto; width:70%; height:120%; border-radius:50%; background: rgba(255,255,255,.08); z-index:-1; }
+.bank-card::after { content:""; position:absolute; inset:auto auto -40% -20%; width:80%; height:90%; border-radius:50%; background: rgba(0,0,0,.12); z-index:-1; }
+.bank-card .chip { width:38px; height:28px; border-radius:6px; background: linear-gradient(135deg,#f6dd8f,#c9a34a); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.bank-card-number { font-size: clamp(1.05rem, 5vw, 1.35rem); font-weight:700; letter-spacing:.08em; text-shadow: 0 1px 2px rgba(0,0,0,.3); font-variant-numeric: tabular-nums; }
+.bank-card.compact { max-width: 320px; padding: 14px 16px; border-radius: 14px; }
+.bank-card.compact .bank-card-number { font-size: 1.05rem; }
+.ex-frames { position:relative; width:100%; aspect-ratio:4/3; border-radius:14px; overflow:hidden; background:#e9e9ec; }
+.ex-frames img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition: opacity .35s ease; }
