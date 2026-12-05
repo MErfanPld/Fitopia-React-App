@@ -23,7 +23,6 @@ function clearScrollLock() {
 }
 
 type HeaderProps = {
-  /** Only Home shows greeting + user name block */
   showGreeting?: boolean;
 };
 
@@ -33,7 +32,6 @@ export function Header({ showGreeting = false }: HeaderProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const retried = useRef(false);
   const avatarSrc = !imgFailed ? mediaUrl(profile?.avatar ?? null) : null;
-  // signed private URLs expire (≈1h): refetch the profile once for a fresh URL before falling back to the icon
   const onAvatarError = () => {
     if (!retried.current) {
       retried.current = true;
@@ -106,16 +104,22 @@ export function Header({ showGreeting = false }: HeaderProps) {
     <>
       <header className="relative z-40 w-full">
         <div className="home-shell home-pad pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
-          <div
-            className={`flex gap-3 ${
-              showGreeting ? "items-start" : "items-center justify-between"
-            }`}
-          >
+          <div className="flex items-center gap-3">
+            {/* Brand mark — visual start in RTL screenshots is opposite of avatar */}
+            <button
+              type="button"
+              onClick={() => navigate("/home")}
+              className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(145deg,#FFB35C,#FF8A24)] text-[#0B0C0E] text-lg font-black shadow-[0_6px_16px_rgba(255,138,36,0.28)]"
+              aria-label="خانه"
+            >
+              f
+            </button>
+
             <button
               ref={menuBtnRef}
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden min-w-11 min-h-11 inline-flex items-center justify-center rounded-2xl bg-white/[0.04] border border-white/8 hover:bg-white/[0.07] transition-colors"
+              className="sm:hidden min-w-11 min-h-11 inline-flex items-center justify-center rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] transition-colors"
               aria-label="باز کردن منو"
               aria-expanded={sidebarOpen}
             >
@@ -124,14 +128,11 @@ export function Header({ showGreeting = false }: HeaderProps) {
 
             {showGreeting ? (
               <div className="flex-1 min-w-0 text-right">
-                <p className="text-xs font-medium text-white/60">
-                  {greetingByHour()}
+                <p className="text-xs font-medium text-[var(--fx-text-3)]">
+                  {greetingByHour()}، {name.split(" ")[0]}
                 </p>
-                <h1 className="mt-0.5 text-[clamp(1.05rem,4.5vw,1.35rem)] font-extrabold text-white truncate leading-tight tracking-tight">
-                  {name}
-                </h1>
-                <p className="mt-0.5 text-[11px] text-white/60 leading-relaxed line-clamp-1">
-                  باشگاه‌ها و فعالیت‌های نزدیکت
+                <p className="mt-0.5 text-[11px] text-[var(--fx-text-3)] leading-relaxed line-clamp-1">
+                  باشگاه و فعالیت بعدی‌ات را پیدا کن
                 </p>
               </div>
             ) : (
@@ -142,7 +143,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-primary-container/25 to-white/5 border border-primary-container/40 inline-flex items-center justify-center p-0 hover:border-primary-container/70 transition-colors"
+                className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-[#FF8A24]/25 to-white/5 border border-[#FF8A24]/40 inline-flex items-center justify-center p-0 hover:border-[#FF8A24]/70 transition-colors"
                 aria-label="منوی کاربر"
                 aria-expanded={open}
                 aria-haspopup="menu"
@@ -150,14 +151,14 @@ export function Header({ showGreeting = false }: HeaderProps) {
                 {avatarSrc ? (
                   <img src={avatarSrc} alt="" onError={onAvatarError} className="h-full w-full object-cover" />
                 ) : (
-                  <User className="w-5 h-5 text-primary" strokeWidth={1.75} aria-hidden />
+                  <User className="w-5 h-5 text-[#FF8A24]" strokeWidth={1.75} aria-hidden />
                 )}
               </button>
 
               {open && (
                 <div
                   role="menu"
-                  className="absolute left-0 top-12 w-52 rounded-2xl border border-white/10 bg-[var(--fx-surface-2)] elevation-3 overflow-hidden z-50"
+                  className="absolute left-0 top-12 w-52 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] elevation-3 overflow-hidden z-50"
                 >
                   <button
                     type="button"
