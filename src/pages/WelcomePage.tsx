@@ -4,8 +4,6 @@
 
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Dumbbell } from "lucide-react";
-import { ShaderBackground } from "../components/ShaderBackground";
 import { useAuth } from "../context/AuthContext";
 
 export function WelcomePage() {
@@ -20,34 +18,37 @@ export function WelcomePage() {
 
   if (isLoading || isAuthenticated) {
     return (
-      <div className="fixed inset-0 bg-[#07070A] z-50 flex flex-col justify-center items-center select-none">
+      <div className="fixed inset-0 bg-[var(--fx-bg)] z-50 flex flex-col justify-center items-center select-none">
         <div className="relative w-16 h-16 flex items-center justify-center">
-          <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl animate-pulse" />
-          <div className="w-12 h-12 rounded-full border-t-2 border-r-2 border-primary animate-spin" />
+          <div className="absolute inset-0 bg-[#FF8A24]/20 rounded-full blur-xl animate-pulse" />
+          <div className="w-12 h-12 rounded-full border-t-2 border-r-2 border-[#FF8A24] animate-spin" />
         </div>
       </div>
     );
   }
 
   return (
-    <>
-      <ShaderBackground />
+    <div className="relative min-h-dvh bg-[var(--fx-bg)]">
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_30%_20%,_rgba(255,138,36,0.16),_transparent_55%)]"
+      />
 
       <div className="relative z-10 min-h-dvh flex flex-col items-center justify-center px-5 py-10">
         <div className="w-full max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-container/15 border border-primary-container/30 elevation-brand">
-            <Dumbbell className="text-primary-container" size={28} aria-hidden />
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-[linear-gradient(145deg,#FFB35C,#FF8A24,#FF6A00)] text-[#0B0C0E] text-2xl font-black shadow-[0_12px_32px_rgba(255,138,36,0.35)]">
+            f
           </div>
 
-          <p className="text-primary font-black text-2xl tracking-tight font-vazir">
+          <p className="text-[#FF8A24] font-black text-2xl tracking-tight font-vazir">
             FITOPIA
           </p>
 
-          <h1 className="mt-5 text-xl sm:text-2xl font-bold text-on-surface leading-snug">
+          <h1 className="mt-5 text-xl sm:text-2xl font-bold text-[var(--fx-text)] leading-snug">
             باشگاهت، هوشمندتر از همیشه
           </h1>
 
-          <p className="mt-3 text-sm text-on-surface-variant leading-relaxed max-w-sm mx-auto">
+          <p className="mt-3 text-sm text-[var(--fx-text-2)] leading-relaxed max-w-sm mx-auto">
             اشتراک، دسترسی و پیگیری وضعیت عضویت — همه در یک اپلیکیشن.
           </p>
 
@@ -69,11 +70,11 @@ export function WelcomePage() {
             </Link>
           </div>
 
-          <p className="mt-8 text-xs text-on-surface-variant/70">
+          <p className="mt-8 text-xs text-[var(--fx-text-3)]">
             با ادامه، شرایط استفاده از فیتوپیا را می‌پذیرید.
           </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }
