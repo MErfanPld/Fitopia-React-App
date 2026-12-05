@@ -47,10 +47,9 @@ export function CategorySlider() {
   if (loading) {
     return (
       <section className="space-y-3" aria-busy="true" aria-label="فعالیت‌ها">
-        <div className="skeleton h-4 w-24 rounded ms-auto" />
-        <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-4 gap-2.5">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="skeleton h-[4.5rem] rounded-2xl" />
+            <div key={i} className="skeleton h-[4.75rem] rounded-[1.1rem]" />
           ))}
         </div>
       </section>
@@ -61,23 +60,20 @@ export function CategorySlider() {
 
   return (
     <section className="space-y-3" id="category-slider" aria-label="فعالیت‌ها">
-      <h2 className="section-title">فعالیت‌ها</h2>
-      <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
+      <div className="grid grid-cols-4 gap-2.5">
         {items.map((sport) => {
           const Icon = iconForSport(sport.name);
           return (
             <button
               key={sport.id}
               type="button"
-              onClick={() =>
-                navigate(`/gym/all?sport=${sport.id}`)
-              }
-              className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1 py-2.5 min-h-[4.5rem] active:scale-[0.97] transition-transform"
+              onClick={() => navigate(`/gym/all?sport=${sport.id}`)}
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[1.1rem] border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1 py-2.5 min-h-[4.75rem] active:scale-[0.97] transition-transform"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(255,138,36,0.12)] text-[#FF8A24]">
                 <Icon size={18} strokeWidth={1.9} aria-hidden />
               </span>
-              <span className="text-[11px] sm:text-[11px] font-semibold text-white/80 text-center leading-tight line-clamp-2 px-0.5">
+              <span className="text-[11px] font-semibold text-[var(--fx-text-2)] text-center leading-tight line-clamp-2 px-0.5">
                 {sport.name}
               </span>
             </button>
