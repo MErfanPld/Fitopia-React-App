@@ -1,7 +1,7 @@
 /**
  * Fitopia navigation
- * Order: خانه → باشگاه‌ها → اعتبار → نقشه → اشتراک‌ها
- * Mobile: floating pill, اعتبار raised center
+ * Order (RTL): خانه → باشگاه‌ها → اعتبار → نقشه → اشتراک‌ها
+ * Mobile: floating pill; خانه raised (design refs)
  * Desktop: thin 68px icon rail (RTL)
  */
 
@@ -29,13 +29,14 @@ type NavItem = {
   primary?: boolean;
 };
 
-/** خانه → باشگاه‌ها → اعتبار (center) → نقشه → پروفایل */
+/** خانه (raised) → باشگاه‌ها → اعتبار → نقشه → اشتراک‌ها */
 const primaryNav: NavItem[] = [
   {
     id: "home",
     to: "/home",
     label: "خانه",
     icon: House,
+    primary: true,
     match: (p) => p === "/home" || p.startsWith("/home/"),
   },
   {
@@ -51,7 +52,6 @@ const primaryNav: NavItem[] = [
     to: "/gym-access/tokens",
     label: "اعتبار",
     icon: Wallet,
-    primary: true,
     match: (p) => p.startsWith("/gym-access"),
   },
   {
@@ -62,7 +62,6 @@ const primaryNav: NavItem[] = [
     match: (p) => p.startsWith("/gym-map"),
   },
   {
-    // پروفایل از منوی عکس بالای صفحه در دسترس است؛ این جایگاه به اشتراک‌ها می‌رود
     id: "subscriptions",
     to: "/subscriptions",
     label: "اشتراک‌ها",
@@ -88,7 +87,7 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
         className={`pointer-events-auto relative flex items-center justify-between w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] px-1.5 rounded-full border shadow-[0_10px_32px_rgba(0,0,0,0.45)] ${
           glass
             ? "border-white/[0.16] bg-[rgba(24,24,30,0.38)] backdrop-blur-xl backdrop-saturate-150"
-            : "border-[var(--fx-border)] bg-[rgba(18,18,22,0.94)] backdrop-blur-md"
+            : "border-[var(--fx-border)] bg-[rgba(28,28,31,0.94)] backdrop-blur-md"
         }`}
         role="list"
       >
@@ -103,18 +102,18 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
                 role="listitem"
                 aria-label={label}
                 aria-current={current ? "page" : undefined}
-                className="relative flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/70 rounded-full py-1"
+                className="relative flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A24]/70 rounded-full py-1"
               >
                 <span
                   className={`flex items-center justify-center rounded-full transition-all duration-200 ease-out motion-reduce:transition-none -mt-5 ${
                     current
-                      ? "h-12 w-12 bg-[#FF6A00] text-white shadow-[0_6px_16px_rgba(255,106,0,0.32)]"
-                      : "h-11 w-11 bg-[#FF6A00]/90 text-white/95 shadow-[0_4px_12px_rgba(255,106,0,0.22)] active:scale-95"
+                      ? "h-12 w-12 bg-[#FF8A24] text-white shadow-[0_6px_16px_rgba(255,138,36,0.35)]"
+                      : "h-11 w-11 bg-[#FF8A24]/90 text-white/95 shadow-[0_4px_12px_rgba(255,138,36,0.25)] active:scale-95"
                   }`}
                 >
                   <Icon size={current ? 23 : 21} strokeWidth={current ? 2.15 : 1.9} aria-hidden />
                 </span>
-                <span className={`text-[11px] font-semibold leading-none tracking-tight ${current ? "text-[#FF6A00]" : "text-[#9B97A2]"}`}>
+                <span className={`text-[11px] font-semibold leading-none tracking-tight ${current ? "text-[#FF8A24]" : "text-[#9B97A2]"}`}>
                   {label}
                 </span>
               </Link>
@@ -128,24 +127,20 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
               role="listitem"
               aria-label={label}
               aria-current={current ? "page" : undefined}
-              className="relative flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/60 py-1"
+              className="relative flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A24]/60 py-1"
             >
               <span
                 className={`flex items-center justify-center h-9 w-9 rounded-full transition-colors duration-200 ease-out motion-reduce:transition-none ${
                   current
-                    ? "bg-[rgba(255,106,0,0.14)] text-[#FF6A00]"
+                    ? "bg-[rgba(255,138,36,0.14)] text-[#FF8A24]"
                     : "text-[#B0ACB6] active:opacity-70"
                 }`}
               >
-                <Icon
-                  size={20}
-                  strokeWidth={current ? 2.05 : 1.7}
-                  aria-hidden
-                />
+                <Icon size={20} strokeWidth={current ? 2.05 : 1.7} aria-hidden />
               </span>
               <span
                 className={`text-[11px] font-semibold leading-none tracking-tight transition-colors duration-200 ${
-                  current ? "text-[#FF6A00]" : "text-[#9B97A2]"
+                  current ? "text-[#FF8A24]" : "text-[#9B97A2]"
                 }`}
               >
                 {label}
@@ -223,8 +218,8 @@ function DesktopNavRail() {
             expanded ? "px-3 gap-2" : "justify-center"
           }`}
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(255,106,0,0.14)]">
-            <span className="text-[11px] font-black tracking-tight text-[#FF6A00]">F</span>
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(255,138,36,0.14)]">
+            <span className="text-[11px] font-black tracking-tight text-[#FF8A24]">F</span>
           </div>
           {expanded && (
             <>
@@ -261,7 +256,7 @@ function DesktopNavRail() {
           }`}
         >
           <div className={`flex flex-col gap-0.5 ${expanded ? "" : "items-center"}`}>
-            {primaryNav.slice(0, 2).map((item) => (
+            {primaryNav.map((item) => (
               <RailLink
                 key={item.id}
                 item={item}
@@ -269,50 +264,10 @@ function DesktopNavRail() {
                 expanded={expanded}
                 onTip={showTip}
                 onTipHide={hideTip}
+                emphasize={!!item.primary}
               />
             ))}
           </div>
-
-          <div className={`my-1.5 flex ${expanded ? "" : "justify-center"}`}>
-            <RailLink
-              item={primaryNav[2]}
-              pathname={location.pathname}
-              expanded={expanded}
-              onTip={showTip}
-              onTipHide={hideTip}
-              emphasize
-            />
-          </div>
-
-          <div className={`flex flex-col gap-0.5 ${expanded ? "" : "items-center"}`}>
-            {primaryNav.slice(3).map((item) => (
-              <RailLink
-                key={item.id}
-                item={item}
-                pathname={location.pathname}
-                expanded={expanded}
-                onTip={showTip}
-                onTipHide={hideTip}
-              />
-            ))}
-          </div>
-
-          {expanded && (
-            <>
-              <div className="my-2 mx-1 border-t border-[var(--fx-border)]" />
-              <Link
-                to="/subscriptions"
-                className={`flex items-center gap-2.5 rounded-xl min-h-9 px-2.5 no-underline text-[12.5px] transition-colors ${
-                  location.pathname.startsWith("/subscriptions")
-                    ? "bg-[rgba(255,106,0,0.12)] text-[#FF6A00] font-bold"
-                    : "text-[#7A7A82] hover:bg-white/[0.04] hover:text-white/80 font-semibold"
-                }`}
-              >
-                <CreditCard size={17} strokeWidth={1.8} aria-hidden />
-                اشتراک
-              </Link>
-            </>
-          )}
         </nav>
 
         <div
@@ -393,18 +348,18 @@ function RailLink({
       aria-current={active ? "page" : undefined}
       onMouseEnter={(e) => onTip(item.label, e.currentTarget)}
       onMouseLeave={onTipHide}
-      className={`relative flex items-center no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]/50 rounded-xl transition-colors duration-150 ${
+      className={`relative flex items-center no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A24]/50 rounded-xl transition-colors duration-150 ${
         expanded ? "gap-2.5 min-h-10 w-full px-2.5" : "h-10 w-10 justify-center"
       } ${
         active
-          ? "bg-[rgba(255,106,0,0.14)] text-[#FF6A00]"
+          ? "bg-[rgba(255,138,36,0.14)] text-[#FF8A24]"
           : "text-[#7A7A82] hover:bg-white/[0.04] hover:text-white/85"
       }`}
     >
       {active && (
         <span
           aria-hidden
-          className="absolute start-0 top-1/2 -translate-y-1/2 h-3.5 w-[2px] rounded-full bg-[#FF6A00]"
+          className="absolute start-0 top-1/2 -translate-y-1/2 h-3.5 w-[2px] rounded-full bg-[#FF8A24]"
         />
       )}
       <Icon
