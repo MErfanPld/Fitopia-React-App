@@ -70,14 +70,14 @@ export function NearbyGymsMap() {
     markersRef.current = [];
 
     const userEl = document.createElement("div");
-    userEl.innerHTML = `<div style="width:14px;height:14px;border-radius:50%;background:#FF6A00;border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,106,0,0.35)"></div>`;
+    userEl.innerHTML = `<div style="width:14px;height:14px;border-radius:50%;background:#FF8A24;border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,138,36,0.35)"></div>`;
     markersRef.current.push(
       new maplibregl.Marker({ element: userEl, anchor: "center" }).setLngLat(center).addTo(map),
     );
 
     for (const g of pins) {
       const el = document.createElement("div");
-      el.innerHTML = `<div style="width:10px;height:10px;border-radius:50%;background:#22d3ee;border:2px solid #0f172a;box-shadow:0 0 8px rgba(34,211,238,0.5)"></div>`;
+      el.innerHTML = `<div style="width:10px;height:10px;border-radius:50%;background:#FFB35C;border:2px solid #1C1C1F;box-shadow:0 0 8px rgba(255,179,92,0.45)"></div>`;
       markersRef.current.push(
         new maplibregl.Marker({ element: el, anchor: "center" })
           .setLngLat([g.longitude, g.latitude])
@@ -89,39 +89,39 @@ export function NearbyGymsMap() {
   }, [center, pins]);
 
   return (
-    <section className="space-y-3" id="nearby-gyms-map" aria-label="باشگاه‌های نزدیک">
-      <h2 className="section-title">باشگاه‌های نزدیک شما</h2>
-
+    <section className="space-y-3" id="nearby-gyms-map" aria-label="نقشه باشگاه‌های نزدیک">
       <button
         type="button"
         onClick={() => navigate("/gym-map")}
-        className="relative w-full overflow-hidden rounded-2xl border border-white/10 text-right min-h-[11rem] sm:min-h-[12.5rem] active:scale-[0.99] transition-transform"
+        className="relative w-full overflow-hidden rounded-[1.25rem] border border-[var(--fx-border)] text-right min-h-[11.5rem] sm:min-h-[13rem] active:scale-[0.99] transition-transform"
       >
         <div className="absolute inset-0 z-0 pointer-events-none">
           {NESHAN_API_KEY ? (
             <div ref={containerRef} className="h-full w-full neshan-map" />
           ) : (
-            <div className="flex h-full min-h-[11rem] items-center justify-center gap-2 bg-[var(--fx-surface-2)] text-white/50 text-xs px-4">
+            <div className="flex h-full min-h-[11.5rem] items-center justify-center gap-2 bg-[var(--fx-surface-2)] text-[var(--fx-text-2)] text-xs px-4">
               <AlertCircle size={14} aria-hidden />
               کلید نشان تنظیم نشده
             </div>
           )}
         </div>
 
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#07070A] via-[#07070A]/40 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[var(--fx-bg)] via-[var(--fx-bg)]/50 to-transparent pointer-events-none" />
 
-        <div className="relative z-20 flex h-full min-h-[11rem] sm:min-h-[12.5rem] flex-col justify-end p-4">
+        <div className="relative z-20 flex h-full min-h-[11.5rem] sm:min-h-[13rem] flex-col justify-end p-4">
           {loading ? (
-            <p className="text-xs text-white/70">در حال یافتن موقعیت...</p>
+            <p className="text-xs text-[var(--fx-text-2)]">در حال یافتن موقعیت...</p>
           ) : (
             <>
-              <div className="flex items-center justify-end gap-1.5 text-primary">
-                <span className="text-xs font-semibold drop-shadow">
-                  {count > 0 ? `${count} باشگاه نزدیک` : "مشاهده روی نقشه"}
+              <div className="inline-flex max-w-full items-center gap-1.5 self-end rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                <MapPin size={12} className="text-[var(--fx-accent)]" aria-hidden />
+                <span className="truncate">
+                  {count > 0
+                    ? `باشگاه بعدی تو، همین نزدیکی‌ست · ${count.toLocaleString("fa-IR")} مجموعه`
+                    : "باشگاه بعدی تو، همین نزدیکی‌ست"}
                 </span>
-                <MapPin size={14} aria-hidden />
               </div>
-              <p className="mt-1 text-sm font-bold text-white flex items-center justify-end gap-1 drop-shadow">
+              <p className="mt-2 text-sm font-bold text-white flex items-center justify-end gap-1 drop-shadow">
                 باز کردن نقشه کامل
                 <ChevronLeft size={16} aria-hidden />
               </p>
