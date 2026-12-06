@@ -55,7 +55,7 @@ export function PlanDetailPage() {
   const price = plan ? (plan.price === 0 ? "رایگان" : `${plan.price.toLocaleString("fa-IR")} تومان`) : "";
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
@@ -63,7 +63,7 @@ export function PlanDetailPage() {
             <button type="button" onClick={() => navigate("/subscriptions")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت به اشتراک‌ها">
               <ArrowRight size={20} aria-hidden />
             </button>
-            <h1 className="text-lg font-extrabold text-white">جزئیات اشتراک</h1>
+            <h1 className="fx-page-title font-extrabold">جزئیات اشتراک</h1>
           </div>
 
           {state === "loading" ? <div className="skeleton h-64 rounded-2xl" aria-busy="true" aria-label="در حال بارگذاری" /> : null}
@@ -75,7 +75,7 @@ export function PlanDetailPage() {
             </div>
           ) : null}
           {state === "error" ? (
-            <div role="alert" className="space-y-3 rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-10 text-center">
+            <div role="alert" className="space-y-3 rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-5 py-10 text-center">
               <p className="text-sm font-bold text-white">خطا در بارگذاری اشتراک</p>
               <button type="button" onClick={() => void load()} className="btn btn-primary mx-auto inline-flex min-h-12 items-center gap-2 px-6 text-sm"><RefreshCw size={16} aria-hidden /> تلاش مجدد</button>
             </div>
@@ -92,7 +92,7 @@ export function PlanDetailPage() {
                   <li className="flex items-center gap-2"><CalendarDays size={15} className="text-primary" aria-hidden />{(plan.duration_days ?? 0).toLocaleString("fa-IR")} روز اعتبار</li>
                   <li className="flex items-center gap-2"><Building2 size={15} className="text-primary" aria-hidden />{(gyms.length || plan.gyms_count || 0).toLocaleString("fa-IR")} باشگاه</li>
                 </ul>
-                <p className="text-[11px] leading-relaxed text-white/60">رشته‌های هر باشگاه را در صفحه‌ی همان باشگاه ببینید؛ اشتراک بر اساس باشگاه‌ها محدود می‌شود، نه رشته.</p>
+                <p className="text-[10.5px] leading-relaxed text-white/60">رشته‌های هر باشگاه را در صفحه‌ی همان باشگاه ببینید؛ اشتراک بر اساس باشگاه‌ها محدود می‌شود، نه رشته.</p>
               </section>
 
               {gyms.length > 0 ? (
@@ -103,7 +103,7 @@ export function PlanDetailPage() {
                       <li key={g.id}><button type="button" onClick={() => navigate(`/gym/${g.id}`)} className="min-h-11 w-full text-right text-sm text-white/80 hover:text-white">{g.name}</button></li>
                     ))}
                   </ul>
-                  {gyms.length > 5 ? <p className="text-[11px] text-white/60">و {(gyms.length - 5).toLocaleString("fa-IR")} باشگاه دیگر</p> : null}
+                  {gyms.length > 5 ? <p className="text-[10.5px] text-white/60">و {(gyms.length - 5).toLocaleString("fa-IR")} باشگاه دیگر</p> : null}
                 </section>
               ) : null}
 
@@ -112,7 +112,7 @@ export function PlanDetailPage() {
               </button>
 
               {buyError ? (
-                <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                <div role="alert" className="flex items-start gap-2 rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-4 py-3 text-sm text-[var(--fx-danger)]">
                   <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden /><p>{buyError}</p>
                 </div>
               ) : null}

@@ -44,7 +44,7 @@ function GymListView({
   if (error) {
     return (
       <div className="nearby-state nearby-state--error" role="alert">
-        <AlertCircle size={22} className="text-red-300" aria-hidden />
+        <AlertCircle size={22} className="text-[var(--fx-danger)]" aria-hidden />
         <p className="nearby-state__title">خطا در دریافت باشگاه‌ها</p>
         <p className="nearby-state__desc">{error}</p>
         {onRetry ? (

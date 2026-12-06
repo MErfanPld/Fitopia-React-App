@@ -60,7 +60,7 @@ export default function ConfirmModal({ plan, onClose }: ConfirmModalProps) {
 
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="text-right min-w-0">
-            <p className="text-[11px] text-white/60 mb-0.5">تأیید فعال‌سازی</p>
+            <p className="text-[10.5px] text-white/60 mb-0.5">تأیید فعال‌سازی</p>
             <h3 id="confirm-plan-title" className="text-lg font-extrabold text-white truncate">
               {plan.name}
             </h3>

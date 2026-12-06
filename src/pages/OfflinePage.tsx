@@ -59,13 +59,13 @@ export function OfflinePage() {
           {/* Top Status */}
           <div className="flex flex-col items-center text-center mt-4">
             <div className="relative">
-              <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center text-red-500">
+              <div className="w-16 h-16 bg-[var(--fx-danger-soft)] rounded-full flex items-center justify-center text-[var(--fx-danger)]">
                 <WifiOff size={32} className="animate-bounce" />
               </div>
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-ping" />
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-[var(--fx-danger)] rounded-full animate-ping" />
             </div>
             
-            <h1 className="font-headline text-2xl text-on-surface mt-4">عدم دسترسی به شبکه</h1>
+            <h1 className="fx-page-title font-headline text-on-surface mt-4">عدم دسترسی به شبکه</h1>
             <p className="text-on-surface-variant/80 font-vazir text-sm mt-2 max-w-xs leading-relaxed">
               ارتباط اینترنت شما قطع است. فیتوپیا همچنان در دسترس شماست و به همین دلیل ابزار تنفس آفلاین برای شما لود شده است.
             </p>
@@ -82,9 +82,9 @@ export function OfflinePage() {
             <div 
               className={`w-32 h-32 rounded-full flex flex-col items-center justify-center transition-all duration-1000 ${
                 breathingState === "دم" 
-                  ? "bg-primary/20 scale-110 shadow-[0_0_30px_rgba(255,106,0,0.3)]" 
+                  ? "bg-primary/20 scale-110 shadow-[0_0_30px_rgba(255,138,36,0.3)]" 
                   : breathingState === "نگه‌داری"
-                  ? "bg-[#FFB000]/20 scale-115 shadow-[0_0_35px_rgba(255,176,0,0.3)]"
+                  ? "bg-[var(--fx-brand-light)]/20 scale-115 shadow-[0_0_35px_rgba(255,179,92,0.3)]"
                   : "bg-surface-container-high scale-95 shadow-none"
               }`}
             >
@@ -101,7 +101,7 @@ export function OfflinePage() {
           <div className="space-y-3">
             <button
               onClick={handleRetryConnection}
-              className="w-full py-3 bg-gradient-to-r from-[#FF6A00] to-[#FFB000] text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 duration-200 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
+              className="w-full py-3 bg-gradient-to-r from-[var(--fx-brand)] to-[var(--fx-brand-light)] text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 duration-200 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
             >
               <RefreshCw size={16} />
               <span>تلاش مجدد برای اتصال</span>

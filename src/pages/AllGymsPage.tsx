@@ -87,9 +87,9 @@ function GymCardSkeleton({ index = 0 }: { index?: number }) {
         <div className="skeleton absolute inset-0 rounded-none" />
       </div>
       <div className="space-y-1.5 p-2.5">
-        <div className="skeleton h-3.5 w-[75%] rounded-md ms-auto" />
-        <div className="skeleton h-2.5 w-full rounded-md" />
-        <div className="skeleton h-2.5 w-[55%] rounded-md ms-auto" />
+        <div className="skeleton h-3.5 w-[75%] rounded-lg ms-auto" />
+        <div className="skeleton h-2.5 w-full rounded-lg" />
+        <div className="skeleton h-2.5 w-[55%] rounded-lg ms-auto" />
       </div>
     </div>
   );
@@ -229,7 +229,7 @@ export function AllGymsPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
 
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
@@ -237,7 +237,7 @@ export function AllGymsPage() {
           <div className="space-y-1 pt-1">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 text-right">
-                <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                <h1 className="fx-page-title font-extrabold tracking-tight">
                   باشگاه‌ها
                 </h1>
                 <p className="mt-0.5 text-xs text-white/60 sm:text-sm">
@@ -287,7 +287,7 @@ export function AllGymsPage() {
           </div>
 
           {sportId ? (
-            <div role="status" className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-[12px] font-semibold text-primary">
+            <div role="status" className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-[13px] font-semibold text-primary">
               <span className="truncate">باشگاه‌های رشته‌ی {sportName ?? "انتخاب‌شده"}</span>
               <button type="button" className="min-h-11 px-2 underline underline-offset-4" onClick={() => { const n = new URLSearchParams(searchParams); n.delete("sport"); setSearchParams(n, { replace: true }); }}>
                 همهٔ باشگاه‌ها
@@ -316,7 +316,7 @@ export function AllGymsPage() {
           </div>
 
           {!loading && !error && (
-            <div className="flex items-center justify-between gap-3 text-[12px]">
+            <div className="flex items-center justify-between gap-3 text-[13px]">
               <p className="text-white/50">
                 {filteredGyms.length > 0
                   ? `${filteredGyms.length} باشگاه`
@@ -335,8 +335,8 @@ export function AllGymsPage() {
           )}
 
           {error && !loading && (
-            <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-10 text-center space-y-3">
-              <AlertCircle className="mx-auto h-9 w-9 text-red-300/80" aria-hidden />
+            <div className="rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-5 py-10 text-center space-y-3">
+              <AlertCircle className="mx-auto h-9 w-9 text-[var(--fx-danger)]" aria-hidden />
               <p className="text-sm font-semibold text-white">خطا در بارگذاری</p>
               <p className="text-xs text-white/50 max-w-xs mx-auto">{error}</p>
               <button

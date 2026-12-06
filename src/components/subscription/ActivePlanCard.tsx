@@ -22,7 +22,7 @@ export default function ActivePlanCard({ subscription }: ActivePlanCardProps) {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-[#121216] p-4 sm:p-5"
+      className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-[var(--fx-surface)] p-4 sm:p-5"
       aria-label="اشتراک فعال"
     >
       <div
@@ -32,9 +32,9 @@ export default function ActivePlanCard({ subscription }: ActivePlanCardProps) {
 
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
             statusActive
-              ? "bg-[#FF6A00]/15 text-[#FF8A4C]"
+              ? "bg-[var(--fx-brand)]/15 text-[var(--fx-brand-light)]"
               : "bg-white/8 text-white/60"
           }`}
         >
@@ -58,7 +58,7 @@ export default function ActivePlanCard({ subscription }: ActivePlanCardProps) {
         {subscription.plan_name || "اشتراک فیتوپیا"}
       </h2>
 
-      <div className="relative z-10 mt-3 flex items-center gap-1.5 text-[11px] text-white/50">
+      <div className="relative z-10 mt-3 flex items-center gap-1.5 text-[10.5px] text-white/50">
         <CalendarDays size={12} className="text-primary/80" aria-hidden />
         <span dir="ltr">
           {formatPersianDate(subscription.start_date)} — {formatPersianDate(subscription.end_date)}
@@ -66,7 +66,7 @@ export default function ActivePlanCard({ subscription }: ActivePlanCardProps) {
       </div>
 
       <div className="relative z-10 mt-4">
-        <div className="mb-1.5 flex items-center justify-between text-[11px]">
+        <div className="mb-1.5 flex items-center justify-between text-[10.5px]">
           <span className="inline-flex items-center gap-1 font-semibold text-white/80">
             <Coins size={12} className="text-primary" aria-hidden />
             {formatPersianNumber(remaining)} / {formatPersianNumber(total)} اعتبار

@@ -205,7 +205,7 @@ export function CompleteProfilePage() {
       <AuthLayout title="تکمیل پروفایل" subtitle="چند اطلاعات ساده تا شروع کنی.">
         <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-4" id="complete-profile-form">
           {apiError && (
-            <div role="alert" className="flex gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-sm leading-relaxed text-red-300">
+            <div role="alert" className="flex gap-2.5 rounded-xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] p-3.5 text-sm leading-relaxed text-[var(--fx-danger)]">
               <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden />
               <span>{apiError}</span>
             </div>
@@ -228,7 +228,7 @@ export function CompleteProfilePage() {
               </label>
               <input ref={fileRef} id="avatar-input" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />
               {avatar ? (
-                <button type="button" onClick={() => setAvatar(null)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/15 text-red-300" aria-label="حذف تصویر">
+                <button type="button" onClick={() => setAvatar(null)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/15 text-[var(--fx-danger)]" aria-label="حذف تصویر">
                   <Trash2 size={16} aria-hidden />
                 </button>
               ) : null}
@@ -238,14 +238,14 @@ export function CompleteProfilePage() {
                 <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
               </div>
             ) : null}
-            {errors.avatar ? <p className="text-[11px] text-red-400" role="alert">{errors.avatar}</p> : (
-              <p className="text-[11px] text-white/60">JPG، PNG یا WebP — حداکثر ۲ مگابایت</p>
+            {errors.avatar ? <p className="text-[10.5px] text-[var(--fx-danger)]" role="alert">{errors.avatar}</p> : (
+              <p className="text-[10.5px] text-white/60">JPG، PNG یا WebP — حداکثر ۲ مگابایت</p>
             )}
           </div>
 
           <div className="field">
             <label htmlFor="full_name" className="field-label">نام و نام خانوادگی <span className="text-primary" aria-hidden>*</span></label>
-            <div className={`field-control ${errors.full_name ? "!border-red-400/50" : ""}`}>
+            <div className={`field-control ${errors.full_name ? "!border-[rgba(255,138,128,0.35)]" : ""}`}>
               <User size={18} className="shrink-0 text-on-surface-variant/50" aria-hidden />
               <input id="full_name" type="text" autoComplete="name" required aria-required="true" aria-invalid={!!errors.full_name} placeholder="مثلاً علی رضایی" value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
@@ -262,7 +262,7 @@ export function CompleteProfilePage() {
                 </label>
               ))}
             </div>
-            {errors.gender ? <p className="text-[11px] text-red-400" role="alert">{errors.gender}</p> : null}
+            {errors.gender ? <p className="text-[10.5px] text-[var(--fx-danger)]" role="alert">{errors.gender}</p> : null}
           </div>
 
           <div className="field">

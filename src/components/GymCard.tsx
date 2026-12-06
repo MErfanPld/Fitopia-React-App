@@ -95,10 +95,10 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
     <button
       type="button"
       onClick={onClick}
-      className="group w-full text-right overflow-hidden rounded-[1.1rem] border border-[var(--fx-border)] bg-[var(--fx-surface-2)] active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fx-accent)]"
+      className="group w-full text-right overflow-hidden rounded-[16px] border border-[var(--fx-border)] bg-[var(--fx-surface-2)] active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fx-accent)]"
     >
       <div
-        className={`relative overflow-hidden bg-[var(--fx-surface-3)] ${
+        className={`relative overflow-hidden bg-[var(--fx-surface-raised)] ${
           compact ? "aspect-[16/10]" : "aspect-[4/3]"
         }`}
       >
@@ -118,31 +118,31 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
 
         <div className="absolute bottom-2 start-2 end-2">
-          <span className="inline-flex items-center rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+          <span className="inline-flex items-center rounded-full bg-black/70 px-2.5 py-1 text-[10.5px] font-bold text-white backdrop-blur-sm">
             {genderLabel}
           </span>
         </div>
       </div>
 
       <div className="px-2.5 py-2.5 space-y-1 text-right">
-        <p className="text-[13px] font-bold text-[var(--fx-text)] line-clamp-1 leading-snug tracking-tight">
+        <p className="fx-title line-clamp-1 font-bold tracking-tight">
           {gym.name}
         </p>
 
         {address ? (
-          <p className="flex items-start justify-end gap-1 text-[11px] text-[var(--fx-text-2)] leading-snug">
+          <p className="flex items-start justify-end gap-1 text-[10.5px] text-[var(--fx-text-2)] leading-snug">
             <span className="line-clamp-1 min-w-0">{address}</span>
             <MapPin size={11} className="shrink-0 mt-0.5 text-[var(--fx-accent)]" aria-hidden />
           </p>
         ) : null}
 
         {distanceLabel ? (
-          <p className="text-[11px] font-semibold text-[var(--fx-text-2)] tabular-nums">
+          <p className="text-[10.5px] font-semibold text-[var(--fx-text-2)] tabular-nums">
             {distanceLabel}
           </p>
         ) : null}
 
-        <p className="flex items-center justify-end gap-1 text-[11px] text-[var(--fx-text-2)]">
+        <p className="flex items-center justify-end gap-1 text-[10.5px] text-[var(--fx-text-2)]">
           <span className="line-clamp-1">
             {isOpen ? "باز است" : "بسته است"}
             {hours ? ` · ${hours}` : ""}

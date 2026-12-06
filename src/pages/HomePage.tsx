@@ -30,18 +30,18 @@ export function HomePage() {
       <button
         type="button"
         onClick={() => navigate("/coaches")}
-        className="relative w-full overflow-hidden rounded-[1.25rem] border border-emerald-500/20 bg-gradient-to-l from-emerald-600 via-emerald-500 to-lime-400 p-4 text-right shadow-[0_12px_32px_rgba(16,185,129,0.22)] active:scale-[0.99] transition-transform"
+        className="fx-glass-card relative w-full overflow-hidden p-4 text-right active:scale-[0.99] transition-transform"
       >
         <div className="relative z-10 flex items-center gap-3">
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-[15px] font-black leading-snug text-white drop-shadow-sm">
+            <p className="fx-title font-extrabold leading-snug text-[var(--fx-text-primary)]">
               مربی حرفه‌ای پیدا کن
             </p>
-            <p className="text-[12px] font-semibold text-white/90 leading-relaxed">
+            <p className="fx-body leading-relaxed">
               و برنامه‌ریزی داشته باش
             </p>
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-white backdrop-blur-sm">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-[var(--fx-accent-soft)] text-[var(--fx-brand)]">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" strokeWidth="1.8" />
               <path d="M4 20c1.5-3.5 4.2-5 8-5s6.5 1.5 8 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

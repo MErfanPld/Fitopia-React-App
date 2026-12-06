@@ -71,7 +71,7 @@ export default function SportCoachesModal({
           <button
             onClick={onClose}
             aria-label="بستن"
-            className="p-2 rounded-md hover:bg-white/5"
+            className="p-2 rounded-lg hover:bg-white/5"
           >
             <X />
           </button>

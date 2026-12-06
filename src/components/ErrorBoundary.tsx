@@ -38,12 +38,12 @@ class Boundary extends Component<BoundaryProps, BoundaryState> {
     if (!error) return this.props.children;
     const isChunk = CHUNK_RE.test(error.message);
     return (
-      <div role="alert" className="min-h-dvh bg-[#07070A] flex flex-col items-center justify-center gap-5 px-6 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#FF6A00]/30 bg-[#FF6A00]/10">
-          <AlertCircle className="text-[#FF6A00]" size={30} aria-hidden />
+      <div role="alert" className="min-h-dvh bg-[var(--fx-canvas)] flex flex-col items-center justify-center gap-5 px-6 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--fx-brand)]/30 bg-[var(--fx-brand)]/10">
+          <AlertCircle className="text-[var(--fx-brand)]" size={30} aria-hidden />
         </div>
         <div className="space-y-2 max-w-sm">
-          <h1 className="text-lg font-extrabold text-white">مشکلی پیش آمد</h1>
+          <h1 className="fx-page-title font-extrabold">مشکلی پیش آمد</h1>
           <p className="text-sm leading-relaxed text-white/60">
             {isChunk
               ? "نسخه‌ی جدیدی از برنامه منتشر شده است. صفحه را دوباره بارگذاری کنید."
@@ -54,14 +54,14 @@ class Boundary extends Component<BoundaryProps, BoundaryState> {
           <button
             type="button"
             onClick={() => (isChunk ? window.location.reload() : this.setState({ error: null }))}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#FF6A00] px-5 text-sm font-bold text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8A4C]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--fx-brand)] px-5 text-sm font-bold text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fx-brand-light)]"
           >
             <RefreshCw size={16} aria-hidden /> {isChunk ? "بارگذاری دوباره" : "تلاش مجدد"}
           </button>
           <button
             type="button"
             onClick={() => window.location.assign("/home")}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.04] px-5 text-sm font-semibold text-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8A4C]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--fx-border-strong)] bg-white/[0.04] px-5 text-sm font-semibold text-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fx-brand-light)]"
           >
             <Home size={16} aria-hidden /> صفحه اصلی
           </button>

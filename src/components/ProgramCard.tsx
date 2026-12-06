@@ -66,7 +66,7 @@ export function ProgramCard() {
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-              <span className="absolute top-3 left-3 bg-primary-container/90 text-on-primary-container text-[11px] px-2.5 py-1 rounded-lg font-bold">
+              <span className="absolute top-3 left-3 bg-primary-container/90 text-on-primary-container text-[10.5px] px-2.5 py-1 rounded-lg font-bold">
                 {prog.type}
               </span>
             </div>
@@ -78,7 +78,7 @@ export function ProgramCard() {
                 <p className="text-xs text-on-surface-variant/70 mt-1 line-clamp-2 leading-relaxed">
                   {prog.desc}
                 </p>
-                <div className="flex items-center gap-1.5 text-on-surface-variant/50 text-[11px] mt-2 font-bold">
+                <div className="flex items-center gap-1.5 text-on-surface-variant/50 text-[10.5px] mt-2 font-bold">
                   <Calendar size={12} />
                   <span>{prog.duration}</span>
                 </div>
@@ -86,14 +86,14 @@ export function ProgramCard() {
 
               {/* Progress and indicators */}
               <div className="mt-5 pt-3 border-t border-white/5 space-y-2">
-                <div className="flex justify-between text-[11px] font-bold">
+                <div className="flex justify-between text-[10.5px] font-bold">
                   <span className="text-on-surface-variant">پیشرفت برنامه:</span>
                   <span className="text-primary-container">{prog.progress}٪</span>
                 </div>
                 
                 <div className="relative w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
                   <div
-                    className="absolute top-0 right-0 h-full bg-gradient-to-l from-[#FF6A00] to-[#FFB000]"
+                    className="absolute top-0 right-0 h-full bg-gradient-to-l from-[var(--fx-brand)] to-[var(--fx-brand-light)]"
                     style={{ width: `${prog.progress}%` }}
                   />
                 </div>

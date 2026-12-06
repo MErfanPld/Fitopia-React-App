@@ -41,21 +41,21 @@ export function JalaliDateSelect({ id, value, onChange, invalid }: Props) {
     onChange(y !== "" && m !== "" && dd !== "" ? jalaliToIso({ year: y, month: m, day: dd }) : "");
   };
 
-  const cls = `min-h-12 w-full appearance-none rounded-xl border bg-white/[0.04] px-2 text-center text-sm text-white outline-none focus:border-primary/60 ${invalid ? "border-red-400/50" : "border-white/10"}`;
+  const cls = `min-h-12 w-full appearance-none rounded-xl border bg-white/[0.04] px-2 text-center text-sm text-white outline-none focus:border-primary/60 ${invalid ? "border-[rgba(255,138,128,0.35)]" : "border-white/10"}`;
 
   return (
     <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby={`${id}-label`}>
       <select id={id} aria-label="روز تولد" className={cls} value={day} onChange={(e) => { const v = e.target.value ? Number(e.target.value) : ""; setDay(v); emit(year, month, v); }}>
-        <option value="" className="bg-[#141418]">روز</option>
-        {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => <option key={d} value={d} className="bg-[#141418]">{fa(d)}</option>)}
+        <option value="" className="bg-[var(--fx-surface)]">روز</option>
+        {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => <option key={d} value={d} className="bg-[var(--fx-surface)]">{fa(d)}</option>)}
       </select>
       <select aria-label="ماه تولد" className={cls} value={month} onChange={(e) => { const v = e.target.value ? Number(e.target.value) : ""; setMonth(v); emit(year, v, day); }}>
-        <option value="" className="bg-[#141418]">ماه</option>
-        {JALALI_MONTHS.map((name, i) => <option key={name} value={i + 1} className="bg-[#141418]">{name}</option>)}
+        <option value="" className="bg-[var(--fx-surface)]">ماه</option>
+        {JALALI_MONTHS.map((name, i) => <option key={name} value={i + 1} className="bg-[var(--fx-surface)]">{name}</option>)}
       </select>
       <select aria-label="سال تولد" className={cls} value={year} onChange={(e) => { const v = e.target.value ? Number(e.target.value) : ""; setYear(v); emit(v, month, day); }}>
-        <option value="" className="bg-[#141418]">سال</option>
-        {years.map((y) => <option key={y} value={y} className="bg-[#141418]">{fa(y)}</option>)}
+        <option value="" className="bg-[var(--fx-surface)]">سال</option>
+        {years.map((y) => <option key={y} value={y} className="bg-[var(--fx-surface)]">{fa(y)}</option>)}
       </select>
     </div>
   );

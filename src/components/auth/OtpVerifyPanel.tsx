@@ -78,9 +78,9 @@ export function OtpVerifyPanel({
 
       <div id="otp-status" className="flex items-center justify-between gap-2 text-xs" role="status" aria-live="polite">
         {locked ? (
-          <span className="font-semibold text-red-300">تعداد تلاش‌های اشتباه به پایان رسید. کد جدید دریافت کنید.</span>
+          <span className="font-semibold text-[var(--fx-danger)]">تعداد تلاش‌های اشتباه به پایان رسید. کد جدید دریافت کنید.</span>
         ) : expired ? (
-          <span className="font-semibold text-amber-300">کد منقضی شد. کد جدید دریافت کنید.</span>
+          <span className="font-semibold text-[var(--fx-warn)]">کد منقضی شد. کد جدید دریافت کنید.</span>
         ) : (
           <span className="text-white/55">
             اعتبار کد: <span className="font-bold tabular-nums text-white/80" dir="ltr">{formatClock(expiresIn)}</span>

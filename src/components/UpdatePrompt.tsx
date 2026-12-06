@@ -30,7 +30,7 @@ export function UpdatePrompt() {
             <div className="flex gap-3 mt-4">
               <button
                 onClick={updateApp}
-                className="flex-1 py-2 px-4 bg-gradient-to-r from-[#FF6A00] to-[#FFB000] text-on-primary font-bold rounded-lg text-xs shadow-lg shadow-primary/20 active:scale-95 duration-200 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 px-4 bg-gradient-to-r from-[var(--fx-brand)] to-[var(--fx-brand-light)] text-on-primary font-bold rounded-lg text-xs shadow-lg shadow-primary/20 active:scale-95 duration-200 transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <RefreshCw size={14} className="animate-spin-[10s]" />
                 <span>به‌روز رسانی سریع</span>

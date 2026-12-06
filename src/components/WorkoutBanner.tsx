@@ -29,7 +29,7 @@ export function WorkoutBanner() {
   };
 
   return (
-    <section className="glass-panel rounded-[2rem] overflow-hidden relative border border-white/5 shadow-xl" id="todays-workout-banner">
+    <section className="glass-panel rounded-[24px] overflow-hidden relative border border-white/5 shadow-xl" id="todays-workout-banner">
       {/* Background dark overlay image */}
       <div className="absolute inset-0 z-0">
         <img
@@ -48,7 +48,7 @@ export function WorkoutBanner() {
             <Award size={14} />
             <span>برنامه پیشنهادی تیم فیزیولوژی</span>
           </div>
-          <span className="text-[11px] text-[#FFB000] font-black tracking-normal uppercase bg-[#FFB000]/10 border border-[#FFB000]/20 px-2 py-0.5 rounded-md">
+          <span className="text-[10.5px] text-[var(--fx-brand-light)] font-black tracking-normal uppercase bg-[var(--fx-brand-light)]/10 border border-[var(--fx-brand-light)]/20 px-2 py-0.5 rounded-lg">
             برن چربی شدید
           </span>
         </div>
@@ -70,13 +70,13 @@ export function WorkoutBanner() {
           </div>
 
           <div className="flex flex-col items-center justify-center text-center border-x border-white/5">
-            <TrendingUp size={18} className="text-[#FFB000] mb-1" />
+            <TrendingUp size={18} className="text-[var(--fx-brand-light)] mb-1" />
             <span className="text-xs text-on-surface-variant">انرژی پایه</span>
             <span className="text-xs font-black text-on-surface mt-0.5">سخت و حرفه‌ای</span>
           </div>
 
           <div className="flex flex-col items-center justify-center text-center">
-            <Flame size={18} className="text-red-400 mb-1" />
+            <Flame size={18} className="text-[var(--fx-danger)] mb-1" />
             <span className="text-xs text-on-surface-variant">تخمینی</span>
             <span className="text-xs font-black text-on-surface mt-0.5">۵۵۰ کالری</span>
           </div>
@@ -87,15 +87,15 @@ export function WorkoutBanner() {
           <div className="bg-primary/5 border border-primary-container/30 px-6 py-4 rounded-xl flex items-center justify-between gap-4 animate-[fadeIn_0.4s_ease-out]">
             <div className="flex items-center gap-3">
               <span className="relative flex h-3.5 w-3.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--fx-danger)] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[var(--fx-danger)]"></span>
               </span>
               <span className="text-xs font-bold text-on-surface">جلسه تمرینی در حال اجراست...</span>
             </div>
             
             <button
               onClick={() => setIsRunning(false)}
-              className="text-xs text-red-400 font-bold hover:underline py-1.5 px-3 rounded-lg bg-red-500/10 border border-red-500/20 cursor-pointer flex items-center gap-1 active:scale-95 transition-all"
+              className="text-xs text-[var(--fx-danger)] font-bold hover:underline py-1.5 px-3 rounded-lg bg-[var(--fx-danger-soft)] border border-[rgba(255,138,128,0.35)] cursor-pointer flex items-center gap-1 active:scale-95 transition-all"
             >
               <X size={14} />
               متوقف کردن موقت

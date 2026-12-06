@@ -30,7 +30,7 @@ export function PopularGyms({ onGymSelect }: PopularGymsProps) {
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="overflow-hidden rounded-[1.1rem] border border-[var(--fx-border)] bg-[var(--fx-surface-2)]"
+              className="overflow-hidden rounded-[16px] border border-[var(--fx-border)] bg-[var(--fx-surface-2)]"
             >
               <div className="skeleton aspect-[16/10] w-full rounded-none" />
               <div className="space-y-2 p-2.5">

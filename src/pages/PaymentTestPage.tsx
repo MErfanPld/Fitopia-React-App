@@ -46,28 +46,28 @@ export function PaymentTestPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto flex w-full max-w-md flex-col gap-4 pt-2">
-          <div role="note" className="flex items-start gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-            <FlaskConical size={18} className="mt-0.5 shrink-0 text-amber-300" aria-hidden />
-            <p className="text-sm font-bold leading-relaxed text-amber-100">{TEST_NOTICE}</p>
+          <div role="note" className="flex items-start gap-2.5 rounded-2xl border border-[rgba(255,179,92,0.35)] bg-[var(--fx-warn-soft)] px-4 py-3">
+            <FlaskConical size={18} className="mt-0.5 shrink-0 text-[var(--fx-warn)]" aria-hidden />
+            <p className="text-sm font-bold leading-relaxed text-[var(--fx-warn)]">{TEST_NOTICE}</p>
           </div>
 
           <section className="space-y-3 rounded-2xl border border-[var(--fx-border-strong)] bg-[var(--fx-surface-2)] p-5">
-            <h1 className="text-lg font-extrabold text-white">تأیید خرید اشتراک</h1>
+            <h1 className="fx-page-title font-extrabold">تأیید خرید اشتراک</h1>
             {pay ? (
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between"><dt className="text-white/60">اشتراک</dt><dd className="font-bold text-white">{pay.plan_name}</dd></div>
                 <div className="flex justify-between"><dt className="text-white/60">مبلغ</dt><dd className="font-bold tabular-nums text-primary">{pay.amount.toLocaleString("fa-IR")} تومان</dd></div>
-                <div className="flex justify-between"><dt className="text-white/60">نوع تراکنش</dt><dd className="font-bold text-amber-200">TEST</dd></div>
+                <div className="flex justify-between"><dt className="text-white/60">نوع تراکنش</dt><dd className="font-bold text-[var(--fx-warn)]">TEST</dd></div>
               </dl>
             ) : !error ? <div className="skeleton h-20 rounded-xl" aria-busy="true" /> : null}
           </section>
 
           {error ? (
-            <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            <div role="alert" className="flex items-start gap-2 rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-4 py-3 text-sm text-[var(--fx-danger)]">
               <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden /><p>{error}</p>
             </div>
           ) : null}

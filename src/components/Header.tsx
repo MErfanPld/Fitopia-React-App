@@ -109,7 +109,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
             <button
               type="button"
               onClick={() => navigate("/home")}
-              className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(145deg,#FFB35C,#FF8A24)] text-[#0B0C0E] text-lg font-black shadow-[0_6px_16px_rgba(255,138,36,0.28)]"
+              className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(145deg,var(--fx-brand-light),var(--fx-brand))] text-[var(--fx-text-on-brand)] text-lg font-black shadow-[0_6px_16px_rgba(255,138,36,0.28)]"
               aria-label="خانه"
             >
               f
@@ -128,10 +128,10 @@ export function Header({ showGreeting = false }: HeaderProps) {
 
             {showGreeting ? (
               <div className="flex-1 min-w-0 text-right">
-                <p className="text-xs font-medium text-[var(--fx-text-3)]">
+                <p className="text-[10.5px] font-medium text-[var(--fx-text-tertiary)]">
                   {greetingByHour()}، {name.split(" ")[0]}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[var(--fx-text-3)] leading-relaxed line-clamp-1">
+                <p className="mt-0.5 text-[10.5px] text-[var(--fx-text-tertiary)] leading-relaxed line-clamp-1">
                   باشگاه و فعالیت بعدی‌ات را پیدا کن
                 </p>
               </div>
@@ -143,7 +143,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-[#FF8A24]/25 to-white/5 border border-[#FF8A24]/40 inline-flex items-center justify-center p-0 hover:border-[#FF8A24]/70 transition-colors"
+                className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-[var(--fx-brand)]/25 to-white/5 border border-[var(--fx-brand)]/40 inline-flex items-center justify-center p-0 hover:border-[var(--fx-brand)]/70 transition-colors"
                 aria-label="منوی کاربر"
                 aria-expanded={open}
                 aria-haspopup="menu"
@@ -151,7 +151,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
                 {avatarSrc ? (
                   <img src={avatarSrc} alt="" onError={onAvatarError} className="h-full w-full object-cover" />
                 ) : (
-                  <User className="w-5 h-5 text-[#FF8A24]" strokeWidth={1.75} aria-hidden />
+                  <User className="w-5 h-5 text-[var(--fx-brand)]" strokeWidth={1.75} aria-hidden />
                 )}
               </button>
 
@@ -195,7 +195,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
                     role="menuitem"
                     onClick={handleLogoutClick}
                     disabled={loading}
-                    className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-300/90 hover:bg-red-500/10 text-right border-t border-[var(--fx-border)]"
+                    className="w-full flex items-center gap-2 px-4 py-3 text-sm text-[var(--fx-danger)] hover:bg-[var(--fx-danger-soft)] text-right border-t border-[var(--fx-border)]"
                   >
                     <LogOut size={16} aria-hidden />
                     {loading ? "در حال خروج..." : "خروج"}

@@ -24,7 +24,7 @@ export function ProgressCard() {
   return (
     <div className="space-y-6" id="progress-card-section">
       <div className="amber-glow-border float-anim" id="token-showcase-container">
-        <div className="glass-card rounded-[2rem] p-6 relative overflow-hidden">
+        <div className="glass-card rounded-[24px] p-6 relative overflow-hidden">
           <div className="absolute -right-10 -top-10 w-32 h-32 bg-primary/20 blur-3xl rounded-full" />
           
           <div className="flex justify-between items-start">
@@ -47,7 +47,7 @@ export function ProgressCard() {
           <div className="mt-5 flex gap-3">
             <button
               onClick={handleAddTokens}
-              className="flex-grow py-3 px-4 bg-gradient-to-r from-[#FF6A00] to-[#FFB000] text-on-primary font-black rounded-2xl shadow-lg shadow-primary/10 active:scale-[0.97] hover:brightness-110 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-sm"
+              className="flex-grow py-3 px-4 bg-gradient-to-r from-[var(--fx-brand)] to-[var(--fx-brand-light)] text-on-primary font-black rounded-2xl shadow-lg shadow-primary/10 active:scale-[0.97] hover:brightness-110 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-sm"
             >
               <Sparkles size={16} />
               افزودن شارژ فوری
@@ -66,12 +66,12 @@ export function ProgressCard() {
           <div className="flex items-center justify-around gap-4">
             <div className="relative w-28 h-28 flex items-center justify-center" id="svg-ring-container">
               <svg className="w-full h-full transform -rotate-90">
-                <circle cx="56" cy="56" r="45" stroke="rgba(255,106,0,0.15)" strokeWidth="8" fill="transparent" />
+                <circle cx="56" cy="56" r="45" stroke="rgba(255,138,36,0.15)" strokeWidth="8" fill="transparent" />
                 <circle
                   cx="56"
                   cy="56"
                   r="45"
-                  stroke="#FF6A00"
+                  stroke="#FF8A24"
                   strokeWidth="8"
                   fill="transparent"
                   strokeDasharray="282"
@@ -79,12 +79,12 @@ export function ProgressCard() {
                   strokeLinecap="round"
                   className="transition-all duration-1000"
                 />
-                <circle cx="56" cy="56" r="32" stroke="rgba(255,176,0,0.15)" strokeWidth="8" fill="transparent" />
+                <circle cx="56" cy="56" r="32" stroke="rgba(255,179,92,0.15)" strokeWidth="8" fill="transparent" />
                 <circle
                   cx="56"
                   cy="56"
                   r="32"
-                  stroke="#FFB000"
+                  stroke="#FFB35C"
                   strokeWidth="8"
                   fill="transparent"
                   strokeDasharray="201"
@@ -94,7 +94,7 @@ export function ProgressCard() {
                 />
               </svg>
               <div className="absolute flex flex-col items-center">
-                <Flame size={18} className="text-[#FF6A05]" />
+                <Flame size={18} className="text-[var(--fx-brand)]" />
                 <span className="text-xs font-black mt-0.5 text-on-surface">۶۰۰</span>
               </div>
             </div>
@@ -102,7 +102,7 @@ export function ProgressCard() {
             <div className="space-y-3 flex-grow" id="breakdown-metrics">
               <div className="flex justify-between items-center text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF6A00]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--fx-brand)]" />
                   <span className="text-on-surface-variant font-medium">کالری مصرفی:</span>
                 </div>
                 <span className="font-extrabold text-on-surface">۶۰۰ / ۸۰۰ Kcal</span>
@@ -110,7 +110,7 @@ export function ProgressCard() {
 
               <div className="flex justify-between items-center text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FFB000]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--fx-brand-light)]" />
                   <span className="text-on-surface-variant font-medium">پیمایش قدم‌ها:</span>
                 </div>
                 <span className="font-extrabold text-on-surface">۸,۲۰۰ / ۱۰,۰۰۰</span>
@@ -118,7 +118,7 @@ export function ProgressCard() {
 
               <div className="flex justify-between items-center text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF6A00]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--fx-brand)]" />
                   <span className="text-on-surface-variant font-medium">زمان فعالیت:</span>
                 </div>
                 <span className="font-extrabold text-on-surface">۳۶ / ۶۰ دقیقه</span>
@@ -130,10 +130,10 @@ export function ProgressCard() {
         <div className="glass-panel rounded-3xl p-6 flex flex-col justify-between" id="hydration-card">
           <div className="flex justify-between items-center mb-2">
             <h4 className="text-sm font-bold text-on-surface flex items-center gap-1.5">
-              <Droplet size={18} className="text-blue-400 fill-blue-400" />
+              <Droplet size={18} className="text-[var(--fx-brand)] fill-[var(--fx-brand)]" />
               تراز نوشیدن آب
             </h4>
-            <span className="text-xs text-blue-400 font-extrabold">{waterCups} از ۸ لیوان</span>
+            <span className="text-xs text-[var(--fx-brand)] font-extrabold">{waterCups} از ۸ لیوان</span>
           </div>
 
           <p className="text-xs text-on-surface-variant/70 leading-relaxed mb-4">
@@ -145,9 +145,9 @@ export function ProgressCard() {
               {Array.from({ length: 8 }).map((_, index) => (
                 <div
                   key={index}
-                  className={`flex-grow h-7 rounded-md transition-all duration-300 ${
+                  className={`flex-grow h-7 rounded-lg transition-all duration-300 ${
                     index < waterCups
-                      ? "bg-gradient-to-t from-blue-500 to-cyan-400 shadow-[0_0_10px_rgba(59,130,246,0.3)]"
+                      ? "bg-gradient-to-t from-[var(--fx-brand)] to-[var(--fx-brand-light)] shadow-[0_0_10px_rgba(59,130,246,0.3)]"
                       : "bg-white/5"
                   }`}
                 />
@@ -156,7 +156,7 @@ export function ProgressCard() {
 
             <button
               onClick={handleDrinkWater}
-              className="py-2 px-4 bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 text-blue-400 text-xs font-black rounded-xl cursor-pointer active:scale-95 transition-all w-full text-center"
+              className="py-2 px-4 bg-[var(--fx-accent-soft)] border border-[var(--fx-accent-line)] hover:bg-[var(--fx-accent-soft)] text-[var(--fx-brand)] text-xs font-black rounded-xl cursor-pointer active:scale-95 transition-all w-full text-center"
             >
               + ثبت نوشیدن ۱ لیوان آب
             </button>

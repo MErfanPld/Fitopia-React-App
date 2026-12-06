@@ -64,11 +64,11 @@ export function NearbyGyms() {
       </div>
 
       {/* 1. Map preview widget with glowing positioning hotspots */}
-      <div className="relative w-full h-64 rounded-[2rem] overflow-hidden glass-panel border border-white/5" id="gyms-map-widget">
+      <div className="relative w-full h-64 rounded-[24px] overflow-hidden glass-panel border border-white/5" id="gyms-map-widget">
         <div
-          className="absolute inset-0 bg-[#0E0E12]"
+          className="absolute inset-0 bg-[var(--fx-surface)]"
           style={{
-            backgroundImage: "radial-gradient(circle at 2px 2px, rgba(255,106,0,0.06) 1px, transparent 0)",
+            backgroundImage: "radial-gradient(circle at 2px 2px, rgba(255,138,36,0.06) 1px, transparent 0)",
             backgroundSize: "24px 24px",
           }}
         />
@@ -88,7 +88,7 @@ export function NearbyGyms() {
             setSelectedGym(gyms[0]);
             alert("باشگاه رویال پلاتینیوم انتخاب شد!");
           }}
-          className="absolute top-1/2 left-1/3 w-6 h-6 bg-primary-container/30 rounded-full border border-primary flex items-center justify-center cursor-pointer shadow-[0_0_15px_#ff6a00] hover:scale-110 active:scale-95 transition-all text-[8px] text-white font-bold animate-[bounce_2s_infinite]"
+          className="absolute top-1/2 left-1/3 w-6 h-6 bg-primary-container/30 rounded-full border border-primary flex items-center justify-center cursor-pointer shadow-[0_0_15px_#FF8A24] hover:scale-110 active:scale-95 transition-all text-[10.5px] text-white font-bold animate-[bounce_2s_infinite]"
           title={gyms[0].name}
         >
           📍
@@ -100,7 +100,7 @@ export function NearbyGyms() {
             setSelectedGym(gyms[1]);
             alert("مرکز کاردیو و یوگا تایتان انتخاب شد!");
           }}
-          className="absolute top-1/4 right-1/4 w-6 h-6 bg-primary-container/30 rounded-full border border-primary flex items-center justify-center cursor-pointer shadow-[0_0_15px_#ff6a00] hover:scale-110 active:scale-95 transition-all text-[8px] text-white font-bold animate-[bounce_2s_infinite]"
+          className="absolute top-1/4 right-1/4 w-6 h-6 bg-primary-container/30 rounded-full border border-primary flex items-center justify-center cursor-pointer shadow-[0_0_15px_#FF8A24] hover:scale-110 active:scale-95 transition-all text-[10.5px] text-white font-bold animate-[bounce_2s_infinite]"
           title={gyms[1].name}
         >
           📍
@@ -112,7 +112,7 @@ export function NearbyGyms() {
             setSelectedGym(gyms[2]);
             alert("آکادمی بوکس و مبارزه اتم انتخاب شد!");
           }}
-          className="absolute bottom-1/3 right-1/2 w-6 h-6 bg-primary-container/30 rounded-full border border-primary flex items-center justify-center cursor-pointer shadow-[0_0_15px_#ff6a00] hover:scale-110 active:scale-95 transition-all text-[8px] text-white font-bold animate-[bounce_2s_infinite]"
+          className="absolute bottom-1/3 right-1/2 w-6 h-6 bg-primary-container/30 rounded-full border border-primary flex items-center justify-center cursor-pointer shadow-[0_0_15px_#FF8A24] hover:scale-110 active:scale-95 transition-all text-[10.5px] text-white font-bold animate-[bounce_2s_infinite]"
           title={gyms[2].name}
         >
           📍
@@ -121,7 +121,7 @@ export function NearbyGyms() {
         {/* Bottom map action card */}
         <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center bg-surface-dim/95 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-white/5 shadow-2xl">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#FF6A00] rounded-full animate-ping" />
+            <span className="w-2.5 h-2.5 bg-[var(--fx-brand)] rounded-full animate-ping" />
             <span className="text-xs font-semibold text-on-surface">۳ مجموعه ورزشی نزدیک شما باز هستند</span>
           </div>
           <button
@@ -152,15 +152,15 @@ export function NearbyGyms() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
-              <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-md text-[11px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-bold">
-                <Star size={12} className="text-[#FFB000] fill-[#FFB000]" />
+              <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-md text-[10.5px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-bold">
+                <Star size={12} className="text-[var(--fx-brand-light)] fill-[var(--fx-brand-light)]" />
                 <span className="text-on-surface">{gym.rating}</span>
               </div>
             </div>
 
             <div className="p-5 flex-grow flex flex-col justify-between">
               <div>
-                <h5 className="font-extrabold text-[#e5e1e6] text-base leading-snug">{gym.name}</h5>
+                <h5 className="font-extrabold text-[var(--fx-text-primary)] text-base leading-snug">{gym.name}</h5>
                 <div className="flex gap-4 items-center text-xs text-on-surface-variant/60 font-semibold mt-2.5">
                   <span className="flex items-center gap-1">
                     <MapPin size={13} className="text-primary" />
@@ -179,7 +179,7 @@ export function NearbyGyms() {
                   <Coins size={14} />
                   <span>{gym.tokensCost} اعتبار برای رزرو</span>
                 </div>
-                <span className="text-[11px] text-primary hover:underline font-bold">رزرو فوری</span>
+                <span className="text-[10.5px] text-primary hover:underline font-bold">رزرو فوری</span>
               </div>
             </div>
           </div>
@@ -192,7 +192,7 @@ export function NearbyGyms() {
           id="booking-modal-overlay"
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-[fadeIn_0.3s_ease-out]"
         >
-          <div className="glass-panel w-full max-w-sm rounded-[2rem] p-6 text-right space-y-6 relative border border-white/10 shadow-2xl">
+          <div className="glass-panel w-full max-w-sm rounded-[24px] p-6 text-right space-y-6 relative border border-white/10 shadow-2xl">
             <h4 className="text-lg font-black text-on-surface border-b border-white/5 pb-3">رزرو سریع فیتوپیا</h4>
             
             <div className="space-y-4">
@@ -212,11 +212,11 @@ export function NearbyGyms() {
               <div className="bg-surface-container-lowest p-4 rounded-2xl space-y-2 border border-white/5 text-xs font-semibold">
                 <div className="flex justify-between">
                   <span className="text-on-surface-variant">بهای رزرو نهایی:</span>
-                  <span className="text-[#FFB000]">{selectedGym.tokensCost} اعتبار</span>
+                  <span className="text-[var(--fx-brand-light)]">{selectedGym.tokensCost} اعتبار</span>
                 </div>
                 <div className="flex justify-between border-t border-white/5 pt-2 mt-2">
                   <span className="text-on-surface-variant">کیف پول فعلی شما:</span>
-                  <span className="text-[#FF8A4C]">۲۴ اعتبار</span>
+                  <span className="text-[var(--fx-brand-light)]">۲۴ اعتبار</span>
                 </div>
               </div>
             </div>
@@ -224,7 +224,7 @@ export function NearbyGyms() {
             <div className="flex gap-3 pt-2">
               <button
                 onClick={() => handleBookGym(selectedGym)}
-                className="flex-grow py-3 bg-gradient-to-l from-[#FF6A00] to-[#FFB000] text-on-primary-container font-black text-xs rounded-xl cursor-pointer hover:brightness-110 active:scale-95 transition-all"
+                className="flex-grow py-3 bg-gradient-to-l from-[var(--fx-brand)] to-[var(--fx-brand-light)] text-on-primary-container font-black text-xs rounded-xl cursor-pointer hover:brightness-110 active:scale-95 transition-all"
               >
                 کاهش اعتبار و رزرو نهایی
               </button>

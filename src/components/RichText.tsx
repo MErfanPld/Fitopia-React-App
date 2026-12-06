@@ -5,7 +5,7 @@ export function RichText({ text }: { text: string | null | undefined }) {
   const blocks = parseDescription(text);
   if (blocks.length === 0) return <p className="text-sm text-white/60">توضیحاتی ثبت نشده است.</p>;
   return (
-    <div className="space-y-3 text-right text-[14px] leading-8 text-white/75" dir="rtl">
+    <div className="space-y-3 text-right text-[13px] leading-8 text-white/75" dir="rtl">
       {blocks.map((b, i) => {
         if (b.type === "heading") return <h3 key={i} className="pt-1 text-[15px] font-extrabold text-white">{b.text}</h3>;
         if (b.type === "list") {

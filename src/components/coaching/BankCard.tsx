@@ -61,12 +61,12 @@ export function BankCardView({ number, holder, bankCode, sheba, compact, childre
   return (
     <div className={`bank-card ${compact ? "compact" : ""}`} dir="rtl" style={{ background: `linear-gradient(135deg, ${b.from}, ${b.to})`, color: b.ink ?? "#fff" }}>
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[0.9rem] font-extrabold">{b.name}</span>
+        <span className="text-[13px] font-extrabold">{b.name}</span>
         <span className="chip" aria-hidden />
       </div>
       <p dir="ltr" className="bank-card-number num">{groupCard(number) || "•••• •••• •••• ••••"}</p>
       <div className="flex items-end justify-between gap-2">
-        <span className="min-w-0 truncate text-[0.85rem] font-semibold opacity-95">{holder || "نام دارندهٔ کارت"}</span>
+        <span className="min-w-0 truncate text-[13px] font-semibold opacity-95">{holder || "نام دارندهٔ کارت"}</span>
         {sheba ? <span dir="ltr" className="truncate text-[0.62rem] opacity-80">{sheba}</span> : null}
       </div>
       {children}

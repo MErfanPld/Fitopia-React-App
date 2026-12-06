@@ -14,7 +14,7 @@ export function GymMapPage() {
   }, []);
 
   return (
-    <div className="home-with-rail relative bg-[#07070A]">
+    <div className="home-with-rail relative bg-[var(--fx-canvas)]">
       {/* Full-bleed map down to the screen bottom; the glass nav floats over it */}
       <main
         className="fixed inset-0 z-0 pt-[env(safe-area-inset-top,0px)]"

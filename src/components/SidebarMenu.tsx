@@ -118,7 +118,7 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
           </button>
           <div className="min-w-0 text-right">
             <p className="truncate text-sm font-bold text-white">{displayName || "کاربر فیتوپیا"}</p>
-            <p className="text-[11px] text-white/60">منوی اصلی</p>
+            <p className="text-[10.5px] text-white/60">منوی اصلی</p>
           </div>
         </div>
 
@@ -151,7 +151,7 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-red-300/90 hover:bg-red-500/10"
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[var(--fx-danger)] hover:bg-[var(--fx-danger-soft)]"
           >
             <LogOut size={18} aria-hidden />
             خروج از حساب

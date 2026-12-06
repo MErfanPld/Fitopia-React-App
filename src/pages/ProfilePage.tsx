@@ -216,13 +216,13 @@ export function ProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
 
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-4 sm:gap-5">
           <section className="pt-1 space-y-1">
-            <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+            <h1 className="fx-page-title font-extrabold tracking-tight">
               پروفایل
             </h1>
             <p className="text-xs text-white/60 sm:text-sm">اطلاعات حساب و تنظیمات شخصی</p>
@@ -244,7 +244,7 @@ export function ProfilePage() {
                     {avatarPreview ? (
                       <img src={avatarPreview} alt="" onError={() => void refreshAvatarUrl()} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-[#121216]">
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-[var(--fx-surface)]">
                         <span className="text-2xl font-black text-primary">{initials}</span>
                       </div>
                     )}
@@ -268,8 +268,8 @@ export function ProfilePage() {
                   role="alert"
                   className={`flex items-start gap-2 rounded-2xl border px-4 py-3 text-sm ${
                     messageType === "success"
-                      ? "border-[#FF6A00]/35 bg-[#FF6A00]/10 text-[#FF8A4C]"
-                      : "border-red-500/25 bg-red-500/10 text-red-200"
+                      ? "border-[var(--fx-brand)]/35 bg-[var(--fx-brand)]/10 text-[var(--fx-brand-light)]"
+                      : "border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] text-[var(--fx-danger)]"
                   }`}
                 >
                   {messageType === "success" ? (
@@ -349,7 +349,7 @@ export function ProfilePage() {
                 معرفی فیتوپیا
               </button>
 
-              <button type="button" onClick={handleLogout} disabled={loggingOut} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 text-sm font-bold text-red-300 disabled:opacity-60">
+              <button type="button" onClick={handleLogout} disabled={loggingOut} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] text-sm font-bold text-[var(--fx-danger)] disabled:opacity-60">
                 {loggingOut ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <LogOut size={18} aria-hidden />}
                 خروج از حساب
               </button>

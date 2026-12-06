@@ -95,14 +95,14 @@ export function AddToHomeScreen() {
           className="fixed inset-x-0 z-[45] flex justify-center pointer-events-none px-3"
           style={{ bottom: "max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.5rem))" }}
         >
-          <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#FF6A00]/25 bg-[rgba(18,18,22,0.96)] backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-3.5 flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF6A00]/15 text-[#FF6A00]">
+          <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--fx-brand)]/25 bg-[rgba(42,42,47,0.96)] backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-3.5 flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--fx-brand)]/15 text-[var(--fx-brand)]">
               <Smartphone size={22} aria-hidden />
             </div>
 
             <div className="flex-1 min-w-0 text-right">
               <p className="text-sm font-bold text-white leading-snug">نصب فیتوپیا روی گوشی</p>
-              <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">
+              <p className="text-[10.5px] text-white/50 mt-0.5 leading-relaxed">
                 برای دسترسی سریع‌تر، به صفحه اصلی اضافه کنید
               </p>
             </div>
@@ -110,7 +110,7 @@ export function AddToHomeScreen() {
             <button
               type="button"
               onClick={handleInstall}
-              className="shrink-0 rounded-xl bg-[#FF6A00] text-white text-xs font-bold px-3.5 py-2.5 active:scale-95 transition-transform"
+              className="shrink-0 rounded-xl bg-[var(--fx-brand)] text-white text-xs font-bold px-3.5 py-2.5 active:scale-95 transition-transform"
             >
               نصب
             </button>
@@ -167,31 +167,31 @@ export function AddToHomeScreen() {
             {ios ? (
               <ol className="space-y-4 text-right">
                 <li className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF6A00]/15 text-[#FF6A00] text-sm font-bold">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fx-brand)]/15 text-[var(--fx-brand)] text-sm font-bold">
                     ۱
                   </span>
                   <div className="pt-1">
                     <p className="text-sm text-white/90 font-semibold flex items-center gap-1.5">
-                      دکمه <Share size={14} className="inline text-[#FF6A00]" /> Share را بزنید
+                      دکمه <Share size={14} className="inline text-[var(--fx-brand)]" /> Share را بزنید
                     </p>
-                    <p className="text-[11px] text-white/60 mt-0.5">
+                    <p className="text-[10.5px] text-white/60 mt-0.5">
                       پایین یا بالای صفحه Safari
                     </p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF6A00]/15 text-[#FF6A00] text-sm font-bold">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fx-brand)]/15 text-[var(--fx-brand)] text-sm font-bold">
                     ۲
                   </span>
                   <div className="pt-1">
                     <p className="text-sm text-white/90 font-semibold">
                       گزینه «Add to Home Screen» را انتخاب کنید
                     </p>
-                    <p className="text-[11px] text-white/60 mt-0.5">افزودن به صفحه اصلی</p>
+                    <p className="text-[10.5px] text-white/60 mt-0.5">افزودن به صفحه اصلی</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF6A00]/15 text-[#FF6A00] text-sm font-bold">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fx-brand)]/15 text-[var(--fx-brand)] text-sm font-bold">
                     ۳
                   </span>
                   <div className="pt-1">
@@ -202,31 +202,31 @@ export function AddToHomeScreen() {
             ) : (
               <ol className="space-y-4 text-right">
                 <li className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF6A00]/15 text-[#FF6A00] text-sm font-bold">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fx-brand)]/15 text-[var(--fx-brand)] text-sm font-bold">
                     ۱
                   </span>
                   <div className="pt-1">
                     <p className="text-sm text-white/90 font-semibold flex items-center gap-1.5">
-                      منوی <MoreVertical size={14} className="inline text-[#FF6A00]" /> سه‌نقطه را باز کنید
+                      منوی <MoreVertical size={14} className="inline text-[var(--fx-brand)]" /> سه‌نقطه را باز کنید
                     </p>
-                    <p className="text-[11px] text-white/60 mt-0.5">
+                    <p className="text-[10.5px] text-white/60 mt-0.5">
                       معمولاً بالا-راست یا پایین مرورگر Chrome
                     </p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF6A00]/15 text-[#FF6A00] text-sm font-bold">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fx-brand)]/15 text-[var(--fx-brand)] text-sm font-bold">
                     ۲
                   </span>
                   <div className="pt-1">
                     <p className="text-sm text-white/90 font-semibold">
                       «Install app» یا «Add to Home screen» را بزنید
                     </p>
-                    <p className="text-[11px] text-white/60 mt-0.5">نصب برنامه / افزودن به صفحه اصلی</p>
+                    <p className="text-[10.5px] text-white/60 mt-0.5">نصب برنامه / افزودن به صفحه اصلی</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF6A00]/15 text-[#FF6A00] text-sm font-bold">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fx-brand)]/15 text-[var(--fx-brand)] text-sm font-bold">
                     ۳
                   </span>
                   <div className="pt-1">
@@ -240,7 +240,7 @@ export function AddToHomeScreen() {
               <button
                 type="button"
                 onClick={handleInstall}
-                className="mt-6 w-full flex items-center justify-center gap-2 rounded-xl bg-[#FF6A00] text-white text-sm font-bold py-3 active:scale-[0.98] transition-transform"
+                className="mt-6 w-full flex items-center justify-center gap-2 rounded-xl bg-[var(--fx-brand)] text-white text-sm font-bold py-3 active:scale-[0.98] transition-transform"
               >
                 <Download size={16} aria-hidden />
                 نصب مستقیم

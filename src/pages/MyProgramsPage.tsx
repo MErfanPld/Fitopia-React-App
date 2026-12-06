@@ -29,7 +29,7 @@ const TABS = [
 
 function Meta({ p }: { p: Base }) {
   return (
-    <p className="text-[11px] text-white/55">
+    <p className="text-[10.5px] text-white/55">
       مربی: {p.coach_name || "—"} · {p.gym_name || "—"} · {fa(p.year)}/{fa(p.month)}
       {p.status === "completed" ? " · تمام‌شده" : ""}
     </p>
@@ -63,13 +63,13 @@ export function MyProgramsPage() {
   const doneCount = all.filter((p) => p.status === "completed").length;
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-5">
           <div className="flex items-center gap-3 pt-1">
             <button type="button" onClick={() => navigate(-1)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت"><ArrowRight size={20} aria-hidden /></button>
-            <div><h1 className="text-lg font-extrabold text-white">برنامه‌های من</h1><p className="text-[11px] text-white/60">برنامه‌هایی که مربی برایتان نوشته است</p></div>
+            <div><h1 className="fx-page-title font-extrabold">برنامه‌های من</h1><p className="text-[10.5px] text-white/60">برنامه‌هایی که مربی برایتان نوشته است</p></div>
           </div>
 
           <div className="grid grid-cols-3 gap-1.5" role="tablist" aria-label="نوع برنامه">
@@ -89,7 +89,7 @@ export function MyProgramsPage() {
           ) : null}
           {!data && !error ? <div className="skeleton h-40 rounded-2xl" aria-busy="true" /> : null}
           {error ? (
-            <div role="alert" className="space-y-3 rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-8 text-center">
+            <div role="alert" className="space-y-3 rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-5 py-8 text-center">
               <p className="text-sm font-bold text-white">بارگذاری برنامه‌ها انجام نشد.</p>
               <button type="button" onClick={() => void load()} className="btn btn-primary mx-auto inline-flex min-h-11 items-center gap-2 px-5 text-sm"><RefreshCw size={15} aria-hidden /> تلاش مجدد</button>
             </div>
@@ -98,7 +98,7 @@ export function MyProgramsPage() {
             <div className="space-y-2 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-5 py-10 text-center">
               <p className="text-sm font-bold text-white">هنوز برنامه‌ای ثبت نشده است</p>
               <p className="text-xs leading-6 text-white/55">{showDone ? "برنامهٔ تمام‌شده‌ای ندارید." : "وقتی مربی برایتان برنامه بنویسد، اینجا نمایش داده می‌شود. از «مربیان» یک مربی انتخاب کنید و درخواست برنامه بدهید."}</p>
-              {!showDone ? <button type="button" onClick={() => navigate("/coaches")} className="mx-auto mt-2 min-h-11 rounded-2xl bg-[#FF6A00] px-5 text-sm font-extrabold text-black">مشاهدهٔ مربیان</button> : null}
+              {!showDone ? <button type="button" onClick={() => navigate("/coaches")} className="mx-auto mt-2 min-h-11 rounded-2xl bg-[var(--fx-brand)] px-5 text-sm font-extrabold text-black">مشاهدهٔ مربیان</button> : null}
             </div>
           ) : null}
 
@@ -117,11 +117,11 @@ export function MyProgramsPage() {
                         <li key={e.id} className="rounded-xl bg-white/[0.04] px-3 py-2">
                           <button type="button" disabled={!e.exercise} onClick={() => e.exercise && openEx(e.exercise)} className="flex w-full items-center gap-2.5 text-right text-sm">
                             {e.exercise_image ? <img src={e.exercise_image} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg bg-white object-cover" /> : null}
-                            <span className="min-w-0 flex-1 font-semibold text-white">{e.exercise_name}{e.exercise ? <span className="block text-[11px] font-normal text-[#FF8A4C]">نحوهٔ اجرا ←</span> : null}</span>
+                            <span className="min-w-0 flex-1 font-semibold text-white">{e.exercise_name}{e.exercise ? <span className="block text-[10.5px] font-normal text-[var(--fx-brand-light)]">نحوهٔ اجرا ←</span> : null}</span>
                             <span className="shrink-0 text-xs text-white/70">{fa(e.sets)} ست × {fa(e.reps)}</span>
                           </button>
-                          {e.rest_seconds || e.weight_kg || e.tempo ? <p className="mt-1 text-[11px] text-white/50">{[e.weight_kg ? `وزنه ${fa(Number(e.weight_kg))} کیلو` : "", e.rest_seconds ? `استراحت ${fa(e.rest_seconds)} ثانیه` : "", e.tempo ? `تمپو ${e.tempo}` : ""].filter(Boolean).join("، ")}</p> : null}
-                          {e.notes ? <p className="text-[11px] text-white/55">{e.notes}</p> : null}
+                          {e.rest_seconds || e.weight_kg || e.tempo ? <p className="mt-1 text-[10.5px] text-white/50">{[e.weight_kg ? `وزنه ${fa(Number(e.weight_kg))} کیلو` : "", e.rest_seconds ? `استراحت ${fa(e.rest_seconds)} ثانیه` : "", e.tempo ? `تمپو ${e.tempo}` : ""].filter(Boolean).join("، ")}</p> : null}
+                          {e.notes ? <p className="text-[10.5px] text-white/55">{e.notes}</p> : null}
                         </li>
                       ))}
                     </ul>
@@ -155,7 +155,7 @@ export function MyProgramsPage() {
                   <li key={it.id} className="rounded-xl bg-white/[0.04] px-3 py-2 text-sm">
                     <span className="font-semibold text-white">{it.name}</span>
                     <span className="text-xs text-white/65">{[it.dosage, it.timing].filter(Boolean).length ? ` — ${[it.dosage, it.timing].filter(Boolean).join(" · ")}` : ""}</span>
-                    {it.notes ? <p className="text-[11px] text-white/55">{it.notes}</p> : null}
+                    {it.notes ? <p className="text-[10.5px] text-white/55">{it.notes}</p> : null}
                   </li>
                 ))}
               </ul>
@@ -164,7 +164,7 @@ export function MyProgramsPage() {
         </div>
       </main>
       <Sheet open={!!ex} onClose={() => setEx(null)} title={ex?.info ? ex.info.name_fa || ex.info.name : "نحوهٔ اجرای حرکت"}>
-        {ex?.err ? <p className="text-sm text-red-300">{ex.err}</p> : null}
+        {ex?.err ? <p className="text-sm text-[var(--fx-danger)]">{ex.err}</p> : null}
         {ex && !ex.info && !ex.err ? <div className="skeleton h-48 rounded-2xl" aria-busy="true" /> : null}
         {ex?.info ? <ExerciseDetail x={ex.info} /> : null}
       </Sheet>
@@ -184,8 +184,8 @@ function ExerciseDetail({ x }: { x: ExerciseInfo }) {
     <div className="space-y-3">
       {x.images.length ? <div className="ex-frames">{x.images.slice(0, 2).map((src, k) => <img key={src} src={src} alt={k === 0 ? x.name : ""} style={{ opacity: k === i ? 1 : 0 }} />)}</div> : null}
       {x.name_en && x.name_fa ? <p dir="ltr" className="text-right text-xs text-white/45">{x.name_en}</p> : null}
-      <div className="flex flex-wrap gap-1.5 text-[11px]">
-        {x.primary_muscle ? <span className="rounded-full bg-[#FF6A00]/15 px-2.5 py-1 text-[#FF8A4C]">{x.primary_muscle}</span> : null}
+      <div className="flex flex-wrap gap-1.5 text-[10.5px]">
+        {x.primary_muscle ? <span className="rounded-full bg-[var(--fx-brand)]/15 px-2.5 py-1 text-[var(--fx-brand-light)]">{x.primary_muscle}</span> : null}
         {x.equipment ? <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-white/75">{x.equipment}</span> : null}
         {x.level ? <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-white/75">{x.level}</span> : null}
       </div>
@@ -197,10 +197,10 @@ function ExerciseDetail({ x }: { x: ExerciseInfo }) {
           <ol dir={x.instructions_lang === "en" ? "ltr" : "rtl"} className={`list-decimal space-y-1 ps-5 text-[13px] leading-7 text-white/75 ${x.instructions_lang === "en" ? "text-left" : ""}`}>
             {x.steps.map((s, k) => <li key={k}>{s}</li>)}
           </ol>
-          {x.instructions_lang === "en" ? <p className="mt-1 text-[10px] text-white/40">متن راهنما از منبع (انگلیسی) است.</p> : null}
+          {x.instructions_lang === "en" ? <p className="mt-1 text-[10.5px] text-white/40">متن راهنما از منبع (انگلیسی) است.</p> : null}
         </div>
       ) : x.instructions ? <p className="whitespace-pre-line text-[13px] leading-7 text-white/75">{x.instructions}</p> : null}
-      {x.video_url ? <a href={x.video_url} target="_blank" rel="noreferrer" className="inline-block text-sm font-bold text-[#FF8A4C]">مشاهدهٔ ویدیو</a> : null}
+      {x.video_url ? <a href={x.video_url} target="_blank" rel="noreferrer" className="inline-block text-sm font-bold text-[var(--fx-brand-light)]">مشاهدهٔ ویدیو</a> : null}
     </div>
   );
 }

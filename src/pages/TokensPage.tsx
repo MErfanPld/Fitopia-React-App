@@ -56,7 +56,7 @@ export function TokensPage() {
   const history = useMemo(() => filterUsageHistory(tokens), [tokens]);
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
@@ -65,8 +65,8 @@ export function TokensPage() {
               <ArrowRight size={20} aria-hidden />
             </button>
             <div>
-              <h1 className="text-lg font-extrabold text-white">تاریخچه‌ی استفاده</h1>
-              <p className="text-[11px] text-white/60">ورودهایی که باشگاه تأیید کرده است</p>
+              <h1 className="fx-page-title font-extrabold">تاریخچه‌ی استفاده</h1>
+              <p className="text-[10.5px] text-white/60">ورودهایی که باشگاه تأیید کرده است</p>
             </div>
           </div>
 
@@ -77,7 +77,7 @@ export function TokensPage() {
           ) : null}
 
           {!loading && error ? (
-            <div role="alert" className="space-y-3 rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-8 text-center">
+            <div role="alert" className="space-y-3 rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-5 py-8 text-center">
               <p className="text-sm font-bold text-white">{error}</p>
               <button type="button" onClick={() => void load()} className="btn btn-primary mx-auto inline-flex min-h-12 items-center gap-2 px-6 text-sm"><RefreshCw size={16} aria-hidden /> تلاش مجدد</button>
             </div>
@@ -102,7 +102,7 @@ export function TokensPage() {
                       {fmtDate(t.used_at || t.issued_at)} · ساعت {fmtTime(t.used_at || t.issued_at)}
                     </p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-bold text-primary">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[10.5px] font-bold text-primary">
                     <CheckCircle2 size={12} aria-hidden /> استفاده‌شده
                   </span>
                 </li>

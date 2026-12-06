@@ -84,7 +84,7 @@ function normalizeCoach(raw: Record<string, unknown>, idx: number): CoachView {
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white tracking-tight">
+    <h2 className="flex items-center gap-2 text-[15px] font-bold text-white tracking-tight">
       <span className="inline-block h-4 w-1 rounded-full bg-primary shrink-0" aria-hidden />
       {children}
     </h2>
@@ -101,7 +101,7 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 
 function DetailSkeleton() {
   return (
-    <div className="min-h-dvh bg-[#07070A] home-with-rail" aria-busy="true">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] home-with-rail" aria-busy="true">
       <div className="home-shell home-pad pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="mx-auto max-w-3xl space-y-5 pb-28">
           <div className="skeleton aspect-[16/10] w-full rounded-2xl" />
@@ -399,9 +399,9 @@ export function GymDetailPage() {
   if (loading) return <DetailSkeleton />;
   if (error || !gym) {
     return (
-      <div className="min-h-dvh bg-[#07070A] home-with-rail flex flex-col">
+      <div className="min-h-dvh bg-[var(--fx-canvas)] home-with-rail flex flex-col">
         <div className="home-shell home-pad flex-1 flex flex-col items-center justify-center gap-4 text-center">
-          <AlertCircle className="h-10 w-10 text-red-300/80" aria-hidden />
+          <AlertCircle className="h-10 w-10 text-[var(--fx-danger)]" aria-hidden />
           <p className="text-sm font-semibold text-white">{error || "اطلاعات باشگاه یافت نشد"}</p>
           <button type="button" onClick={loadGym} className="btn btn-primary min-h-11 px-5 text-sm inline-flex items-center gap-2">
             <RefreshCw size={16} aria-hidden /> تلاش مجدد
@@ -430,9 +430,9 @@ export function GymDetailPage() {
             </div>
           ) : null}
           {selectedSport && accessReason !== "ok" ? (
-            <div role="alert" className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-3.5 text-right">
+            <div role="alert" className="space-y-3 rounded-xl border border-[rgba(255,179,92,0.35)] bg-[var(--fx-brand-light)]/[0.07] p-3.5 text-right">
               <div className="space-y-1">
-                <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Lock size={14} className="text-amber-300" aria-hidden />{ACCESS_REASON_TEXT[accessReason].title}</p>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-white"><Lock size={14} className="text-[var(--fx-warn)]" aria-hidden />{ACCESS_REASON_TEXT[accessReason].title}</p>
                 <p className="text-xs leading-relaxed text-white/65">{ACCESS_REASON_TEXT[accessReason].body}</p>
                 <p className="text-xs text-white/60">هزینه هر جلسه: {toPersianDigits(selectedSportInfo?.credits_per_session ?? 1)} اعتبار</p>
               </div>
@@ -442,7 +442,7 @@ export function GymDetailPage() {
                     <li key={p.id}>
                       <button type="button" onClick={() => navigate(`/subscriptions/${p.id}`, { state: { from: `/gym/${gymId}` } })} className="w-full rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-right">
                         <span className="flex items-center justify-between gap-2 text-sm font-bold text-white"><span className="truncate">{p.name}</span><span className="shrink-0 tabular-nums text-primary">{p.price === 0 ? "رایگان" : `${toPersianDigits(p.price.toLocaleString("en-US"))} تومان`}</span></span>
-                        <span className="mt-0.5 block text-[11px] text-white/60">{toPersianDigits(p.token_count)} اعتبار · {toPersianDigits(p.duration_days)} روز · {toPersianDigits(p.gyms_count)} باشگاه</span>
+                        <span className="mt-0.5 block text-[10.5px] text-white/60">{toPersianDigits(p.token_count)} اعتبار · {toPersianDigits(p.duration_days)} روز · {toPersianDigits(p.gyms_count)} باشگاه</span>
                       </button>
                     </li>
                   ))}
@@ -457,7 +457,7 @@ export function GymDetailPage() {
           ) : null}
           <div className="flex flex-wrap gap-2 justify-end">
             {sportSchedule && SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""] ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-white/80">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-[10.5px] font-semibold text-white/80">
                 <Users size={12} aria-hidden /> {SPORT_GENDER_FA[sportSchedule.gender_restriction ?? ""]}
               </span>
             ) : null}
@@ -465,7 +465,7 @@ export function GymDetailPage() {
           <div>
             <p className="mb-2 text-xs font-bold text-white/80">برنامه‌ی کلاس‌ها</p>
             {sportLoading ? <p className="py-3 text-center text-sm text-white/60">در حال بارگذاری…</p>
-            : scheduleError ? <p className="py-3 text-center text-sm text-red-300/90">{scheduleError}</p>
+            : scheduleError ? <p className="py-3 text-center text-sm text-[var(--fx-danger)]">{scheduleError}</p>
             : !sportSchedule || sportSchedule.schedules.length === 0 ? <p className="py-3 text-center text-sm text-white/60">برنامه‌ای برای این رشته ثبت نشده است</p>
             : (
               <ul className="space-y-1.5">
@@ -480,14 +480,14 @@ export function GymDetailPage() {
           </div>
           {gym.working_hours && (
             <div className="rounded-xl border border-[var(--fx-border)] bg-white/[0.03] p-3.5 text-right">
-              <p className="text-[11px] text-white/60 mb-1">ساعت فعالیت</p>
+              <p className="text-[10.5px] text-white/60 mb-1">ساعت فعالیت</p>
               <p className="text-sm font-semibold text-white">{gym.working_hours}</p>
             </div>
           )}
           <div>
             <p className="mb-2 text-xs font-bold text-white/80">مربیان این رشته</p>
             {sportLoading ? <p className="py-6 text-center text-sm text-white/60">در حال بارگذاری…</p>
-            : sportError ? <p className="py-6 text-center text-sm text-red-300/90">{sportError}</p>
+            : sportError ? <p className="py-6 text-center text-sm text-[var(--fx-danger)]">{sportError}</p>
             : !sportCoaches || sportCoaches.length === 0 ? <p className="py-6 text-center text-sm text-white/60">{coachesLocked ? "فهرست مربیان این رشته بعد از تهیهٔ اشتراک نمایش داده می‌شود." : "مربی‌ای ثبت نشده است"}</p>
             : (
               <ul className="space-y-2">
@@ -502,7 +502,7 @@ export function GymDetailPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-white truncate">{c.name}</p>
-                        {c.specialty && <p className="text-[11px] text-white/50 truncate">{c.specialty}</p>}
+                        {c.specialty && <p className="text-[10.5px] text-white/50 truncate">{c.specialty}</p>}
                       </div>
                       <ChevronLeft size={16} className="text-white/60 shrink-0" aria-hidden />
                     </button>
@@ -515,8 +515,8 @@ export function GymDetailPage() {
   );
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
-      <header className={`sticky top-0 z-40 border-b border-[var(--fx-border)] bg-[#07070A]/88 backdrop-blur-md ${embedded ? "hidden" : ""}`}>
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
+      <header className={`sticky top-0 z-40 border-b border-[var(--fx-border)] bg-[var(--fx-canvas)]/88 backdrop-blur-md ${embedded ? "hidden" : ""}`}>
         <div className="home-shell home-pad flex items-center justify-between gap-3 py-2.5 pt-[max(0.5rem,env(safe-area-inset-top))]">
           {embedded ? (
             <span className="min-h-11 min-w-11" aria-hidden />
@@ -551,26 +551,26 @@ export function GymDetailPage() {
                   <img src={slides[slideIndex]} alt="" className="h-full w-full object-cover" />
                 </button>
               ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#1a1410] to-[#0e0e12] flex items-center justify-center">
+                <div className="absolute inset-0 bg-gradient-to-br from-[#1a1410] to-[var(--fx-surface)] flex items-center justify-center">
                   <Building2 className="h-12 w-12 text-white/20" aria-hidden />
                 </div>
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07070A] via-[#07070A]/35 to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--fx-canvas)] via-[var(--fx-canvas)]/35 to-transparent" />
               <div className="absolute top-3 inset-x-3 flex items-start justify-between gap-2">
                 {gym.is_popular ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-black">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10.5px] font-bold text-black">
                     <Star size={11} className="fill-current" aria-hidden /> محبوب
                   </span>
                 ) : <span />}
                 <div className="flex items-center gap-1.5">
                   {slides.length > 1 && (
-                    <span className="rounded-full bg-black/55 px-2 py-1 text-[11px] font-semibold text-white/85">
+                    <span className="rounded-full bg-black/55 px-2 py-1 text-[10.5px] font-semibold text-white/85">
                       {toPersianDigits(slideIndex + 1)} / {toPersianDigits(slides.length)}
                     </span>
                   )}
                   {rating && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
-                      <Star size={12} className="fill-amber-300 text-amber-300" aria-hidden />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10.5px] font-semibold text-[var(--fx-warn)]">
+                      <Star size={12} className="fill-[var(--fx-brand-light)] text-[var(--fx-warn)]" aria-hidden />
                       {toPersianDigits(rating)}
                     </span>
                   )}
@@ -589,7 +589,7 @@ export function GymDetailPage() {
               <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 space-y-1.5">
                 <h2 className="text-[clamp(1.15rem,4vw,1.5rem)] font-extrabold text-white leading-tight">{gym.name}</h2>
                 {gym.address && (
-                  <p className="flex items-start justify-end gap-1.5 text-[12px] text-white/65">
+                  <p className="flex items-start justify-end gap-1.5 text-[13px] text-white/65">
                     <span className="line-clamp-2 min-w-0">{gym.address}</span>
                     <MapPin size={14} className="shrink-0 mt-0.5 text-primary" aria-hidden />
                   </p>
@@ -608,20 +608,20 @@ export function GymDetailPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
-              gymGender === "women" ? "border-pink-500/25 bg-pink-500/10 text-pink-300"
-              : gymGender === "men" ? "border-sky-500/25 bg-sky-500/10 text-sky-300"
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10.5px] font-semibold ${
+              gymGender === "women" ? "border-[var(--fx-accent-line)] bg-[var(--fx-accent-soft)] text-[var(--fx-brand-light)]"
+              : gymGender === "men" ? "border-[var(--fx-border-default)] bg-[var(--fx-surface-raised)] text-[var(--fx-text-tertiary)]"
               : "border-white/10 bg-white/[0.04] text-white/75"
             }`}>
               <Users size={13} aria-hidden /> {genderLabelFa(gymGender)}
             </span>
             {gym.working_hours && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/70">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10.5px] text-white/70">
                 <Clock size={13} className="text-primary/90" aria-hidden /> {gym.working_hours}
               </span>
             )}
             {phoneDisplay && phoneHref && (
-              <a href={phoneHref} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/70" dir="rtl">
+              <a href={phoneHref} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10.5px] text-white/70" dir="rtl">
                 <Phone size={13} className="text-primary/90" aria-hidden />
                 <span className="tabular-nums tracking-wide">{phoneDisplay}</span>
               </a>
@@ -631,7 +631,7 @@ export function GymDetailPage() {
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
               <SectionTitle><span className="inline-flex items-center gap-1.5"><Dumbbell size={15} className="text-primary" aria-hidden /> رشته‌ها</span></SectionTitle>
-              {accessLoading && <span className="text-[11px] text-white/60">بررسی دسترسی…</span>}
+              {accessLoading && <span className="text-[10.5px] text-white/60">بررسی دسترسی…</span>}
             </div>
             {sportsList.length === 0 ? (
               <p className="text-sm text-white/60">رشته‌ای ثبت نشده است.</p>
@@ -650,7 +650,7 @@ export function GymDetailPage() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-bold text-white">{sport.name}</span>
-                          <span className="block text-[11px] text-white/55">{allowed ? "در اشتراک شما فعال است" : "برنامه، مربی و شرایط دسترسی"}</span>
+                          <span className="block text-[10.5px] text-white/55">{allowed ? "در اشتراک شما فعال است" : "برنامه، مربی و شرایط دسترسی"}</span>
                         </span>
                         <ChevronDown size={18} className={`shrink-0 text-white/60 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
                       </button>
@@ -667,7 +667,7 @@ export function GymDetailPage() {
               <div className="mb-3"><SectionTitle>امکانات</SectionTitle></div>
               <div className="flex flex-wrap gap-2">
                 {gym.facilities.map((f) => (
-                  <span key={f.id} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-white/75">{f.title}</span>
+                  <span key={f.id} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-medium text-white/75">{f.title}</span>
                 ))}
               </div>
             </Card>
@@ -677,7 +677,7 @@ export function GymDetailPage() {
             <Card>
               <div className="mb-3 flex items-center justify-between">
                 <SectionTitle><span className="inline-flex items-center gap-1.5"><Users size={15} className="text-primary" aria-hidden /> مربیان</span></SectionTitle>
-                <span className="text-[11px] text-white/60">{toPersianDigits(coachesList.length)} نفر</span>
+                <span className="text-[10.5px] text-white/60">{toPersianDigits(coachesList.length)} نفر</span>
               </div>
               <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1">
                 {coachesList.map((coach) => (
@@ -689,7 +689,7 @@ export function GymDetailPage() {
                       )}
                     </div>
                     <p className="text-xs font-bold text-white line-clamp-1">{coach.name}</p>
-                    {coach.specialty && <p className="mt-0.5 text-[11px] text-white/60 line-clamp-1">{coach.specialty}</p>}
+                    {coach.specialty && <p className="mt-0.5 text-[10.5px] text-white/60 line-clamp-1">{coach.specialty}</p>}
                   </button>
                 ))}
               </div>
@@ -744,7 +744,7 @@ export function GymDetailPage() {
               <div className="flex items-center justify-end gap-1">
                 {[1,2,3,4,5].map((n) => (
                   <button key={n} type="button" onClick={() => setCommentRating(n)} className="p-1" aria-label={`${n} ستاره`}>
-                    <Star size={18} className={commentRating >= n ? "fill-amber-300 text-amber-300" : "text-white/25"} aria-hidden />
+                    <Star size={18} className={commentRating >= n ? "fill-[var(--fx-brand-light)] text-[var(--fx-warn)]" : "text-white/25"} aria-hidden />
                   </button>
                 ))}
               </div>
@@ -768,8 +768,8 @@ export function GymDetailPage() {
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-xs font-bold text-white/90">{c.user_name}</span>
                       {typeof c.rating === "number" && (
-                        <span className="inline-flex items-center gap-0.5 text-[11px] text-amber-200/90">
-                          <Star size={10} className="fill-amber-300 text-amber-300" aria-hidden />
+                        <span className="inline-flex items-center gap-0.5 text-[10.5px] text-[var(--fx-warn)]">
+                          <Star size={10} className="fill-[var(--fx-brand-light)] text-[var(--fx-warn)]" aria-hidden />
                           {toPersianDigits(c.rating)}
                         </span>
                       )}
@@ -786,22 +786,22 @@ export function GymDetailPage() {
               <div className="mb-2.5"><SectionTitle>شبکه‌های اجتماعی</SectionTitle></div>
               <div className="flex flex-wrap justify-end gap-2">
                 {gym.instagram && (
-                  <a href={gym.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[11px] font-semibold text-white/75">
+                  <a href={gym.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[10.5px] font-semibold text-white/75">
                     <Instagram size={14} className="text-primary" aria-hidden /> اینستاگرام
                   </a>
                 )}
                 {gym.telegram && (
-                  <a href={gym.telegram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[11px] font-semibold text-white/75">
+                  <a href={gym.telegram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[10.5px] font-semibold text-white/75">
                     <Send size={14} className="text-primary" aria-hidden /> تلگرام
                   </a>
                 )}
                 {gym.whatsapp && (
-                  <a href={`https://wa.me/${String(gym.whatsapp).replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[11px] font-semibold text-white/75">
+                  <a href={`https://wa.me/${String(gym.whatsapp).replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[10.5px] font-semibold text-white/75">
                     <MessageCircle size={14} className="text-primary" aria-hidden /> واتساپ
                   </a>
                 )}
                 {gym.website && (
-                  <a href={gym.website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[11px] font-semibold text-white/75">
+                  <a href={gym.website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[10.5px] font-semibold text-white/75">
                     <Globe size={14} className="text-primary" aria-hidden /> وب‌سایت
                   </a>
                 )}
@@ -836,13 +836,13 @@ export function GymDetailPage() {
         <div className="grid grid-cols-4 gap-3">
           {[
             { id: "tg", label: "تلگرام", href: `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(gym.name)}`, icon: <Send size={22} aria-hidden />, color: "bg-[#229ED9]/15 text-[#5AC8FA]" },
-            { id: "wa", label: "واتساپ", href: `https://wa.me/?text=${encodeURIComponent(gym.name + " " + shareUrl)}`, icon: <MessageCircle size={22} aria-hidden />, color: "bg-[#FF6A00]/15 text-[#FF8A4C]" },
+            { id: "wa", label: "واتساپ", href: `https://wa.me/?text=${encodeURIComponent(gym.name + " " + shareUrl)}`, icon: <MessageCircle size={22} aria-hidden />, color: "bg-[var(--fx-brand)]/15 text-[var(--fx-brand-light)]" },
             { id: "x", label: "ایکس", href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(gym.name)}`, icon: <Share2 size={22} aria-hidden />, color: "bg-white/10 text-white" },
           ].map((it) => (
             <a key={it.id} href={it.href} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}
               className="flex flex-col items-center gap-1.5">
               <span className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl ${it.color}`}>{it.icon}</span>
-              <span className="text-[11px] font-medium text-white/80">{it.label}</span>
+              <span className="text-[10.5px] font-medium text-white/80">{it.label}</span>
             </a>
           ))}
           <button type="button" onClick={async () => {
@@ -855,14 +855,14 @@ export function GymDetailPage() {
             }
           }} className="flex flex-col items-center gap-1.5">
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Copy size={22} aria-hidden /></span>
-            <span className="text-[11px] font-medium text-white/80">کپی لینک</span>
+            <span className="text-[10.5px] font-medium text-white/80">کپی لینک</span>
           </button>
           {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
             <button type="button" onClick={async () => {
               try { await navigator.share({ title: gym.name, url: shareUrl }); setShareOpen(false); } catch { /* cancel */ }
             }} className="flex flex-col items-center gap-1.5">
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white"><Link2 size={22} aria-hidden /></span>
-              <span className="text-[11px] font-medium text-white/80">سایر</span>
+              <span className="text-[10.5px] font-medium text-white/80">سایر</span>
             </button>
           )}
         </div>

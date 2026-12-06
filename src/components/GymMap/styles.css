@@ -5,7 +5,7 @@
   width: 100%;
   height: 100%;
   min-height: 240px;
-  background: #07070a;
+  background: #1C1C1F;
   overflow: hidden;
 }
 
@@ -40,11 +40,11 @@
 }
 
 .neshan-map .maplibregl-ctrl-attrib a {
-  color: #ff8a4c !important;
+  color: #FFB35C !important;
 }
 
 .neshan-map .maplibregl-ctrl-group {
-  background: rgba(18, 18, 22, 0.95) !important;
+  background: rgba(42, 42, 47, 0.95) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
 }
@@ -63,7 +63,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  background: rgba(7, 7, 10, 0.88);
+  background: rgba(28, 28, 31, 0.88);
   backdrop-filter: blur(4px);
 }
 
@@ -109,7 +109,7 @@
   height: 2.75rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(18, 18, 22, 0.95);
+  background: rgba(42, 42, 47, 0.95);
   color: rgba(255, 255, 255, 0.85);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(8px);
@@ -122,12 +122,12 @@
 }
 
 .gym-map-fab--primary {
-  color: #ff6a00;
-  border-color: rgba(255, 106, 0, 0.35);
+  color: #FF8A24;
+  border-color: rgba(255, 138, 36, 0.35);
 }
 
 .gym-map-fab--list {
-  color: #ff6a00;
+  color: #FF8A24;
 }
 
 .gym-pin-marker {
@@ -145,7 +145,7 @@
 
 .gym-pin.is-active {
   transform: scale(1.12);
-  filter: drop-shadow(0 6px 10px rgba(255, 106, 0, 0.55));
+  filter: drop-shadow(0 6px 10px rgba(255, 138, 36, 0.55));
 }
 
 .gym-pin-badge {
@@ -155,7 +155,7 @@
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #ffb020;
+  background: #FFB35C;
   color: #000;
   font-size: 9px;
   font-weight: 900;
@@ -180,16 +180,16 @@
   position: absolute;
   inset: 6px;
   border-radius: 999px;
-  background: #ff6a00;
+  background: #FF8A24;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 2px rgba(255, 106, 0, 0.35);
+  box-shadow: 0 0 0 2px rgba(255, 138, 36, 0.35);
 }
 
 .user-dot-pulse {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: rgba(255, 106, 0, 0.25);
+  background: rgba(255, 138, 36, 0.25);
   animation: user-pulse 2s ease-out infinite;
 }
 
@@ -258,7 +258,7 @@
 .retry-btn,
 .retry-small-btn {
   padding: 4px 12px;
-  background: #ff6a00;
+  background: #FF8A24;
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -338,9 +338,9 @@
   cursor: pointer;
 }
 .gym-map-chip.is-on {
-  border-color: rgba(255, 106, 0, 0.6);
-  background: rgba(255, 106, 0, 0.16);
-  color: #ff8a4c;
+  border-color: rgba(255, 138, 36, 0.6);
+  background: rgba(255, 138, 36, 0.16);
+  color: #FFB35C;
 }
 .gym-map-chip--clear { color: rgba(255, 255, 255, 0.65); }
 .gym-map-count { margin-inline-start: auto; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
@@ -348,7 +348,7 @@
 .gym-map-link {
   border: 0;
   background: transparent;
-  color: #ff8a4c;
+  color: #FFB35C;
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -364,7 +364,7 @@
   padding: 0 1rem;
   border: 0;
   border-radius: 0.85rem;
-  background: #ff6a00;
+  background: #FF8A24;
   color: #fff;
   font-family: inherit;
   font-size: 13px;
@@ -383,7 +383,7 @@
 .nearby-panel__chev:focus-visible,
 .nearby-panel__close:focus-visible,
 .gym-pin-marker:focus-visible {
-  outline: 2px solid #ff8a4c;
+  outline: 2px solid #FFB35C;
   outline-offset: 2px;
 }
 
@@ -403,9 +403,9 @@
   min-height: 2.75rem;
   padding: 0 1rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 106, 0, 0.45);
-  background: rgba(18, 18, 22, 0.9);
-  color: #ff8a4c;
+  border: 1px solid rgba(255, 138, 36, 0.45);
+  background: rgba(42, 42, 47, 0.9);
+  color: #FFB35C;
   font-family: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -414,7 +414,7 @@
   cursor: pointer;
 }
 .gym-map-locate:disabled { opacity: 0.4; cursor: not-allowed; }
-.gym-map-locate:focus-visible { outline: 2px solid #ff8a4c; outline-offset: 2px; }
+.gym-map-locate:focus-visible { outline: 2px solid #FFB35C; outline-offset: 2px; }
 .gym-map-hint {
   max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.55rem 0.75rem;
@@ -462,7 +462,7 @@
   touch-action: none; /* we handle the vertical drag */
 }
 .map-sheet__handle:active { cursor: grabbing; }
-.map-sheet__handle:focus-visible { outline: 2px solid #ff8a4c; outline-offset: -2px; }
+.map-sheet__handle:focus-visible { outline: 2px solid #FFB35C; outline-offset: -2px; }
 .map-sheet__grip {
   width: 2.75rem;
   height: 0.28rem;
@@ -500,7 +500,7 @@
   width: 100%;
   height: 100%;
   border: 0;
-  background: #07070a;
+  background: #1C1C1F;
 }
 .map-sheet__frame-loading {
   position: absolute;
@@ -511,16 +511,16 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: #07070a;
+  background: #1C1C1F;
 }
 @media (prefers-reduced-motion: reduce) {
   .map-sheet, .gym-map-fabs { transition: none; }
 }
 
 .gym-map-btn.is-on {
-  border-color: rgba(255, 106, 0, 0.6);
-  background: rgba(255, 106, 0, 0.18);
-  color: #ff8a4c;
+  border-color: rgba(255, 138, 36, 0.6);
+  background: rgba(255, 138, 36, 0.18);
+  color: #FFB35C;
 }
 
 /* ── compact control column (locate · zoom in · zoom out · refresh) ── */
@@ -530,7 +530,7 @@
   overflow: hidden;
   border-radius: 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(18, 18, 22, 0.95);
+  background: rgba(42, 42, 47, 0.95);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 .gym-map-ctrl {
@@ -547,9 +547,9 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .gym-map-ctrl:last-child { border-bottom: 0; }
-.gym-map-ctrl--primary { color: #ff6a00; }
+.gym-map-ctrl--primary { color: #FF8A24; }
 .gym-map-ctrl:disabled { opacity: 0.4; }
-.gym-map-ctrl:focus-visible { outline: 2px solid #ff8a4c; outline-offset: -2px; }
+.gym-map-ctrl:focus-visible { outline: 2px solid #FFB35C; outline-offset: -2px; }
 
 /* half-open sheet: a vertical drag anywhere resizes the sheet (the list scrolls once it is fully open) */
 .map-sheet.is-half,

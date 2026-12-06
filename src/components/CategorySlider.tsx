@@ -49,7 +49,7 @@ export function CategorySlider() {
       <section className="space-y-3" aria-busy="true" aria-label="فعالیت‌ها">
         <div className="grid grid-cols-4 gap-2.5">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="skeleton h-[4.75rem] rounded-[1.1rem]" />
+            <div key={i} className="skeleton h-[4.75rem] rounded-[16px]" />
           ))}
         </div>
       </section>
@@ -68,12 +68,12 @@ export function CategorySlider() {
               key={sport.id}
               type="button"
               onClick={() => navigate(`/gym/all?sport=${sport.id}`)}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[1.1rem] border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1 py-2.5 min-h-[4.75rem] active:scale-[0.97] transition-transform"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[16px] border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1 py-2.5 min-h-[4.75rem] active:scale-[0.97] transition-transform"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(255,138,36,0.12)] text-[#FF8A24]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(255,138,36,0.12)] text-[var(--fx-brand)]">
                 <Icon size={18} strokeWidth={1.9} aria-hidden />
               </span>
-              <span className="text-[11px] font-semibold text-[var(--fx-text-2)] text-center leading-tight line-clamp-2 px-0.5">
+              <span className="text-[10.5px] font-semibold text-[var(--fx-text-2)] text-center leading-tight line-clamp-2 px-0.5">
                 {sport.name}
               </span>
             </button>

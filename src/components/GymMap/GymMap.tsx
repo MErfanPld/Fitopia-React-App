@@ -36,14 +36,14 @@ import "./styles.css";
 
 function gymPinHtml(gym: Gym, highlighted: boolean): string {
   const popular = gym.is_popular;
-  const fill = highlighted ? "#FF8A4C" : "#FF6A00";
+  const fill = highlighted ? "#FFB35C" : "#FF8A24";
   return `
     <div class="gym-pin ${popular ? "is-popular" : ""} ${highlighted ? "is-active" : ""}">
       <svg width="36" height="44" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M18 0C8.6 0 1 7.6 1 17c0 12.2 17 27 17 27s17-14.8 17-27C35 7.6 27.4 0 18 0z" fill="${fill}"/>
         <path d="M18 0C8.6 0 1 7.6 1 17c0 12.2 17 27 17 27s17-14.8 17-27C35 7.6 27.4 0 18 0z" stroke="#fff" stroke-width="2" fill="none" opacity="0.35"/>
         <circle cx="18" cy="16" r="6.5" fill="#fff"/>
-        <circle cx="18" cy="16" r="3.2" fill="${popular ? "#FF6A00" : "#121216"}"/>
+        <circle cx="18" cy="16" r="3.2" fill="${popular ? "#FF8A24" : "#2A2A2F"}"/>
       </svg>
       ${popular ? '<span class="gym-pin-badge">★</span>' : ""}
     </div>`;
@@ -323,10 +323,10 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
               14, 60,
               16, 100,
             ],
-            "circle-color": "#FF6A00",
+            "circle-color": "#FF8A24",
             "circle-opacity": 0.08,
             "circle-stroke-width": 1,
-            "circle-stroke-color": "#FF6A00",
+            "circle-stroke-color": "#FF8A24",
             "circle-stroke-opacity": 0.35,
           },
         });
@@ -517,7 +517,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
       <div className="gym-map-canvas">
         {missingKey ? (
           <div className="gym-map-loading">
-            <AlertCircle className="text-amber-400" size={28} aria-hidden />
+            <AlertCircle className="text-[var(--fx-warn)]" size={28} aria-hidden />
             <p className="text-sm font-bold text-white text-center px-4">
               کلید API نشان تنظیم نشده است
             </p>
@@ -539,7 +539,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
 
         {mapError ? (
           <div className="gym-map-loading" role="alert">
-            <AlertCircle className="text-amber-400" size={28} aria-hidden />
+            <AlertCircle className="text-[var(--fx-warn)]" size={28} aria-hidden />
             <p className="text-sm font-bold text-white text-center px-4">{mapError}</p>
             <button type="button" className="gym-map-btn" onClick={() => window.location.reload()}>
               <RefreshCcw size={15} aria-hidden /> تلاش مجدد
@@ -584,9 +584,9 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
             </div>
 
             {filtersOpen ? (
-              <div id="gym-map-filter-panel" className="mt-1.5 space-y-2 rounded-xl border border-white/10 bg-[#101014]/95 p-2" role="group" aria-label="فیلترها">
+              <div id="gym-map-filter-panel" className="mt-1.5 space-y-2 rounded-xl border border-white/10 bg-[var(--fx-canvas)]/95 p-2" role="group" aria-label="فیلترها">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-white/80">فیلتر باشگاه‌ها</span>
+                  <span className="text-[10.5px] font-bold text-white/80">فیلتر باشگاه‌ها</span>
                   <button type="button" className="no-tap-min inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80" onClick={() => setFiltersOpen(false)} aria-label="بستن فیلترها">
                     <X size={14} aria-hidden />
                   </button>
@@ -601,7 +601,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
                 </div>
                 {sportOptions.length > 0 ? (
                   <div>
-                    <p className="mb-1 text-[10px] text-white/55">رشته (یکی را انتخاب کنید)</p>
+                    <p className="mb-1 text-[10.5px] text-white/55">رشته (یکی را انتخاب کنید)</p>
                     <div className="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5" role="radiogroup" aria-label="رشته">
                       {sportOptions.map((sp) => (
                         <button key={sp.id} type="button" role="radio" aria-checked={draft.sport === sp.id} className={`gym-map-chip shrink-0 ${draft.sport === sp.id ? "is-on" : ""}`} onClick={() => setDraft((d) => ({ ...d, sport: d.sport === sp.id ? null : sp.id }))}>{sp.name}</button>
@@ -610,14 +610,14 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
                   </div>
                 ) : null}
                 <div className="flex gap-1.5">
-                  <button type="button" className="no-tap-min h-9 flex-1 rounded-lg bg-[#FF6A00] text-xs font-bold text-black" onClick={applyFilters}>تأیید</button>
+                  <button type="button" className="no-tap-min h-9 flex-1 rounded-lg bg-[var(--fx-brand)] text-xs font-bold text-black" onClick={applyFilters}>تأیید</button>
                   {hasFilters ? <button type="button" className="no-tap-min h-9 rounded-lg border border-white/15 px-3 text-xs font-semibold text-white/80" onClick={clearFilters}>حذف فیلترها</button> : null}
                 </div>
               </div>
             ) : null}
 
             {locError || gymsError ? (
-              <p className="mt-1 flex items-start gap-1 text-[11px] text-amber-200/90" role="status">
+              <p className="mt-1 flex items-start gap-1 text-[10.5px] text-[var(--fx-warn)]" role="status">
                 <AlertCircle size={12} className="shrink-0 mt-0.5" aria-hidden />
                 <span className="flex-1">{gymsError || locError}</span>
                 <button type="button" className="gym-map-link" onClick={handleRetry}>تلاش مجدد</button>
@@ -682,7 +682,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
               </button>
               <div className="min-w-0 flex-1 text-right">
                 <h2 className="truncate text-sm font-extrabold text-white">{selectedGym?.name || "جزئیات باشگاه"}</h2>
-                <p className="text-[11px] text-white/60">جزئیات باشگاه</p>
+                <p className="text-[10.5px] text-white/60">جزئیات باشگاه</p>
               </div>
               {selectedId !== null ? (
                 <button
@@ -699,7 +699,7 @@ export default function GymMap({ onSheetOpenChange }: { onSheetOpenChange?: (ope
             <>
               <div className="min-w-0 flex-1 text-right">
                 <h2 className="text-sm font-extrabold text-white">باشگاه‌ها</h2>
-                <p className="text-[11px] text-white/60">
+                <p className="text-[10.5px] text-white/60">
                   {gymsLoading ? "در حال بارگذاری…" : `${visibleGyms.length.toLocaleString("fa-IR")} مورد`}
                 </p>
               </div>

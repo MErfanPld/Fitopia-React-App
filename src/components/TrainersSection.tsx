@@ -67,7 +67,7 @@ export function TrainersSection() {
           return (
             <div
               key={train.id}
-              className="glass-card rounded-[2rem] p-5 flex flex-col justify-between border border-white/5 shadow-md relative"
+              className="glass-card rounded-[24px] p-5 flex flex-col justify-between border border-white/5 shadow-md relative"
             >
               {/* Heart Badge */}
               <button
@@ -90,14 +90,14 @@ export function TrainersSection() {
                   className="w-16 h-16 rounded-2xl object-cover border border-primary/20"
                 />
                 <div className="text-right">
-                  <h5 className="font-extrabold text-sm text-[#e5e1e6] flex items-center gap-1.5">
+                  <h5 className="font-extrabold text-sm text-[var(--fx-text-primary)] flex items-center gap-1.5">
                     {train.name}
-                    <span className="flex items-center gap-0.5 text-[#FFB000] text-xs font-bold">
+                    <span className="flex items-center gap-0.5 text-[var(--fx-brand-light)] text-xs font-bold">
                       <Star size={11} className="fill-current" />
                       {train.rating}
                     </span>
                   </h5>
-                  <span className="text-[11px] text-primary/80 font-semibold block mt-1">
+                  <span className="text-[10.5px] text-primary/80 font-semibold block mt-1">
                     {train.experience}
                   </span>
                 </div>

@@ -83,23 +83,23 @@ export function ActivityList() {
         {activities.map((act) => (
           <div
             key={act.id}
-            className="glass-card rounded-[1.5rem] p-5 border border-white/5 flex flex-col justify-between hover:border-primary-container/20 transition-all cursor-pointer"
+            className="glass-card rounded-[24px] p-5 border border-white/5 flex flex-col justify-between hover:border-primary-container/20 transition-all cursor-pointer"
           >
             {/* Header activity block */}
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-[#FF6A00]/10 border border-[#FF6A00]/35 text-[#FF8A4C] rounded-xl">
+                <div className="p-2 bg-[var(--fx-brand)]/10 border border-[var(--fx-brand)]/35 text-[var(--fx-brand-light)] rounded-xl">
                   <CheckCircle size={16} />
                 </div>
                 <h5 className="font-extrabold text-sm text-[e5e1e6] line-clamp-1">{act.title}</h5>
               </div>
-              <span className="text-[11px] text-on-surface-variant/40 font-bold">{act.datetime}</span>
+              <span className="text-[10.5px] text-on-surface-variant/40 font-bold">{act.datetime}</span>
             </div>
 
             {/* Calories and Duration values */}
             <div className="mt-5 flex gap-4 items-center" id={`details-${act.id}`}>
               <div className="flex items-center gap-1 text-xs text-on-surface-variant font-medium">
-                <Flame size={14} className="text-orange-500" />
+                <Flame size={14} className="text-[var(--fx-brand)]" />
                 <span>سوخت حرارتی: {act.calories} کالری</span>
               </div>
               <div className="flex items-center gap-1 text-xs text-on-surface-variant font-medium">

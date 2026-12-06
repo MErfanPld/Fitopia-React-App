@@ -20,7 +20,7 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
   if (loading) {
     return (
       <section className="w-full" aria-busy="true">
-        <div className="skeleton w-full rounded-[1.25rem] aspect-[16/10] max-h-[15rem] sm:max-h-[17rem]" />
+        <div className="skeleton w-full rounded-[20px] aspect-[16/10] max-h-[15rem] sm:max-h-[17rem]" />
       </section>
     );
   }
@@ -48,7 +48,7 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
   return (
     <section aria-roledescription="carousel" aria-label="پیشنهادهای فیتوپیا" className="w-full">
       <div
-        className="relative w-full overflow-hidden rounded-[1.25rem] border border-white/8 elevation-2 aspect-[16/10] max-h-[15rem] sm:max-h-[18rem] md:max-h-[20rem]"
+        className="relative w-full overflow-hidden rounded-[20px] border border-white/8 elevation-2 aspect-[16/10] max-h-[15rem] sm:max-h-[18rem] md:max-h-[20rem]"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -65,7 +65,7 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
             }}
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#1a120c] via-[#121216] to-[#0a0a0e]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#1a120c] via-[var(--fx-surface)] to-[var(--fx-canvas)]" />
         )}
 
         <div className="hero-overlay absolute inset-0" />
@@ -122,7 +122,7 @@ export default function PromoSlider({ intervalMs = 6000 }: Props) {
                   <span
                     aria-hidden
                     className={`block h-1.5 rounded-full transition-all duration-200 ${
-                      i === index ? "w-5 bg-[#FF6A00]" : "w-1.5 bg-white/40"
+                      i === index ? "w-5 bg-[var(--fx-brand)]" : "w-1.5 bg-white/40"
                     }`}
                   />
                 </button>

@@ -45,7 +45,7 @@ export function GymListCard({ gym, onClick }: GymListCardProps) {
         {/* Popularity Score */}
         {gym.popularity_score > 0 && (
           <div className="absolute bottom-3 right-3 bg-black/40 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1">
-            <Star size={12} className="fill-yellow-400 text-yellow-400" />
+            <Star size={12} className="fill-[var(--fx-brand-light)] text-[var(--fx-brand-light)]" />
             <span className="text-xs font-medium text-white">{gym.popularity_score.toFixed(1)}</span>
           </div>
         )}

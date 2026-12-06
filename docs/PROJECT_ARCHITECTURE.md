@@ -26,7 +26,7 @@ src/
 - Routes (`App.tsx`): عمومی: `/welcome /login /register /offline`. محافظت‌شده: `/home /gym/:gymId /gym/all /gym-map /profile /subscriptions /subscriptions/history /subscriptions/payment /gym-access/tokens`. `*` → `/home`.
 - **State**: بدون کتابخانه‌ی state/cache. فقط `AuthContext` + state محلی در hookها/صفحات. Data fetching دستی (`useEffect` + `useState`)، بدون cache/dedupe.
 - **فرم/اعتبارسنجی**: `react-hook-form` در Login/Register/Profile؛ اعتبارسنجی inline، بدون schema library.
-- **استایل**: Tailwind 4 (کلاس‌های utility + مقادیر hex مستقیم) + چند CSS محلی (`GymMap/*.css`, `index.css`). RTL از `index.html` (`lang=fa dir=rtl class=dark`).
+- **استایل**: Tailwind 4 + **Design System رسمی تک‌منبع** در `src/styles/design-tokens.css`. پالت (canvas `#1C1C1F`، surface `#2A2A2F`، surface-raised `#36363C`، border `#44444B`، brand `#FF8A24`، brand-light `#FFB35C`، success `#3DDC84`)، مقیاس تایپ (34/25/23/20/15/13/13/10.5)، اسپیسینگ (14/16/20/24/28/40) و رادیوس (8/10/12/14/16/20/24/pill) با نقش‌های `--fx-radius-control|card|hero|sheet|pill`. `src/index.css` با `@theme inline` کلیدهای تیلویند را به همان متغیرها وصل می‌کند؛ کامپوننت‌ها از `var(--fx-*)` یا یوتیلیتی‌های `.fx-*` استفاده می‌کنند و تغییر برند فقط با ویرایش `--fx-brand` انجام می‌شود. استثناهای عمدی: رنگ برند بانک‌ها در `coaching/BankCard.tsx` و رنگ‌های paint در `GymMap` (MapLibre متغیر CSS نمی‌خواند). RTL از `index.html` (`lang=fa dir=rtl class=dark`).
 - **PWA**: `vite-plugin-pwa` (autoUpdate، `injectRegister:false`)؛ `UpdatePrompt`, `OfflineIndicator`, `AddToHomeScreen`, `PWAInstallButton`.
 - **نقشه**: Neshan MapLibre در `components/GymMap/`، کلید از `VITE_NESHAN_API_KEY`.
 

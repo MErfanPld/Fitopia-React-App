@@ -32,8 +32,8 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-[#07070A] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] text-right" dir="rtl">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(255,106,0,0.18),_transparent_65%)]" />
+    <div className="relative flex min-h-dvh flex-col bg-[var(--fx-canvas)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] text-right" dir="rtl">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(255,138,36,0.18),_transparent_65%)]" />
       <div className="relative z-10 flex items-center justify-between">
         <span className="text-xl font-black text-primary">FITOPIA</span>
         {!last ? (
@@ -45,10 +45,10 @@ export function OnboardingPage() {
 
       <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center text-center">
         <div key={i} className="flex flex-col items-center gap-6 animate-[fadeIn_.35s_ease-out]">
-          <div className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-primary/30 bg-gradient-to-br from-primary/25 to-transparent shadow-[0_12px_48px_rgba(255,106,0,0.25)]">
+          <div className="flex h-28 w-28 items-center justify-center rounded-[24px] border border-primary/30 bg-gradient-to-br from-primary/25 to-transparent shadow-[0_12px_48px_rgba(255,138,36,0.25)]">
             <Icon size={46} className="text-primary" aria-hidden />
           </div>
-          <h1 className="text-2xl font-extrabold text-white">{title}</h1>
+          <h1 className="fx-hero font-extrabold">{title}</h1>
           <p className="max-w-xs text-sm leading-7 text-white/65">{body}</p>
         </div>
       </main>

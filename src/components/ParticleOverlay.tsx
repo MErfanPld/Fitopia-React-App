@@ -44,7 +44,7 @@ export function ParticleOverlay() {
           className="particle block"
           style={{
             position: "absolute",
-            background: "rgba(255, 176, 0, 0.25)",
+            background: "rgba(255, 179, 92, 0.25)",
             borderRadius: "50%",
             width: `${p.size}px`,
             height: `${p.size}px`,

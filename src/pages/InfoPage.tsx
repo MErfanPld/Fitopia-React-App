@@ -44,11 +44,11 @@ export function InfoPage({ page }: { page: Key }) {
   const c = CONTENT[page];
   useEffect(() => { document.title = `FITOPIA | ${c.title}`; }, [c.title]);
   return (
-    <div className="min-h-dvh bg-[#07070A] px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))] text-right" dir="rtl">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))] text-right" dir="rtl">
       <div className="mx-auto w-full max-w-lg space-y-4">
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => navigate(-1)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت"><ArrowRight size={20} aria-hidden /></button>
-          <h1 className="text-lg font-extrabold text-white">{c.title}</h1>
+          <h1 className="fx-page-title font-extrabold">{c.title}</h1>
         </div>
         {c.sections.map((s) => (
           <section key={s.h} className="space-y-2 rounded-2xl border border-[var(--fx-border)] bg-[var(--fx-surface-2)] p-4">

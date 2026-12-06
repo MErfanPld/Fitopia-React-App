@@ -42,7 +42,7 @@ apiClient.interceptors.response.use(
       if (refresh) {
         const newToken = await tryRefreshAccessToken(refresh);
         if (newToken) {
-          original.headers = original.headers || {};
+          original.headers = original.headers ?? ({} as typeof original.headers);
           original.headers.Authorization = `Bearer ${newToken}`;
           return apiClient(original);
         }

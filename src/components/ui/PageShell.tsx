@@ -26,7 +26,7 @@ export function PageShell({
   hideNav = false,
   glassNav = false,
   className = "",
-  contentClassName = "mx-auto flex w-full max-w-lg flex-col gap-5 sm:gap-6",
+  contentClassName = "mx-auto flex w-full max-w-lg flex-col gap-[var(--fx-space-24)]"
 }: PageShellProps) {
   return (
     <div className={`min-h-dvh bg-[var(--fx-bg)] text-right home-with-rail ${className}`.trim()}>

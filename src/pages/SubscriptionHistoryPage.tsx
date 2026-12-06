@@ -60,7 +60,7 @@ export function SubscriptionHistoryPage() {
   }, [history, activeFilter]);
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
 
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
@@ -76,10 +76,10 @@ export function SubscriptionHistoryPage() {
               <ArrowRight size={20} aria-hidden />
             </button>
             <div className="min-w-0 flex-1 text-right">
-              <h1 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+              <h1 className="fx-page-title font-extrabold tracking-tight">
                 تاریخچه اشتراک‌ها
               </h1>
-              <p className="text-[11px] text-white/60 mt-0.5">وضعیت فعلی و خریدهای قبلی</p>
+              <p className="text-[10.5px] text-white/60 mt-0.5">وضعیت فعلی و خریدهای قبلی</p>
             </div>
             <button
               type="button"
@@ -94,8 +94,8 @@ export function SubscriptionHistoryPage() {
           {loading ? <HistorySkeleton /> : null}
 
           {!loading && error ? (
-            <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-10 text-center space-y-3">
-              <AlertCircle className="mx-auto h-9 w-9 text-red-300/80" aria-hidden />
+            <div className="rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-5 py-10 text-center space-y-3">
+              <AlertCircle className="mx-auto h-9 w-9 text-[var(--fx-danger)]" aria-hidden />
               <p className="text-sm font-semibold text-white">خطا در بارگذاری</p>
               <p className="text-xs text-white/50 max-w-xs mx-auto">{error}</p>
               <button
@@ -119,12 +119,12 @@ export function SubscriptionHistoryPage() {
 
               <section className="space-y-3" aria-label="لیست تاریخچه">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
+                  <h2 className="flex items-center gap-2 text-[15px] font-bold text-white">
                     <span className="inline-block h-4 w-1 rounded-full bg-primary-container" aria-hidden />
                     <History size={15} className="text-primary" aria-hidden />
                     سوابق
                   </h2>
-                  <span className="text-[11px] text-white/60">
+                  <span className="text-[10.5px] text-white/60">
                     {filteredHistory.length.toLocaleString("fa-IR")} مورد
                   </span>
                 </div>

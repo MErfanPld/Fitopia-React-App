@@ -69,12 +69,12 @@ export function TokenCard() {
   if (error) {
     return (
       <section className="mt-8 fade-in-up select-none" style={{ animationDelay: "0.2s" }}>
-        <div className="glass-card rounded-2xl p-6 relative overflow-hidden border border-red-500/30">
+        <div className="glass-card rounded-2xl p-6 relative overflow-hidden border border-[rgba(255,138,128,0.35)]">
           <div className="flex justify-between items-center">
             <div className="text-right">
-              <p className="font-label-sm text-red-400">خطا در دریافت اعتبار</p>
+              <p className="font-label-sm text-[var(--fx-danger)]">خطا در دریافت اعتبار</p>
               <div className="flex items-center gap-2 mt-2">
-                <AlertCircle className="w-5 h-5 text-red-400" />
+                <AlertCircle className="w-5 h-5 text-[var(--fx-danger)]" />
                 <span className="text-on-surface-variant/80 text-sm">{error}</span>
               </div>
               <button
@@ -84,8 +84,8 @@ export function TokenCard() {
                 تلاش مجدد
               </button>
             </div>
-            <div className="bg-red-500/10 p-4 rounded-xl">
-              <Award className="w-10 h-10 text-red-400/50" />
+            <div className="bg-[var(--fx-danger-soft)] p-4 rounded-xl">
+              <Award className="w-10 h-10 text-[var(--fx-danger)]" />
             </div>
           </div>
         </div>
@@ -120,7 +120,7 @@ export function TokenCard() {
           <button
             onClick={handleRecharge}
             disabled={isPurchasing}
-            className="w-full mt-6 py-3 bg-gradient-to-r from-[#FF6A00] to-[#FFB000] text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-transform cursor-pointer hover:brightness-110 relative z-10 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full mt-6 py-3 bg-gradient-to-r from-[var(--fx-brand)] to-[var(--fx-brand-light)] text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-transform cursor-pointer hover:brightness-110 relative z-10 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isPurchasing ? (
               <div className="flex items-center justify-center gap-2">

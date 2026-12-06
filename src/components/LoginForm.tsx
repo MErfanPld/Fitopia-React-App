@@ -32,7 +32,7 @@ function RememberMe({ value, onChange }: { value: boolean; onChange: (v: boolean
     <label className="flex min-h-11 items-center gap-2.5 cursor-pointer select-none group">
       <input type="checkbox" className="sr-only" checked={value} onChange={(e) => onChange(e.target.checked)} />
       <span
-        className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+        className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-lg border transition-colors ${
           value ? "border-primary bg-primary text-black" : "border-white/20 bg-white/[0.04] text-transparent group-hover:border-white/35"
         }`}
         aria-hidden
@@ -46,7 +46,7 @@ function RememberMe({ value, onChange }: { value: boolean; onChange: (v: boolean
 
 function ErrorBox({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 p-3.5 flex gap-2.5 text-sm leading-relaxed" role="alert">
+    <div className="rounded-xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] text-[var(--fx-danger)] p-3.5 flex gap-2.5 text-sm leading-relaxed" role="alert">
       <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden />
       <span>{message}</span>
     </div>
@@ -74,7 +74,7 @@ export function LoginForm() {
   return (
     <div className="w-full">
       {notice ? (
-        <div className="mb-4 flex gap-2.5 rounded-xl border border-[#FF6A00]/35 bg-[#FF6A00]/10 p-3.5 text-sm text-[#FF8A4C]" role="status">
+        <div className="mb-4 flex gap-2.5 rounded-xl border border-[var(--fx-brand)]/35 bg-[var(--fx-brand)]/10 p-3.5 text-sm text-[var(--fx-brand-light)]" role="status">
           <CheckCircle2 size={18} className="shrink-0 mt-0.5" aria-hidden />
           <span>{notice}</span>
         </div>

@@ -110,7 +110,7 @@ export function ForgotPasswordForm() {
   };
 
   const errorBox = error ? (
-    <div className="rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 p-3.5 flex gap-2.5 text-sm leading-relaxed" role="alert">
+    <div className="rounded-xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] text-[var(--fx-danger)] p-3.5 flex gap-2.5 text-sm leading-relaxed" role="alert">
       <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden />
       <span>{error}</span>
     </div>

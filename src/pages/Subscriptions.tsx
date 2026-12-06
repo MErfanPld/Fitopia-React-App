@@ -59,7 +59,7 @@ export default function Subscriptions() {
   const remainingDays = daysLabel(subscription?.days_remaining);
 
   return (
-    <div className="min-h-dvh bg-[#07070A] text-right home-with-rail">
+    <div className="min-h-dvh bg-[var(--fx-canvas)] text-right home-with-rail">
       <Header />
 
       <main className="relative z-10 home-shell home-pad pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
@@ -67,7 +67,7 @@ export default function Subscriptions() {
           <section className="space-y-1 pt-1">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 text-right">
-                <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                <h1 className="fx-page-title font-extrabold tracking-tight">
                   اشتراک‌ها
                 </h1>
                 <p className="mt-0.5 text-xs text-white/60 sm:text-sm leading-relaxed">
@@ -88,7 +88,7 @@ export default function Subscriptions() {
 
           {!subLoading && hasSubscription && subscription ? (
             <section
-              className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-[#121216] p-4 sm:p-5"
+              className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-[var(--fx-surface)] p-4 sm:p-5"
               aria-label="اشتراک فعال"
             >
               <div
@@ -96,7 +96,7 @@ export default function Subscriptions() {
                 className="pointer-events-none absolute -left-6 top-0 h-24 w-24 rounded-full bg-primary/20 blur-3xl"
               />
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FF6A00]/15 px-2.5 py-1 text-[11px] font-bold text-[#FF8A4C]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--fx-brand)]/15 px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-brand-light)]">
                   <Sparkles size={11} aria-hidden />
                   اشتراک فعال
                 </span>
@@ -113,24 +113,24 @@ export default function Subscriptions() {
               </h2>
               <div className="relative z-10 mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <div className="rounded-xl bg-black/25 px-3 py-2">
-                  <p className="text-[11px] text-white/60">اعتبار باقی‌مانده</p>
+                  <p className="text-[10.5px] text-white/60">اعتبار باقی‌مانده</p>
                   <p className="text-sm font-black text-white tabular-nums">
                     {(subscription.tokens_remaining ?? 0).toLocaleString("fa-IR")}
-                    <span className="text-[11px] font-medium text-white/60">
+                    <span className="text-[10.5px] font-medium text-white/60">
                       {" "}
                       / {(subscription.tokens_total ?? 0).toLocaleString("fa-IR")}
                     </span>
                   </p>
                 </div>
                 <div className="rounded-xl bg-black/25 px-3 py-2">
-                  <p className="text-[11px] text-white/60">مصرف‌شده</p>
+                  <p className="text-[10.5px] text-white/60">مصرف‌شده</p>
                   <p className="text-sm font-black text-white tabular-nums">
                     {(subscription.tokens_used ?? 0).toLocaleString("fa-IR")}
                   </p>
                 </div>
                 {subscription.end_date ? (
                   <div className="rounded-xl bg-black/25 px-3 py-2 col-span-2 sm:col-span-1">
-                    <p className="text-[11px] text-white/60">تاریخ پایان</p>
+                    <p className="text-[10.5px] text-white/60">تاریخ پایان</p>
                     <p className="text-sm font-bold text-white/90" dir="ltr">
                       {new Date(subscription.end_date).toLocaleDateString("fa-IR")}
                     </p>
@@ -142,21 +142,21 @@ export default function Subscriptions() {
 
           {!subLoading && reserved.length > 0 ? (
             <section className="space-y-2" aria-label="اشتراک‌های رزروشده">
-              <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
+              <h2 className="flex items-center gap-2 text-[15px] font-bold text-white">
                 <span className="inline-block h-4 w-1 rounded-full bg-primary-container" aria-hidden />
                 اشتراک‌های رزروشده
               </h2>
               <p className="text-xs leading-relaxed text-white/60">بعد از پایان یا اتمام اعتبار اشتراک فعلی، به‌ترتیب خودکار فعال می‌شوند و مدت هر کدام از همان لحظه شروع می‌شود.</p>
               <ul className="space-y-2">
                 {reserved.map((r, i) => (
-                  <li key={r.id} className="flex items-center justify-between gap-3 rounded-2xl border border-sky-500/25 bg-sky-500/[0.06] p-3.5">
+                  <li key={r.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--fx-border-default)] bg-[var(--fx-surface)] p-3.5">
                     <div className="min-w-0 text-right">
                       <p className="truncate text-sm font-bold text-white">{r.plan_name}</p>
-                      <p className="mt-0.5 text-[11px] text-white/60">
+                      <p className="mt-0.5 text-[10.5px] text-white/60">
                         {(r.tokens_total ?? 0).toLocaleString("fa-IR")} اعتبار · {(r.duration_days ?? 0).toLocaleString("fa-IR")} روز
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200">نوبت {(i + 1).toLocaleString("fa-IR")}</span>
+                    <span className="shrink-0 rounded-full bg-[var(--fx-surface-raised)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-text-tertiary)]">نوبت {(i + 1).toLocaleString("fa-IR")}</span>
                   </li>
                 ))}
               </ul>
@@ -164,7 +164,7 @@ export default function Subscriptions() {
           ) : null}
 
           {gymFilter ? (
-            <div role="status" className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-[12px] font-semibold text-primary">
+            <div role="status" className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-[13px] font-semibold text-primary">
               <span>اشتراک‌های شامل این باشگاه</span>
               <button type="button" className="min-h-11 px-2 underline underline-offset-4" onClick={() => setSp({}, { replace: true })}>همهٔ اشتراک‌ها</button>
             </div>
@@ -172,21 +172,21 @@ export default function Subscriptions() {
 
           <section aria-label="اشتراک‌ها">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
+              <h2 className="flex items-center gap-2 text-[15px] font-bold text-white">
                 <span className="inline-block h-4 w-1 rounded-full bg-primary-container" aria-hidden />
                 <CreditCard size={15} className="text-primary" aria-hidden />
                 اشتراک‌ها
               </h2>
               {!loading && !error && plans.length > 0 ? (
-                <span className="text-[11px] text-white/60">
+                <span className="text-[10.5px] text-white/60">
                   {plans.length.toLocaleString("fa-IR")} اشتراک
                 </span>
               ) : null}
             </div>
 
             {error ? (
-              <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-10 text-center space-y-3">
-                <AlertCircle className="mx-auto h-9 w-9 text-red-300/80" aria-hidden />
+              <div className="rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-5 py-10 text-center space-y-3">
+                <AlertCircle className="mx-auto h-9 w-9 text-[var(--fx-danger)]" aria-hidden />
                 <p className="text-sm font-semibold text-white">خطا در بارگذاری اشتراک‌ها</p>
                 <p className="text-xs text-white/50 max-w-xs mx-auto">{error}</p>
                 <button
@@ -234,12 +234,12 @@ export default function Subscriptions() {
           </section>
 
           <section className="space-y-3" aria-label="تاریخچهٔ اشتراک‌ها">
-            <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold text-white">
               <span className="inline-block h-4 w-1 rounded-full bg-primary-container" aria-hidden />
               تاریخچهٔ اشتراک‌ها
             </h2>
             {historyLoading ? <div className="skeleton h-20 rounded-2xl" aria-busy="true" /> : null}
-            {!historyLoading && historyError ? <p className="text-xs text-red-300" role="alert">تاریخچه بارگذاری نشد.</p> : null}
+            {!historyLoading && historyError ? <p className="text-xs text-[var(--fx-danger)]" role="alert">تاریخچه بارگذاری نشد.</p> : null}
             {!historyLoading && !historyError && history.length === 0 ? <p className="text-xs text-white/60">هنوز اشتراکی نخریده‌اید.</p> : null}
             {!historyLoading && !historyError && history.length > 0 ? (
               <div className="space-y-2">
@@ -249,7 +249,7 @@ export default function Subscriptions() {
           </section>
 
           <section className="space-y-3" aria-label="سوالات متداول">
-            <h2 className="flex items-center gap-2 text-[0.95rem] font-bold text-white">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold text-white">
               <span className="inline-block h-4 w-1 rounded-full bg-primary-container" aria-hidden />
               سوالات متداول
             </h2>

@@ -42,7 +42,7 @@ export function HomeSearch() {
             placeholder="باشگاه، ورزش یا فعالیت..."
             enterKeyHint="search"
             autoComplete="off"
-            className="w-full min-h-[3.15rem] rounded-full border border-[var(--fx-border)] bg-[var(--fx-surface-2)] pe-11 ps-4 text-[0.9rem] text-[var(--fx-text)] placeholder:text-[var(--fx-text-3)] outline-none transition-[border-color,box-shadow] focus:border-[#FF8A24]/55 focus:shadow-[0_0_0_3px_rgba(255,138,36,0.12)]"
+            className="w-full min-h-[3.15rem] rounded-full border border-[var(--fx-border)] bg-[var(--fx-surface-2)] pe-11 ps-4 text-[13px] text-[var(--fx-text)] placeholder:text-[var(--fx-text-3)] outline-none transition-[border-color,box-shadow] focus:border-[var(--fx-brand)]/55 focus:shadow-[0_0_0_3px_rgba(255,138,36,0.12)]"
           />
         </div>
         <button

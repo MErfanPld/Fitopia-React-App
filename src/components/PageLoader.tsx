@@ -32,7 +32,7 @@ const progressCss = `
   height: 100%;
   width: 40%;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #ff6a00, #ffb000, transparent);
+  background: linear-gradient(90deg, transparent, var(--fx-brand), var(--fx-brand-light), transparent);
   animation: fitopia-progress 1.15s ease-in-out infinite;
 }
 .fitopia-pl-orbit {
@@ -63,19 +63,19 @@ export function PageLoader({
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-10 select-none" role="status">
         <div className="relative flex h-12 w-12 items-center justify-center">
-          <div className="absolute inset-0 rounded-2xl bg-[#FF6A00]/15 blur-lg animate-pulse" />
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#FF6A00]/20 bg-[var(--fx-surface-2)]">
-            <span className="text-[13px] font-black text-[#FF6A00] tracking-tight">F</span>
+          <div className="absolute inset-0 rounded-2xl bg-[var(--fx-brand)]/15 blur-lg animate-pulse" />
+          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--fx-brand)]/20 bg-[var(--fx-surface-2)]">
+            <span className="text-[13px] font-black text-[var(--fx-brand)] tracking-tight">F</span>
           </div>
         </div>
-        <p className="text-[11px] font-semibold text-white/60">{label}</p>
+        <p className="text-[10.5px] font-semibold text-white/60">{label}</p>
       </div>
     );
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07070A]/92 backdrop-blur-[2px] select-none pointer-events-none"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--fx-canvas)]/92 backdrop-blur-[2px] select-none pointer-events-none"
       role="status"
       aria-live="polite"
       aria-label={label}
@@ -87,21 +87,21 @@ export function PageLoader({
 
       <div className="flex flex-col items-center gap-5">
         <div className="relative flex h-16 w-16 items-center justify-center">
-          <div className="absolute inset-0 rounded-[1.15rem] bg-[#FF6A00]/20 blur-2xl animate-pulse" />
+          <div className="absolute inset-0 rounded-[16px] bg-[var(--fx-brand)]/20 blur-2xl animate-pulse" />
 
-          <div className="relative flex h-14 w-14 items-center justify-center rounded-[1.15rem] border border-[#FF6A00]/25 bg-gradient-to-b from-[#16161c] to-[#0e0e12] shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
-            <span className="text-lg font-black text-[#FF6A00] tracking-tight">F</span>
+          <div className="relative flex h-14 w-14 items-center justify-center rounded-[16px] border border-[var(--fx-brand)]/25 bg-gradient-to-b from-[var(--fx-surface)] to-[var(--fx-surface)] shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
+            <span className="text-lg font-black text-[var(--fx-brand)] tracking-tight">F</span>
           </div>
 
           <div
-            className="fitopia-pl-orbit absolute inset-[-3px] rounded-[1.25rem] border border-transparent border-t-[#FF6A00]/70 border-e-[#FF6A00]/25"
+            className="fitopia-pl-orbit absolute inset-[-3px] rounded-[20px] border border-transparent border-t-[var(--fx-brand)]/70 border-e-[var(--fx-brand)]/25"
             aria-hidden
           />
         </div>
 
         <div className="text-center">
-          <p className="text-[12px] font-bold text-white/55 tracking-wide">FITOPIA</p>
-          <p className="mt-1 text-[11px] font-medium text-white/60">{label}</p>
+          <p className="text-[13px] font-bold text-white/55 tracking-wide">FITOPIA</p>
+          <p className="mt-1 text-[10.5px] font-medium text-white/60">{label}</p>
         </div>
       </div>
     </div>

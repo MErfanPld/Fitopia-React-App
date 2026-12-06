@@ -70,14 +70,14 @@ export function NearbyGymsMap() {
     markersRef.current = [];
 
     const userEl = document.createElement("div");
-    userEl.innerHTML = `<div style="width:14px;height:14px;border-radius:50%;background:#FF8A24;border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,138,36,0.35)"></div>`;
+    userEl.innerHTML = `<div style="width:14px;height:14px;border-radius:50%;background:var(--fx-brand);border:2px solid var(--fx-white);box-shadow:0 0 0 4px var(--fx-accent-soft)"></div>`;
     markersRef.current.push(
       new maplibregl.Marker({ element: userEl, anchor: "center" }).setLngLat(center).addTo(map),
     );
 
     for (const g of pins) {
       const el = document.createElement("div");
-      el.innerHTML = `<div style="width:10px;height:10px;border-radius:50%;background:#FFB35C;border:2px solid #1C1C1F;box-shadow:0 0 8px rgba(255,179,92,0.45)"></div>`;
+      el.innerHTML = `<div style="width:10px;height:10px;border-radius:50%;background:var(--fx-brand-light);border:2px solid var(--fx-canvas);box-shadow:0 0 8px var(--fx-warn-soft)"></div>`;
       markersRef.current.push(
         new maplibregl.Marker({ element: el, anchor: "center" })
           .setLngLat([g.longitude, g.latitude])
@@ -93,7 +93,7 @@ export function NearbyGymsMap() {
       <button
         type="button"
         onClick={() => navigate("/gym-map")}
-        className="relative w-full overflow-hidden rounded-[1.25rem] border border-[var(--fx-border)] text-right min-h-[11.5rem] sm:min-h-[13rem] active:scale-[0.99] transition-transform"
+        className="relative w-full overflow-hidden rounded-[20px] border border-[var(--fx-border)] text-right min-h-[11.5rem] sm:min-h-[13rem] active:scale-[0.99] transition-transform"
       >
         <div className="absolute inset-0 z-0 pointer-events-none">
           {NESHAN_API_KEY ? (
@@ -113,7 +113,7 @@ export function NearbyGymsMap() {
             <p className="text-xs text-[var(--fx-text-2)]">در حال یافتن موقعیت...</p>
           ) : (
             <>
-              <div className="inline-flex max-w-full items-center gap-1.5 self-end rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+              <div className="inline-flex max-w-full items-center gap-1.5 self-end rounded-full bg-black/55 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur-sm">
                 <MapPin size={12} className="text-[var(--fx-accent)]" aria-hidden />
                 <span className="truncate">
                   {count > 0

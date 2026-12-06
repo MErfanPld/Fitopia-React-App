@@ -61,7 +61,7 @@ export function QuickStats() {
             <p className="text-[clamp(1.25rem,5vw,1.5rem)] font-extrabold tabular-nums text-white leading-none">
               {item.value}
             </p>
-            <p className="mt-1.5 text-[11px] sm:text-[11px] font-medium text-white/50 leading-tight">
+            <p className="mt-1.5 text-[10.5px] sm:text-[10.5px] font-medium text-white/50 leading-tight">
               {item.label}
             </p>
           </div>

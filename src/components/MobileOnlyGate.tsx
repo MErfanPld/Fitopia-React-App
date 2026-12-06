@@ -41,15 +41,15 @@ export function MobileOnlyGate({ children }: { children: React.ReactNode }) {
   if (!blocked) return <>{children}</>;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#07070A] px-6 text-center select-none">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--fx-canvas)] px-6 text-center select-none">
       <div className="max-w-sm w-full">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FF6A00]/15 border border-[#FF6A00]/30">
-          <Smartphone className="text-[#FF6A00]" size={28} aria-hidden />
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--fx-brand)]/15 border border-[var(--fx-brand)]/30">
+          <Smartphone className="text-[var(--fx-brand)]" size={28} aria-hidden />
         </div>
 
-        <p className="text-[#FF6A00] font-black text-xl tracking-tight">FITOPIA</p>
+        <p className="text-[var(--fx-brand)] font-black text-xl tracking-tight">FITOPIA</p>
 
-        <h1 className="mt-4 text-lg font-bold text-white leading-snug">
+        <h1 className="fx-page-title mt-4 font-bold leading-snug">
           این اپلیکیشن فقط روی موبایل در دسترس است
         </h1>
 
@@ -68,7 +68,7 @@ export function MobileOnlyGate({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <p className="mt-6 text-[11px] text-white/60">
+        <p className="mt-6 text-[10.5px] text-white/60">
           آدرس را روی گوشی باز کنید یا QR اسکن کنید
         </p>
       </div>

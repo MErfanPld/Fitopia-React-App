@@ -126,7 +126,7 @@ export function RegisterForm() {
     return (
       <form onSubmit={onPhoneSubmit} className="w-full flex flex-col gap-4" noValidate id="register-phone-form">
         {phoneError && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 p-3.5 flex flex-col gap-2 text-sm leading-relaxed" role="alert">
+          <div className="rounded-xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] text-[var(--fx-danger)] p-3.5 flex flex-col gap-2 text-sm leading-relaxed" role="alert">
             <span className="flex gap-2.5">
               <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden />
               <span>{phoneError}</span>
@@ -156,7 +156,7 @@ export function RegisterForm() {
               aria-invalid={!!phoneError}
             />
           </div>
-          <p className="mt-1 text-[11px] text-white/60">کد تأیید ۵رقمی برای این شماره ارسال می‌شود.</p>
+          <p className="mt-1 text-[10.5px] text-white/60">کد تأیید ۵رقمی برای این شماره ارسال می‌شود.</p>
         </div>
 
         <SubmitButton label="register" loading={sending} disabled={!phoneInput.trim()}>
@@ -169,7 +169,7 @@ export function RegisterForm() {
   return (
     <form id="registerForm" onSubmit={handleSubmit(onSubmit)} className="w-full flex flex-col gap-4" noValidate>
       {apiError && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 p-3.5 flex gap-2.5 text-sm leading-relaxed" role="alert">
+        <div className="rounded-xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] text-[var(--fx-danger)] p-3.5 flex gap-2.5 text-sm leading-relaxed" role="alert">
           <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden />
           <span>{apiError}</span>
         </div>
@@ -194,7 +194,7 @@ export function RegisterForm() {
             id="terms"
             type="checkbox"
             {...register("terms", { required: "پذیرش قوانین برای ثبت‌نام الزامی است" })}
-            className="mt-1 h-5 w-5 accent-[var(--color-primary,#FF6A00)]"
+            className="mt-1 h-5 w-5 accent-[var(--color-primary,#FF8A24)]"
           />
           <span className="text-sm text-on-surface-variant leading-snug font-medium">
             <Link to="/terms" className="text-primary underline underline-offset-4">قوانین و مقررات فیتوپیا</Link> را می‌پذیرم.
@@ -208,7 +208,7 @@ export function RegisterForm() {
           ادامه
         </SubmitButton>
         {!otpReady && !isLoading ? (
-          <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-white/60">
+          <p className="mt-2 flex items-center justify-center gap-1 text-[10.5px] text-white/60">
             {otp.length < OTP_LENGTH ? "کد ۵رقمی را وارد کنید." : "برای ادامه کد جدید دریافت کنید."}
           </p>
         ) : null}

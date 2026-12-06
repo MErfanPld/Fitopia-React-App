@@ -9,10 +9,10 @@ interface ToastProps {
 }
 
 const styles: Record<ToastProps["type"], string> = {
-  success: "border-[#FF6A00]/35 bg-[#FF6A00]/15 text-[#FF8A4C]",
-  error: "border-red-500/40 bg-red-500/15 text-red-200",
-  warning: "border-amber-500/40 bg-amber-500/15 text-amber-200",
-  info: "border-sky-500/40 bg-sky-500/15 text-sky-200",
+  success: "border-[var(--fx-brand)]/35 bg-[var(--fx-brand)]/15 text-[var(--fx-brand-light)]",
+  error: "border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] text-[var(--fx-danger)]",
+  warning: "border-[rgba(255,179,92,0.35)] bg-[var(--fx-warn-soft)] text-[var(--fx-warn)]",
+  info: "border-[var(--fx-border-default)] bg-[var(--fx-surface-raised)] text-[var(--fx-text-tertiary)]",
 };
 
 const icons = {

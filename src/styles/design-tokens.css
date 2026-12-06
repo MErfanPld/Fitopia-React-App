@@ -1,105 +1,291 @@
 /**
- * FITOPIA Design System tokens — extracted from official reference board.
- * Source of truth for color, type, space, radius. Import once from main.tsx.
+ * FITOPIA DESIGN SYSTEM — official source of truth.
+ * Every color / type / space / radius value in the app comes from this file.
+ * Tailwind maps onto these variables with `@theme inline` in src/index.css;
+ * components use either the `--fx-*` variables or the `.fx-*` utilities below.
+ *
+ * Changing --fx-brand here recolors the whole product.
  */
 
 :root {
-  /* —— Canvas & surfaces (Design System §01) —— */
-  --fx-bg: #1c1c1f;                 /* bg/canvas */
-  --fx-surface-1: #222228;
-  --fx-surface-2: #2a2a2f;          /* bg/surface — cards */
-  --fx-surface-3: #36363c;          /* bg/surface-raised */
-  --fx-border: #44444b;             /* border/default */
-  --fx-border-strong: rgba(68, 68, 75, 0.9);
+  /* ═══════════════ 01 · Color ═══════════════ */
+  /* Canvas & surfaces */
+  --fx-canvas: #1c1c1f;            /* canvas — main page background */
+  --fx-surface: #2a2a2f;           /* surface — cards */
+  --fx-surface-raised: #36363c;    /* surface-raised — elevated surfaces */
 
-  /* —— Text —— */
-  --fx-text: #f5f5f6;               /* text/primary */
-  --fx-text-2: #a1a1a8;             /* text/secondary */
-  --fx-text-3: #c3c6cc;             /* text/tertiary */
-  --fx-on-brand: #0b0c0e;           /* text/on-brand */
+  /* Lines */
+  --fx-border-default: #44444b;    /* border-default */
 
-  /* —— Brand —— */
-  --fx-accent: #ff8a24;             /* brand/primary */
-  --fx-accent-hover: #ff9a3d;
-  --fx-accent-light: #ffb35c;       /* brand/light */
-  --fx-accent-text: #ffb35c;
+  /* Text */
+  --fx-text-primary: #f5f5f6;
+  --fx-text-secondary: #a1a1a8;
+  --fx-text-tertiary: #c3c3cc;
+  --fx-text-on-brand: #0b0c0e;
+
+  /* Brand */
+  --fx-brand: #ff8a24;             /* brand-primary */
+  --fx-brand-light: #ffb35c;       /* brand-light */
+
+  /* Status */
+  --fx-success: #3ddc84;           /* status-success */
+  --fx-white: #ffffff;             /* base-white */
+
+  /* Glass */
+  --fx-glass-tint: #2a2a2f;        /* glass-tint */
+
+  /* —— Functional aliases (same values, component-facing names) —— */
+  --fx-bg: var(--fx-canvas);
+  --fx-surface-2: var(--fx-surface);
+  --fx-surface-3: var(--fx-surface-raised);
+
+  --fx-border: var(--fx-border-default);
+  --fx-border-strong: var(--fx-border-default);
+
+  --fx-text: var(--fx-text-primary);
+  --fx-text-2: var(--fx-text-secondary);
+  --fx-text-3: var(--fx-text-tertiary);
+  --fx-on-brand: var(--fx-text-on-brand);
+
+  --fx-accent: var(--fx-brand);
+  --fx-accent-hover: var(--fx-brand-light);
+  --fx-accent-light: var(--fx-brand-light);
+  --fx-accent-text: var(--fx-brand-light);   /* brand text on dark surfaces */
+  --fx-on-accent: var(--fx-text-on-brand);
   --fx-accent-soft: rgba(255, 138, 36, 0.14);
   --fx-accent-line: rgba(255, 138, 36, 0.4);
-  --fx-on-accent: #0b0c0e;
 
-  /* —— Status —— */
-  --fx-success: #3ddc84;
+  /* Status extensions — the board defines success; error/warn states are
+     functional requirements of the app, not new brand accents. */
+  --fx-success-soft: rgba(61, 220, 132, 0.14);
   --fx-danger: #ff8a80;
   --fx-danger-soft: rgba(255, 138, 128, 0.12);
-  --fx-warn: #ffc266;
-  --fx-warn-soft: rgba(255, 194, 102, 0.1);
+  --fx-warn: var(--fx-brand-light);
+  --fx-warn-soft: rgba(255, 179, 92, 0.1);
 
-  /* —— Glass —— */
-  --fx-glass: rgba(42, 42, 47, 0.72);
+  --fx-glass: rgba(42, 42, 47, 0.78);
+  --fx-glass-strong: rgba(28, 28, 31, 0.92);
 
-  /* —— Radius scale —— */
-  --fx-r-sm: 0.5rem;    /* 8 */
-  --fx-r-md: 0.75rem;   /* 12 */
-  --fx-r-lg: 1rem;      /* 16 */
-  --fx-r-xl: 1.25rem;   /* 20 */
-  --fx-r-2xl: 1.5rem;   /* 24 */
+  /* ═══════════════ 02 · Typography ═══════════════ */
+  --fx-font: "Vazirmatn", "Inter", system-ui, -apple-system, sans-serif;
 
-  /* —— Spacing scale (Design System §03) —— */
-  --fx-s-1: 0.25rem;
-  --fx-s-2: 0.5rem;
-  --fx-s-3: 0.75rem;
-  --fx-s-4: 0.875rem;   /* 14 */
-  --fx-s-5: 1rem;       /* 16 */
-  --fx-s-6: 1.25rem;    /* 20 */
-  --fx-s-7: 1.5rem;     /* 24 */
-  --fx-s-8: 1.75rem;    /* 28 */
-  --fx-s-10: 2.5rem;    /* 40 */
+  --fx-fs-display: 2.125rem;   /* 34 — large numbers / metrics */
+  --fx-fs-hero: 1.5625rem;     /* 25 — hero headings */
+  --fx-fs-page: 1.4375rem;     /* 23 — page titles */
+  --fx-fs-section: 1.25rem;    /* 20 — section headings */
+  --fx-fs-title: 0.9375rem;    /* 15 — card titles */
+  --fx-fs-body: 0.8125rem;     /* 13 — body text */
+  --fx-fs-label: 0.8125rem;    /* 13 — buttons / controls */
+  --fx-fs-caption: 0.65625rem; /* 10.5 — captions / nav labels */
 
-  --fx-tap: 2.75rem;
+  --fx-lh-display: 1.15;
+  --fx-lh-hero: 1.25;
+  --fx-lh-page: 1.3;
+  --fx-lh-section: 1.35;
+  --fx-lh-title: 1.45;
+  --fx-lh-body: 1.7;
+  --fx-lh-label: 1.4;
+  --fx-lh-caption: 1.4;
+
+  --fx-fw-display: 800;
+  --fx-fw-hero: 800;
+  --fx-fw-page: 700;
+  --fx-fw-section: 700;
+  --fx-fw-title: 600;
+  --fx-fw-body: 400;
+  --fx-fw-label: 600;
+  --fx-fw-caption: 500;
+
+  /* ═══════════════ 03 · Spacing ═══════════════ */
+  --fx-space-40: 2.5rem;   /* major section distance */
+  --fx-space-28: 1.75rem;  /* between major blocks */
+  --fx-space-24: 1.5rem;   /* between cards */
+  --fx-space-20: 1.25rem;  /* card padding (roomy) */
+  --fx-space-16: 1rem;     /* card padding / title ↔ description */
+  --fx-space-14: 0.875rem; /* gaps inside cards, button groups */
+  /* micro steps required by controls and label gaps */
+  --fx-space-12: 0.75rem;
+  --fx-space-8: 0.5rem;
+  --fx-space-4: 0.25rem;
+
+  /* legacy spacing aliases */
+  --fx-s-1: var(--fx-space-4);
+  --fx-s-2: var(--fx-space-8);
+  --fx-s-3: var(--fx-space-12);
+  --fx-s-4: var(--fx-space-14);
+  --fx-s-5: var(--fx-space-16);
+  --fx-s-6: var(--fx-space-20);
+  --fx-s-7: var(--fx-space-24);
+  --fx-s-8: var(--fx-space-28);
+  --fx-s-10: var(--fx-space-40);
+
+  /* ═══════════════ 04 · Radius ═══════════════ */
+  --fx-r-8: 8px;
+  --fx-r-10: 10px;
+  --fx-r-12: 12px;
+  --fx-r-14: 14px;
+  --fx-r-16: 16px;
+  --fx-r-20: 20px;
+  --fx-r-24: 24px;
+  --fx-r-pill: 999px;
+
+  /* Radius roles — do not flatten everything to one value.
+     8 · chips/inputs-inline · 10 · small controls · 12 · buttons/fields
+     14 · list rows · 16 · cards · 20 · hero/sheets · 24 · dialogs · pill · nav/tags */
+  --fx-radius-control: var(--fx-r-12);
+  --fx-radius-card: var(--fx-r-16);
+  --fx-radius-hero: var(--fx-r-20);
+  --fx-radius-sheet: var(--fx-r-24);
+  --fx-radius-pill: var(--fx-r-pill);
+
+  /* legacy radius aliases */
+  --fx-r-sm: var(--fx-r-8);
+  --fx-r-md: var(--fx-r-12);
+  --fx-r-lg: var(--fx-r-16);
+  --fx-r-xl: var(--fx-r-20);
+  --fx-r-2xl: var(--fx-r-24);
+
+  /* ═══════════════ Motion & a11y ═══════════════ */
+  --fx-tap: 2.75rem; /* 44px minimum touch target */
   --fx-ease: cubic-bezier(0.2, 0, 0, 1);
   --fx-dur-fast: 120ms;
   --fx-dur: 180ms;
-  --fx-focus: 0 0 0 2px var(--fx-bg), 0 0 0 4px var(--fx-accent-text);
-
-  /* Align legacy Tailwind theme vars used across pages */
-  --color-primary: #ff8a24;
-  --color-primary-container: #ff8a24;
-  --color-background: #1c1c1f;
-  --color-on-surface: #f5f5f6;
-  --color-on-surface-variant: #a1a1a8;
+  --fx-focus: 0 0 0 2px var(--fx-canvas), 0 0 0 4px var(--fx-brand);
 }
 
-html, body {
-  background-color: var(--fx-bg) !important;
-  color: var(--fx-text);
+/* ═══════════════ Base ═══════════════ */
+html,
+body {
+  background-color: var(--fx-canvas) !important;
+  color: var(--fx-text-primary);
 }
 
-/* Section titles — Design System Heading/Section */
+/* ═══════════════ Typography utilities ═══════════════ */
+.fx-display {
+  font-size: var(--fx-fs-display);
+  font-weight: var(--fx-fw-display);
+  line-height: var(--fx-lh-display);
+  letter-spacing: -0.015em;
+  color: var(--fx-text-primary);
+}
+.fx-hero {
+  font-size: var(--fx-fs-hero);
+  font-weight: var(--fx-fw-hero);
+  line-height: var(--fx-lh-hero);
+  letter-spacing: -0.01em;
+  color: var(--fx-text-primary);
+}
+.fx-page-title {
+  font-size: var(--fx-fs-page);
+  font-weight: var(--fx-fw-page);
+  line-height: var(--fx-lh-page);
+  color: var(--fx-text-primary);
+}
+.fx-section {
+  font-size: var(--fx-fs-section);
+  font-weight: var(--fx-fw-section);
+  line-height: var(--fx-lh-section);
+  letter-spacing: -0.01em;
+  color: var(--fx-text-primary);
+}
+.fx-title {
+  font-size: var(--fx-fs-title);
+  font-weight: var(--fx-fw-title);
+  line-height: var(--fx-lh-title);
+  color: var(--fx-text-primary);
+}
+.fx-body {
+  font-size: var(--fx-fs-body);
+  font-weight: var(--fx-fw-body);
+  line-height: var(--fx-lh-body);
+  color: var(--fx-text-secondary);
+}
+.fx-label {
+  font-size: var(--fx-fs-label);
+  font-weight: var(--fx-fw-label);
+  line-height: var(--fx-lh-label);
+}
+.fx-caption {
+  font-size: var(--fx-fs-caption);
+  font-weight: var(--fx-fw-caption);
+  line-height: var(--fx-lh-caption);
+  color: var(--fx-text-secondary);
+}
+
+/* Section heading + link row (matches every screen header) */
 .section-title {
-  font-size: 1.25rem; /* 20 */
-  font-weight: 700;
-  color: var(--fx-text);
+  font-size: var(--fx-fs-section);
+  font-weight: var(--fx-fw-section);
+  line-height: var(--fx-lh-section);
+  color: var(--fx-text-primary);
   letter-spacing: -0.01em;
 }
-
 .section-link {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--fx-accent-text);
+  font-size: var(--fx-fs-label);
+  font-weight: var(--fx-fw-label);
+  color: var(--fx-brand);
   min-height: var(--fx-tap);
   display: inline-flex;
   align-items: center;
+  padding-inline: var(--fx-space-4);
+  background: transparent;
+  border: none;
+  cursor: pointer;
 }
 
-/* Membership brand gradient — fixed from refs */
-.fx-membership-gradient {
-  background: linear-gradient(145deg, #ffb35c 0%, #ff8a24 45%, #ff6a00 100%);
+/* ═══════════════ Surfaces & glass ═══════════════ */
+.fx-card {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border-default);
+  border-radius: var(--fx-radius-card);
 }
-
-/* Bottom nav glass over maps */
+.fx-card--raised {
+  background: var(--fx-surface-raised);
+}
+.fx-glass {
+  background: var(--fx-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.fx-glass-card {
+  background: linear-gradient(
+    160deg,
+    rgba(54, 54, 60, 0.85) 0%,
+    rgba(42, 42, 47, 0.78) 60%,
+    rgba(28, 28, 31, 0.9) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--fx-radius-hero);
+}
 .fx-nav-glass {
   background: var(--fx-glass);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--fx-border-default);
+}
+
+/* Membership hero — brand gradient only, no extra accents */
+.fx-membership-gradient {
+  background: linear-gradient(150deg, var(--fx-brand-light) 0%, var(--fx-brand) 100%);
+}
+.fx-brand-gradient {
+  background: linear-gradient(150deg, var(--fx-brand-light) 0%, var(--fx-brand) 100%);
+}
+
+/* ═══════════════ Spacing helpers ═══════════════ */
+.fx-section-gap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fx-space-28);
+}
+.fx-card-gap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fx-space-24);
+}
+.fx-card-pad {
+  padding: var(--fx-space-16);
 }

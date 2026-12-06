@@ -33,10 +33,10 @@ export function CoachChatPage() {
     catch (x) { setErr(errorText(x)); } finally { setSending(false); }
   };
   return (
-    <div className="flex h-dvh flex-col bg-[#07070A] text-right" dir="rtl">
+    <div className="flex h-dvh flex-col bg-[var(--fx-canvas)] text-right" dir="rtl">
       <header className="flex items-center gap-3 border-b border-white/10 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <button type="button" onClick={() => navigate(-1)} className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white" aria-label="بازگشت"><ArrowRight size={20} /></button>
-        <div><p className="font-extrabold text-white">{name}</p><p className="text-[11px] text-white/50">گفتگو با مربی</p></div>
+        <div><p className="font-extrabold text-white">{name}</p><p className="text-[10.5px] text-white/50">گفتگو با مربی</p></div>
       </header>
       <main className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-4">
         {msgs == null ? <div className="skeleton h-24 rounded-2xl" aria-busy="true" /> : msgs.length === 0 ? <p className="py-10 text-center text-sm text-white/45">سؤال یا پیامتان را برای مربی بنویسید.</p> : null}
@@ -44,20 +44,20 @@ export function CoachChatPage() {
           const mine = m.sender_role === "student";
           return (
             <div key={m.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
-              <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-[15px] leading-7 ${mine ? "rounded-br-md bg-[#FF6A00] text-black" : "rounded-bl-md bg-white/[0.08] text-white"}`}>
+              <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-[15px] leading-7 ${mine ? "rounded-br-md bg-[var(--fx-brand)] text-black" : "rounded-bl-md bg-white/[0.08] text-white"}`}>
                 <p className="whitespace-pre-line break-words">{m.text}</p>
-                <p className="text-left text-[10px] opacity-60">{time(m.created_at)}{mine && m.read_at ? " ✓✓" : ""}</p>
+                <p className="text-left text-[10.5px] opacity-60">{time(m.created_at)}{mine && m.read_at ? " ✓✓" : ""}</p>
               </div>
             </div>
           );
         })}
         <div ref={end} />
       </main>
-      {err ? <p role="alert" className="px-4 pb-1 text-xs text-red-300">{err}</p> : null}
+      {err ? <p role="alert" className="px-4 pb-1 text-xs text-[var(--fx-danger)]">{err}</p> : null}
       <form onSubmit={send} className="flex items-end gap-2 border-t border-white/10 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <textarea rows={1} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="پیام…" aria-label="متن پیام"
-          className="min-h-12 flex-1 resize-none rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-[15px] text-white placeholder:text-white/35 focus:border-[#FF6A00] focus:outline-none" />
-        <button type="submit" disabled={sending || !text.trim()} className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF6A00] text-black disabled:opacity-40" aria-label="ارسال"><Send size={19} /></button>
+          className="min-h-12 flex-1 resize-none rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-[15px] text-white placeholder:text-white/35 focus:border-[var(--fx-brand)] focus:outline-none" />
+        <button type="submit" disabled={sending || !text.trim()} className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--fx-brand)] text-black disabled:opacity-40" aria-label="ارسال"><Send size={19} /></button>
       </form>
     </div>
   );

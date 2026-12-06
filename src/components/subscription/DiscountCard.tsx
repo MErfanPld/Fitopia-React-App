@@ -23,12 +23,12 @@ export default function DiscountCard({ discountAmount }: DiscountCardProps) {
           <Tag size={18} aria-hidden />
         </span>
         <div className="min-w-0 flex-1 text-right">
-          <p className="inline-flex items-center gap-1 text-[11px] font-bold text-primary">
+          <p className="inline-flex items-center gap-1 text-[10.5px] font-bold text-primary">
             <Sparkles size={11} aria-hidden />
             باشگاه وفاداری
           </p>
           <p className="text-sm font-extrabold text-white mt-0.5">تخفیف انباشته شما</p>
-          <p className="text-[11px] text-white/60 mt-0.5 leading-relaxed">
+          <p className="text-[10.5px] text-white/60 mt-0.5 leading-relaxed">
             قابل استفاده در خرید اشتراک بعدی
           </p>
         </div>
@@ -36,7 +36,7 @@ export default function DiscountCard({ discountAmount }: DiscountCardProps) {
           <p className="text-lg font-black text-primary tabular-nums leading-none">
             {formatPersianNumber(discountAmount)}
           </p>
-          <p className="text-[11px] text-white/60 mt-0.5">تومان</p>
+          <p className="text-[10.5px] text-white/60 mt-0.5">تومان</p>
         </div>
       </div>
     </section>

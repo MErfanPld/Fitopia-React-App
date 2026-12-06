@@ -20,8 +20,8 @@ export function WelcomePage() {
     return (
       <div className="fixed inset-0 bg-[var(--fx-bg)] z-50 flex flex-col justify-center items-center select-none">
         <div className="relative w-16 h-16 flex items-center justify-center">
-          <div className="absolute inset-0 bg-[#FF8A24]/20 rounded-full blur-xl animate-pulse" />
-          <div className="w-12 h-12 rounded-full border-t-2 border-r-2 border-[#FF8A24] animate-spin" />
+          <div className="absolute inset-0 bg-[var(--fx-brand)]/20 rounded-full blur-xl animate-pulse" />
+          <div className="w-12 h-12 rounded-full border-t-2 border-r-2 border-[var(--fx-brand)] animate-spin" />
         </div>
       </div>
     );
@@ -36,15 +36,15 @@ export function WelcomePage() {
 
       <div className="relative z-10 min-h-dvh flex flex-col items-center justify-center px-5 py-10">
         <div className="w-full max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-[linear-gradient(145deg,#FFB35C,#FF8A24,#FF6A00)] text-[#0B0C0E] text-2xl font-black shadow-[0_12px_32px_rgba(255,138,36,0.35)]">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-[linear-gradient(145deg,var(--fx-brand-light),var(--fx-brand))] text-[var(--fx-text-on-brand)] text-2xl font-black shadow-[0_12px_32px_rgba(255,138,36,0.35)]">
             f
           </div>
 
-          <p className="text-[#FF8A24] font-black text-2xl tracking-tight font-vazir">
+          <p className="text-[var(--fx-brand)] font-black text-2xl tracking-tight font-vazir">
             FITOPIA
           </p>
 
-          <h1 className="mt-5 text-xl sm:text-2xl font-bold text-[var(--fx-text)] leading-snug">
+          <h1 className="fx-hero mt-5 font-bold text-[var(--fx-text)] leading-snug">
             باشگاهت، هوشمندتر از همیشه
           </h1>
 

@@ -42,7 +42,7 @@ export function PasswordInput({
           </Link>
         )}
       </div>
-      <div className={`field-control ${error ? "!border-red-400/50" : ""}`}>
+      <div className={`field-control ${error ? "!border-[rgba(255,138,128,0.35)]" : ""}`}>
         <Lock size={18} className="text-on-surface-variant/50 flex-shrink-0" aria-hidden />
         <input
           id={id}

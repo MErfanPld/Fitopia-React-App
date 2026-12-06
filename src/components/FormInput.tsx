@@ -37,7 +37,7 @@ export function FormInput({
       <label htmlFor={id} className="field-label">
         {label}
       </label>
-      <div className={`field-control ${error ? "!border-red-400/50" : ""}`}>
+      <div className={`field-control ${error ? "!border-[rgba(255,138,128,0.35)]" : ""}`}>
         {Icon && !isPassword && (
           <Icon
             id={`icon-${id}`}

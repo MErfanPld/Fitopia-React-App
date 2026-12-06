@@ -84,41 +84,13 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
       aria-label="منوی اصلی"
     >
       <div
-        className={`pointer-events-auto relative flex items-center justify-between w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] px-1.5 rounded-full border shadow-[0_10px_32px_rgba(0,0,0,0.45)] ${
-          glass
-            ? "border-white/[0.16] bg-[rgba(24,24,30,0.38)] backdrop-blur-xl backdrop-saturate-150"
-            : "border-[var(--fx-border)] bg-[rgba(28,28,31,0.94)] backdrop-blur-md"
-        }`}
         role="list"
+        className={`pointer-events-auto relative flex items-center justify-between gap-1 w-[min(calc(100vw-1.5rem),23.75rem)] h-[4.25rem] p-1.5 rounded-[var(--fx-radius-pill)] border border-[var(--fx-border-default)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 ${
+          glass ? "bg-[rgba(42,42,47,0.55)]" : "bg-[rgba(42,42,47,0.82)]"
+        }`}
       >
-        {primaryNav.map(({ id, to, label, icon: Icon, match, primary }) => {
+        {primaryNav.map(({ id, to, label, icon: Icon, match }) => {
           const current = isActive(match, location.pathname);
-
-          if (primary) {
-            return (
-              <Link
-                key={id}
-                to={to}
-                role="listitem"
-                aria-label={label}
-                aria-current={current ? "page" : undefined}
-                className="relative flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A24]/70 rounded-full py-1"
-              >
-                <span
-                  className={`flex items-center justify-center rounded-full transition-all duration-200 ease-out motion-reduce:transition-none -mt-5 ${
-                    current
-                      ? "h-12 w-12 bg-[#FF8A24] text-white shadow-[0_6px_16px_rgba(255,138,36,0.35)]"
-                      : "h-11 w-11 bg-[#FF8A24]/90 text-white/95 shadow-[0_4px_12px_rgba(255,138,36,0.25)] active:scale-95"
-                  }`}
-                >
-                  <Icon size={current ? 23 : 21} strokeWidth={current ? 2.15 : 1.9} aria-hidden />
-                </span>
-                <span className={`text-[11px] font-semibold leading-none tracking-tight ${current ? "text-[#FF8A24]" : "text-[#9B97A2]"}`}>
-                  {label}
-                </span>
-              </Link>
-            );
-          }
 
           return (
             <Link
@@ -127,20 +99,23 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
               role="listitem"
               aria-label={label}
               aria-current={current ? "page" : undefined}
-              className="relative flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A24]/60 py-1"
+              className={`flex flex-1 flex-col items-center justify-center gap-1 min-h-12 min-w-0 no-underline rounded-[var(--fx-radius-card)] px-1 py-1 transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fx-brand)] ${
+                current
+                  ? "bg-[var(--fx-white)]"
+                  : "text-[var(--fx-text-secondary)] active:bg-[rgba(255,255,255,0.06)]"
+              }`}
             >
+              <Icon
+                size={20}
+                strokeWidth={current ? 2.15 : 1.75}
+                className={current ? "text-[var(--fx-brand)]" : "text-[var(--fx-text-secondary)]"}
+                aria-hidden
+              />
               <span
-                className={`flex items-center justify-center h-9 w-9 rounded-full transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                className={`text-[10.5px] leading-none tracking-tight ${
                   current
-                    ? "bg-[rgba(255,138,36,0.14)] text-[#FF8A24]"
-                    : "text-[#B0ACB6] active:opacity-70"
-                }`}
-              >
-                <Icon size={20} strokeWidth={current ? 2.05 : 1.7} aria-hidden />
-              </span>
-              <span
-                className={`text-[11px] font-semibold leading-none tracking-tight transition-colors duration-200 ${
-                  current ? "text-[#FF8A24]" : "text-[#9B97A2]"
+                    ? "font-bold text-[var(--fx-text-on-brand)]"
+                    : "font-medium text-[var(--fx-text-tertiary)]"
                 }`}
               >
                 {label}
@@ -208,7 +183,7 @@ function DesktopNavRail() {
   return (
     <>
       <aside
-        className={`hidden md:flex fixed top-0 z-40 h-dvh flex-col bg-[#0B0B0F] border-[var(--fx-border)] transition-[width] duration-200 ease-out overflow-hidden motion-reduce:transition-none start-0 border-e ${
+        className={`hidden md:flex fixed top-0 z-40 h-dvh flex-col bg-[var(--fx-canvas)] border-[var(--fx-border)] transition-[width] duration-200 ease-out overflow-hidden motion-reduce:transition-none start-0 border-e ${
           expanded ? "w-[220px]" : "w-[68px]"
         }`}
         aria-label="ناوبری اصلی"
@@ -219,15 +194,15 @@ function DesktopNavRail() {
           }`}
         >
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(255,138,36,0.14)]">
-            <span className="text-[11px] font-black tracking-tight text-[#FF8A24]">F</span>
+            <span className="text-[10.5px] font-black tracking-tight text-[var(--fx-brand)]">F</span>
           </div>
           {expanded && (
             <>
-              <span className="text-[12px] font-extrabold text-white/90 tracking-wide">FITOPIA</span>
+              <span className="text-[13px] font-extrabold text-white/90 tracking-wide">FITOPIA</span>
               <button
                 type="button"
                 onClick={toggle}
-                className="ms-auto flex h-7 w-7 items-center justify-center rounded-md text-white/60 hover:text-white/75 hover:bg-white/[0.05]"
+                className="ms-auto flex h-7 w-7 items-center justify-center rounded-lg text-white/60 hover:text-white/75 hover:bg-white/[0.05]"
                 aria-label="جمع کردن منو"
               >
                 <PanelLeftClose size={14} aria-hidden />
@@ -241,7 +216,7 @@ function DesktopNavRail() {
             <button
               type="button"
               onClick={toggle}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-white/25 hover:text-white/70 hover:bg-white/[0.05]"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-white/25 hover:text-white/70 hover:bg-white/[0.05]"
               aria-label="باز کردن منو"
               aria-expanded={false}
             >
@@ -288,7 +263,7 @@ function DesktopNavRail() {
               <UserRound size={14} strokeWidth={1.85} aria-hidden />
             </span>
             {expanded && (
-              <span className="text-[12px] font-semibold text-white/70 truncate max-w-[7.5rem]">
+              <span className="text-[13px] font-semibold text-white/70 truncate max-w-[7.5rem]">
                 {displayName || "پروفایل"}
               </span>
             )}
@@ -297,7 +272,7 @@ function DesktopNavRail() {
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-1 w-full flex items-center gap-2 rounded-xl px-2 min-h-8 text-white/60 hover:text-red-300 hover:bg-red-500/10 text-[12px]"
+              className="mt-1 w-full flex items-center gap-2 rounded-xl px-2 min-h-8 text-white/60 hover:text-[var(--fx-danger)] hover:bg-[var(--fx-danger-soft)] text-[13px]"
             >
               <LogOut size={14} strokeWidth={1.85} aria-hidden />
               خروج
@@ -309,7 +284,7 @@ function DesktopNavRail() {
       {tooltip && !expanded && (
         <div
           role="tooltip"
-          className="hidden md:block fixed z-50 pointer-events-none px-2.5 py-1 rounded-md bg-[#16161c] border border-white/10 text-[11px] font-semibold text-white shadow-lg"
+          className="hidden md:block fixed z-50 pointer-events-none px-2.5 py-1 rounded-lg bg-[var(--fx-surface)] border border-white/10 text-[10.5px] font-semibold text-white shadow-lg"
           style={{
             insetInlineStart: "4.6rem",
             top: tooltip.y,
@@ -348,18 +323,18 @@ function RailLink({
       aria-current={active ? "page" : undefined}
       onMouseEnter={(e) => onTip(item.label, e.currentTarget)}
       onMouseLeave={onTipHide}
-      className={`relative flex items-center no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A24]/50 rounded-xl transition-colors duration-150 ${
+      className={`relative flex items-center no-underline outline-none focus-visible:ring-2 focus-visible:ring-[var(--fx-brand)]/50 rounded-xl transition-colors duration-150 ${
         expanded ? "gap-2.5 min-h-10 w-full px-2.5" : "h-10 w-10 justify-center"
       } ${
         active
-          ? "bg-[rgba(255,138,36,0.14)] text-[#FF8A24]"
-          : "text-[#7A7A82] hover:bg-white/[0.04] hover:text-white/85"
+          ? "bg-[rgba(255,138,36,0.14)] text-[var(--fx-brand)]"
+          : "text-[var(--fx-text-secondary)] hover:bg-white/[0.04] hover:text-white/85"
       }`}
     >
       {active && (
         <span
           aria-hidden
-          className="absolute start-0 top-1/2 -translate-y-1/2 h-3.5 w-[2px] rounded-full bg-[#FF8A24]"
+          className="absolute start-0 top-1/2 -translate-y-1/2 h-3.5 w-[2px] rounded-full bg-[var(--fx-brand)]"
         />
       )}
       <Icon
@@ -369,7 +344,7 @@ function RailLink({
         aria-hidden
       />
       {expanded && (
-        <span className={`text-[12.5px] whitespace-nowrap ${active ? "font-bold" : "font-semibold"}`}>
+        <span className={`text-[13px] whitespace-nowrap ${active ? "font-bold" : "font-semibold"}`}>
           {item.label}
         </span>
       )}

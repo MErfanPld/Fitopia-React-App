@@ -23,7 +23,7 @@ export function PWAInstallButton() {
         <div className="absolute -left-10 -bottom-10 w-28 h-28 bg-primary/10 blur-2xl rounded-full" />
         
         <div className="flex items-start gap-3 relative z-10 text-right">
-          <div className="bg-gradient-to-br from-[#FF6A00]/20 to-[#FFB000]/20 p-3 rounded-xl text-primary mt-1">
+          <div className="bg-gradient-to-br from-[var(--fx-brand)]/20 to-[var(--fx-brand-light)]/20 p-3 rounded-xl text-primary mt-1">
             {isIOS ? <Smartphone size={24} /> : <Monitor size={24} />}
           </div>
           <div>
@@ -44,7 +44,7 @@ export function PWAInstallButton() {
           ) : (
             <button
               onClick={installApp}
-              className="w-full md:w-auto px-6 py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FFB000] text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 hover:brightness-110 duration-200 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
+              className="w-full md:w-auto px-6 py-2.5 bg-gradient-to-r from-[var(--fx-brand)] to-[var(--fx-brand-light)] text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 hover:brightness-110 duration-200 transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
             >
               <Download size={16} />
               <span>نصب اپلیکیشن</span>

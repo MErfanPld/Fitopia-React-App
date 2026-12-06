@@ -59,9 +59,9 @@ export function ShaderBackground() {
           }
           
           // Colors derived from Energy Amber system
-          vec3 color1 = vec3(0.027, 0.027, 0.039); // #07070A (Deep Black)
-          vec3 color2 = vec3(1.0, 0.416, 0.0);   // #FF6A00 (Primary Accent)
-          vec3 color3 = vec3(1.0, 0.69, 0.0);    // #FFB000 (Secondary Accent)
+          vec3 color1 = vec3(0.027, 0.027, 0.039); // #1C1C1F (Deep Black)
+          vec3 color2 = vec3(1.0, 0.416, 0.0);   // #FF8A24 (Primary Accent)
+          vec3 color3 = vec3(1.0, 0.69, 0.0);    // #FFB35C (Secondary Accent)
           
           // Mix based on organic movement
           float mask = smoothstep(0.1, 0.8, noise * 0.1);

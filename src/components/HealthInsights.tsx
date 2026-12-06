@@ -25,7 +25,7 @@ export function HealthInsights() {
   };
 
   return (
-    <section className="glass-panel rounded-[2rem] p-6 relative overflow-hidden border border-white/5 shadow-lg select-none" id="health-insights-section">
+    <section className="glass-panel rounded-[24px] p-6 relative overflow-hidden border border-white/5 shadow-lg select-none" id="health-insights-section">
       {/* Decorative gradient overlay */}
       <div className="absolute top-0 left-0 w-32 h-32 bg-primary-container/5 blur-3xl rounded-full" />
       
@@ -36,7 +36,7 @@ export function HealthInsights() {
           </div>
           <h4 className="text-base font-black text-on-surface">آزمایشگاه هوش مصنوعی FITOPIA</h4>
         </div>
-        <span className="text-[11px] text-[#FFB000] font-black uppercase tracking-wider bg-[#FFB000]/10 border border-[#FFB000]/20 px-2 py-0.5 rounded-md">
+        <span className="text-[10.5px] text-[var(--fx-brand-light)] font-black uppercase tracking-wider bg-[var(--fx-brand-light)]/10 border border-[var(--fx-brand-light)]/20 px-2 py-0.5 rounded-lg">
           توصیه شخصی‌سازی شده
         </span>
       </div>
