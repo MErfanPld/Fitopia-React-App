@@ -4,9 +4,6 @@
  */
 
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
-import coachBanner from "../assets/images/coach-banner.jpg";
 import { Header } from "../components/Header";
 import { BottomNavigation } from "../components/BottomNavigation";
 import { HomeSearch } from "../components/HomeSearch";
@@ -14,10 +11,9 @@ import { CategorySlider } from "../components/CategorySlider";
 import { NearbyGymsMap } from "../components/NearbyGymsMap";
 import { PopularGyms } from "../components/PopularGyms";
 import { MembershipHero } from "../components/home/MembershipHero";
+import { HomeBanner } from "../components/home/HomeBanner";
 
 export function HomePage() {
-  const navigate = useNavigate();
-
   useEffect(() => {
     document.title = "FITOPIA | خانه";
   }, []);
@@ -51,36 +47,7 @@ export function HomePage() {
               <CategorySlider />
               <NearbyGymsMap />
               <PopularGyms />
-
-              <button
-                type="button"
-                onClick={() => navigate("/coaches")}
-                className="relative w-full overflow-hidden rounded-[var(--fx-radius-hero)] text-right active:scale-[0.99] transition-transform"
-              >
-                <img
-                  src={coachBanner}
-                  alt=""
-                  aria-hidden
-                  className="absolute inset-0 h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-[linear-gradient(to_left,rgba(9,26,20,0.72)_0%,rgba(9,26,20,0.35)_45%,transparent_80%)]"
-                />
-                <div className="relative z-10 flex min-h-[6.75rem] flex-col justify-center gap-1 p-4">
-                  <p className="fx-title font-extrabold text-[var(--fx-white)]">
-                    مربی حرفه‌ای پیدا کن
-                  </p>
-                  <p className="fx-body text-[var(--fx-white)]/85">
-                    و برنامه‌ریزی داشته باش
-                  </p>
-                  <span className="mt-1 inline-flex items-center gap-1 self-start rounded-[var(--fx-radius-pill)] bg-[var(--fx-white)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-canvas)]">
-                    مشاهده مربیان
-                    <ChevronLeft size={12} aria-hidden />
-                  </span>
-                </div>
-              </button>
+              <HomeBanner />
             </div>
           </section>
         </div>

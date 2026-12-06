@@ -13,6 +13,11 @@ import {
   Wallet,
   CreditCard,
   UserRound,
+  Users,
+  Dumbbell,
+  MessageSquare,
+  Info,
+  Phone,
   History,
   LogOut,
   X,
@@ -22,6 +27,15 @@ interface SidebarMenuProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+const MORE_NAV = [
+  { id: "my-coach", label: "مربی من", icon: UserRound, path: "/my-coach" },
+  { id: "coaches", label: "مربیان", icon: Users, path: "/coaches" },
+  { id: "my-programs", label: "برنامه‌های من", icon: Dumbbell, path: "/my-programs" },
+  { id: "support", label: "تیکت پشتیبانی", icon: MessageSquare, path: "/support" },
+  { id: "about", label: "درباره ما", icon: Info, path: "/about" },
+  { id: "contact", label: "تماس با ما", icon: Phone, path: "/contact" },
+] as const;
 
 const NAV = [
   { id: "home", label: "خانه", icon: House, path: "/home" },
@@ -98,6 +112,7 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
       />
 
       <aside
+        id="app-sidebar"
         className={`fixed inset-y-0 right-0 z-[70] flex w-[min(88vw,300px)] flex-col border-l border-[var(--fx-border)] bg-[#0D0D11] transition-transform duration-300 ease-out md:hidden ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
@@ -125,6 +140,30 @@ const SidebarMenu: FC<SidebarMenuProps> = ({ isOpen, onClose }) => {
         <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label="ناوبری">
           <ul className="space-y-1">
             {NAV.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(location.pathname, item.path);
+              return (
+                <li key={item.id}>
+                  <Link
+                    to={item.path}
+                    onClick={onClose}
+                    className={`flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors ${
+                      active
+                        ? "bg-primary/15 text-primary"
+                        : "text-white/75 hover:bg-white/[0.05] hover:text-white"
+                    }`}
+                  >
+                    <Icon size={18} strokeWidth={1.9} aria-hidden />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <p className="mb-1 mt-4 px-3 text-[10.5px] font-bold text-white/40">بیشتر</p>
+          <ul className="space-y-1">
+            {MORE_NAV.map((item) => {
               const Icon = item.icon;
               const active = isActive(location.pathname, item.path);
               return (

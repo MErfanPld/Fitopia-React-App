@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useSports } from "../hooks/useGymAPI";
+import { mediaUrl } from "../config";
 
 const SPORT_ICONS: { match: RegExp; icon: LucideIcon }[] = [
   { match: /بدنسازی|پاور|قدرت|وزن|body|strength|lifting/i, icon: Dumbbell },
@@ -66,6 +67,7 @@ export function CategorySlider() {
       <div className="grid grid-cols-4 gap-2.5">
         {items.map((sport) => {
           const Icon = iconForSport(sport.name);
+          const apiIcon = mediaUrl(sport.icon_url || sport.icon || sport.image || null);
           return (
             <button
               key={sport.id}
@@ -73,8 +75,20 @@ export function CategorySlider() {
               onClick={() => navigate(`/gym/all?sport=${sport.id}`)}
               className={tileClass}
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-[var(--fx-r-12)] bg-[var(--fx-accent-soft)] text-[var(--fx-brand)]">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-[var(--fx-r-12)] bg-[var(--fx-accent-soft)] text-[var(--fx-brand)]">
                 <Icon size={19} strokeWidth={1.9} aria-hidden />
+                {apiIcon ? (
+                  <img
+                    src={apiIcon}
+                    alt=""
+                    aria-hidden
+                    loading="lazy"
+                    className="absolute inset-0 m-auto h-7 w-7 object-contain"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                ) : null}
               </span>
               <span className="line-clamp-2 text-center text-[10.5px] font-semibold leading-tight text-[var(--fx-text-tertiary)]">
                 {sport.name}

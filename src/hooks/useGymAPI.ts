@@ -7,6 +7,10 @@ export interface Sport {
   id: number;
   name: string;
   category: number;
+  /** optional icon artwork supplied by the backend (file path or absolute URL) */
+  icon?: string | null;
+  icon_url?: string | null;
+  image?: string | null;
 }
 
 export interface Category {
@@ -139,7 +143,9 @@ export function useSports() {
         setLoading(true);
         const response = await fetch(`${GYM_API()}/sports/`);
         if (!response.ok) throw new Error("Failed to fetch sports");
-        setSports(await response.json());
+        const body = await response.json();
+        const list = Array.isArray(body) ? body : Array.isArray(body?.results) ? body.results : [];
+        setSports(list);
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");

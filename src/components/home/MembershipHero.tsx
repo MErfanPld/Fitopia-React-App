@@ -121,20 +121,20 @@ export function MembershipHero() {
         <button
           type="button"
           onClick={() => navigate("/gym-access/tokens")}
-          className="flex min-h-[3.9rem] flex-1 items-center gap-2.5 rounded-[var(--fx-radius-card)] bg-[var(--fx-white)] px-2.5 py-2 text-right shadow-[0_10px_24px_rgba(0,0,0,0.22)] active:scale-[0.99] transition-transform"
+          className="flex min-h-[3.9rem] flex-1 items-center gap-2.5 rounded-[var(--fx-radius-card)] border border-white/10 bg-[var(--fx-canvas)] px-2.5 py-2 text-right shadow-[0_10px_24px_rgba(0,0,0,0.3)] active:scale-[0.99] transition-transform"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--fx-canvas)] text-[var(--fx-brand)]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--fx-white)] text-[var(--fx-canvas)]">
             <QrCode size={20} aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-extrabold leading-tight text-[var(--fx-canvas)]">
+            <span className="block truncate text-[13px] font-extrabold leading-tight text-[var(--fx-white)]">
               دریافت کد اعتبار
             </span>
-            <span className="mt-1 block truncate text-[10.5px] font-medium leading-tight text-[var(--fx-canvas)] opacity-60">
+            <span className="mt-1 block truncate text-[10.5px] font-medium leading-tight text-[var(--fx-white)] opacity-60">
               نمایش کد ورود باشگاه
             </span>
           </span>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[999px] bg-[var(--fx-canvas)]/10 text-[var(--fx-canvas)]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[999px] border border-white/20 bg-white/10 text-[var(--fx-white)]">
             <ChevronLeft size={16} aria-hidden />
           </span>
         </button>
