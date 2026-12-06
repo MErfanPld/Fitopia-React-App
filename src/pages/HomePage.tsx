@@ -12,6 +12,7 @@ import { NearbyGymsMap } from "../components/NearbyGymsMap";
 import { PopularGyms } from "../components/PopularGyms";
 import { MembershipHero } from "../components/home/MembershipHero";
 import { HomeBanner } from "../components/home/HomeBanner";
+import { HomeGuide } from "../components/home/HomeGuide";
 
 export function HomePage() {
   useEffect(() => {
@@ -54,6 +55,7 @@ export function HomePage() {
       </main>
 
       <BottomNavigation />
+      <HomeGuide />
     </div>
   );
 }
