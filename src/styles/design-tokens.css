@@ -269,7 +269,14 @@ body {
 
 /* Membership hero — brand gradient only, no extra accents */
 .fx-membership-gradient {
-  background: linear-gradient(150deg, var(--fx-brand-light) 0%, var(--fx-brand) 100%);
+  background:
+    radial-gradient(120% 85% at 15% 0%, rgba(255, 255, 255, 0.3), transparent 55%),
+    linear-gradient(
+      165deg,
+      var(--fx-brand-light) 0%,
+      var(--fx-brand) 46%,
+      color-mix(in srgb, var(--fx-brand) 40%, var(--fx-text-on-brand)) 100%
+    );
 }
 .fx-brand-gradient {
   background: linear-gradient(150deg, var(--fx-brand-light) 0%, var(--fx-brand) 100%);

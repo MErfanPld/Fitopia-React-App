@@ -1,5 +1,6 @@
 /**
- * Premium discovery search — navigates to /gym/all with optional query.
+ * Premium discovery search — one pill: magnifier, field, filter action.
+ * Navigates to /gym/all with optional query.
  */
 
 import { FormEvent, useState } from "react";
@@ -26,29 +27,27 @@ export function HomeSearch() {
       <label className="sr-only" htmlFor="home-search">
         جستجو
       </label>
-      <div className="relative flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search
-            size={18}
-            strokeWidth={1.85}
-            className="pointer-events-none absolute end-3.5 top-1/2 z-10 -translate-y-1/2 text-[var(--fx-text-3)]"
-            aria-hidden
-          />
-          <input
-            id="home-search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="باشگاه، ورزش یا فعالیت..."
-            enterKeyHint="search"
-            autoComplete="off"
-            className="w-full min-h-[3.15rem] rounded-full border border-[var(--fx-border)] bg-[var(--fx-surface-2)] pe-11 ps-4 text-[13px] text-[var(--fx-text)] placeholder:text-[var(--fx-text-3)] outline-none transition-[border-color,box-shadow] focus:border-[var(--fx-brand)]/55 focus:shadow-[0_0_0_3px_rgba(255,138,36,0.12)]"
-          />
-        </div>
+      <div className="flex min-h-[3.25rem] w-full items-center gap-1 rounded-[var(--fx-radius-pill)] border border-[var(--fx-border-default)] bg-[var(--fx-surface)] pe-1.5 ps-4 transition-[border-color,box-shadow] focus-within:border-[var(--fx-brand)]/55 focus-within:shadow-[0_0_0_3px_rgba(255,138,36,0.12)]">
+        <Search
+          size={18}
+          strokeWidth={1.85}
+          className="shrink-0 text-[var(--fx-text-tertiary)]"
+          aria-hidden
+        />
+        <input
+          id="home-search"
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="باشگاه، ورزش یا فعالیت..."
+          enterKeyHint="search"
+          autoComplete="off"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-right text-[13px] text-[var(--fx-text-primary)] placeholder:text-[var(--fx-text-tertiary)] outline-none"
+        />
         <button
           type="button"
           onClick={() => navigate("/gym/all")}
-          className="flex h-[3.15rem] w-[3.15rem] shrink-0 items-center justify-center rounded-full border border-[var(--fx-border)] bg-[var(--fx-surface-2)] text-[var(--fx-text-2)] active:scale-95"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--fx-radius-pill)] text-[var(--fx-text-secondary)] active:scale-95 transition-transform"
           aria-label="فیلترها"
         >
           <SlidersHorizontal size={18} aria-hidden />

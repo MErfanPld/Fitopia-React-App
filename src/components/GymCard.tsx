@@ -1,4 +1,4 @@
-import { MapPin, Clock } from "lucide-react";
+import { MapPin, Clock, ArrowLeft } from "lucide-react";
 import { mediaUrl } from "../config";
 
 export type GymGender = "women" | "men" | "both" | "unknown";
@@ -95,7 +95,7 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
     <button
       type="button"
       onClick={onClick}
-      className="group w-full text-right overflow-hidden rounded-[16px] border border-[var(--fx-border)] bg-[var(--fx-surface-2)] active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fx-accent)]"
+      className="group w-full overflow-hidden rounded-[var(--fx-radius-card)] border border-[var(--fx-border-default)]/60 bg-[var(--fx-surface)] text-right active:scale-[0.98] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fx-accent)]"
     >
       <div
         className={`relative overflow-hidden bg-[var(--fx-surface-raised)] ${
@@ -113,42 +113,44 @@ export function GymCard({ gym, onClick, compact = true }: GymCardProps) {
             }}
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[var(--fx-surface-3)] to-[var(--fx-bg)]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--fx-surface-raised)] to-[var(--fx-canvas)]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-
-        <div className="absolute bottom-2 start-2 end-2">
-          <span className="inline-flex items-center rounded-full bg-black/70 px-2.5 py-1 text-[10.5px] font-bold text-white backdrop-blur-sm">
-            {genderLabel}
-          </span>
-        </div>
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
       </div>
 
-      <div className="px-2.5 py-2.5 space-y-1 text-right">
-        <p className="fx-title line-clamp-1 font-bold tracking-tight">
-          {gym.name}
-        </p>
+      <div className="space-y-1.5 px-3 pb-3 pt-2.5">
+        <p className="fx-title line-clamp-1 font-extrabold tracking-tight">{gym.name}</p>
 
         {address ? (
-          <p className="flex items-start justify-end gap-1 text-[10.5px] text-[var(--fx-text-2)] leading-snug">
+          <p className="flex items-center justify-end gap-1 text-[10.5px] leading-snug text-[var(--fx-text-tertiary)]">
             <span className="line-clamp-1 min-w-0">{address}</span>
-            <MapPin size={11} className="shrink-0 mt-0.5 text-[var(--fx-accent)]" aria-hidden />
+            <MapPin size={11} className="shrink-0 text-[var(--fx-text-tertiary)]" aria-hidden />
           </p>
         ) : null}
 
         {distanceLabel ? (
-          <p className="text-[10.5px] font-semibold text-[var(--fx-text-2)] tabular-nums">
-            {distanceLabel}
+          <p className="flex items-center justify-end gap-1 text-[10.5px] font-semibold text-[var(--fx-text-tertiary)] tabular-nums">
+            <span className="line-clamp-1">{distanceLabel}</span>
+            <MapPin size={11} className="shrink-0 opacity-70" aria-hidden />
           </p>
         ) : null}
 
-        <p className="flex items-center justify-end gap-1 text-[10.5px] text-[var(--fx-text-2)]">
+        <p className="flex items-center justify-end gap-1 text-[10.5px] text-[var(--fx-text-tertiary)]">
           <span className="line-clamp-1">
             {isOpen ? "باز است" : "بسته است"}
             {hours ? ` · ${hours}` : ""}
           </span>
-          <Clock size={11} className="shrink-0 opacity-80" aria-hidden />
+          <Clock size={11} className="shrink-0 opacity-70" aria-hidden />
         </p>
+
+        <div className="!mt-2.5 flex items-center justify-between gap-2">
+          <span className="rounded-[var(--fx-radius-pill)] bg-[var(--fx-surface-raised)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--fx-text-tertiary)]">
+            {genderLabel}
+          </span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-[var(--fx-radius-pill)] bg-[var(--fx-surface-raised)] text-[var(--fx-text-tertiary)]">
+            <ArrowLeft size={15} aria-hidden />
+          </span>
+        </div>
       </div>
     </button>
   );

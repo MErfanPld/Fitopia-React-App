@@ -3,7 +3,7 @@
  */
 
 import { useEffect, useMemo, useRef } from "react";
-import { ChevronLeft, MapPin, AlertCircle } from "lucide-react";
+import { ChevronLeft, MapPin, AlertCircle, Navigation } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import maplibregl from "@neshan-maps-platform/maplibre-sdk";
 import "@neshan-maps-platform/maplibre-sdk/style.css";
@@ -16,7 +16,6 @@ export function NearbyGymsMap() {
   const { location, loading: locLoading } = useUserLocation();
   const { gyms, loading: gymsLoading } = useNearbyGyms(location.lat, location.lon);
   const loading = locLoading || gymsLoading;
-  const count = gyms?.length ?? 0;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -77,7 +76,7 @@ export function NearbyGymsMap() {
 
     for (const g of pins) {
       const el = document.createElement("div");
-      el.innerHTML = `<div style="width:10px;height:10px;border-radius:50%;background:var(--fx-brand-light);border:2px solid var(--fx-canvas);box-shadow:0 0 8px var(--fx-warn-soft)"></div>`;
+      el.innerHTML = `<div style="width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(28,28,31,0.9);border:1.5px solid var(--fx-brand);box-shadow:0 4px 12px rgba(0,0,0,0.45)"><div style="width:8px;height:8px;border-radius:50%;background:var(--fx-brand)"></div></div>`;
       markersRef.current.push(
         new maplibregl.Marker({ element: el, anchor: "center" })
           .setLngLat([g.longitude, g.latitude])
@@ -89,46 +88,54 @@ export function NearbyGymsMap() {
   }, [center, pins]);
 
   return (
-    <section className="space-y-3" id="nearby-gyms-map" aria-label="نقشه باشگاه‌های نزدیک">
-      <button
-        type="button"
-        onClick={() => navigate("/gym-map")}
-        className="relative w-full overflow-hidden rounded-[20px] border border-[var(--fx-border)] text-right min-h-[11.5rem] sm:min-h-[13rem] active:scale-[0.99] transition-transform"
-      >
-        <div className="absolute inset-0 z-0 pointer-events-none">
+    <section id="nearby-gyms-map" aria-label="نقشه باشگاه‌های نزدیک">
+      <div className="relative w-full overflow-hidden rounded-[var(--fx-radius-card)] border border-[var(--fx-border-default)]/60 bg-[var(--fx-surface-raised)]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(150deg,var(--fx-surface-raised)_0%,var(--fx-canvas)_100%)]"
+        >
+          <div className="h-full w-full opacity-[0.16] [background-image:repeating-linear-gradient(112deg,transparent_0_44px,var(--fx-border-default)_44px_46px),repeating-linear-gradient(28deg,transparent_0_58px,var(--fx-border-default)_58px_60px),linear-gradient(var(--fx-border-default)_1px,transparent_1px),linear-gradient(90deg,var(--fx-border-default)_1px,transparent_1px)] [background-size:auto,auto,38px_38px,38px_38px]" />
+        </div>
+
+        <div className="absolute inset-0 z-0 min-h-[13rem] pointer-events-none">
           {NESHAN_API_KEY ? (
             <div ref={containerRef} className="h-full w-full neshan-map" />
           ) : (
-            <div className="flex h-full min-h-[11.5rem] items-center justify-center gap-2 bg-[var(--fx-surface-2)] text-[var(--fx-text-2)] text-xs px-4">
+            <div className="flex h-full min-h-[13rem] items-center justify-center gap-2 px-4 text-xs text-[var(--fx-text-tertiary)]">
               <AlertCircle size={14} aria-hidden />
               کلید نشان تنظیم نشده
             </div>
           )}
         </div>
 
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[var(--fx-bg)] via-[var(--fx-bg)]/50 to-transparent pointer-events-none" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_top,rgba(18,18,20,0.94)_0%,rgba(18,18,20,0.55)_38%,transparent_72%)]"
+        />
 
-        <div className="relative z-20 flex h-full min-h-[11.5rem] sm:min-h-[13rem] flex-col justify-end p-4">
-          {loading ? (
-            <p className="text-xs text-[var(--fx-text-2)]">در حال یافتن موقعیت...</p>
-          ) : (
-            <>
-              <div className="inline-flex max-w-full items-center gap-1.5 self-end rounded-full bg-black/55 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur-sm">
-                <MapPin size={12} className="text-[var(--fx-accent)]" aria-hidden />
-                <span className="truncate">
-                  {count > 0
-                    ? `باشگاه بعدی تو، همین نزدیکی‌ست · ${count.toLocaleString("fa-IR")} مجموعه`
-                    : "باشگاه بعدی تو، همین نزدیکی‌ست"}
-                </span>
-              </div>
-              <p className="mt-2 text-sm font-bold text-white flex items-center justify-end gap-1 drop-shadow">
-                باز کردن نقشه کامل
-                <ChevronLeft size={16} aria-hidden />
+        <div className="relative z-20 flex min-h-[13rem] flex-col justify-end p-3">
+          <div className="flex items-end justify-between gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate("/gym-map")}
+              className="btn btn-primary min-h-9 shrink-0 gap-1 rounded-[var(--fx-radius-pill)] px-3 text-[11px] font-bold"
+            >
+              <Navigation size={13} aria-hidden />
+              مشاهده نقشه
+            </button>
+
+            <div className="min-w-0 text-right">
+              <p className="flex items-center justify-end gap-1 text-[13px] font-extrabold text-[var(--fx-white)]">
+                <MapPin size={13} className="text-[var(--fx-brand)]" aria-hidden />
+                {loading ? "در حال یافتن موقعیت..." : "باشگاه بعدی تو، همین نزدیک‌ته"}
               </p>
-            </>
-          )}
+              <p className="mt-1 text-[10.5px] text-[var(--fx-white)]/70">
+                با یک لمس، مسیر و جزئیات باشگاه را ببین
+              </p>
+            </div>
+          </div>
         </div>
-      </button>
+      </div>
     </section>
   );
 }

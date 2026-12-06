@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, User, LogOut, CreditCard, MessageSquare, Info, Phone, Dumbbell, UserRound, Users } from "lucide-react";
+import { User, LogOut, CreditCard, MessageSquare, Info, Phone, Dumbbell, UserRound, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { mediaUrl } from "../config";
@@ -107,39 +107,30 @@ export function Header({ showGreeting = false }: HeaderProps) {
           <div className="flex items-center gap-3">
             {/* Brand mark — visual start in RTL screenshots is opposite of avatar */}
             <button
+              ref={menuBtnRef}
               type="button"
-              onClick={() => navigate("/home")}
-              className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(145deg,var(--fx-brand-light),var(--fx-brand))] text-[var(--fx-text-on-brand)] text-lg font-black shadow-[0_6px_16px_rgba(255,138,36,0.28)]"
-              aria-label="خانه"
+              onClick={() => setSidebarOpen(true)}
+              className="order-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--fx-radius-card)] bg-[linear-gradient(145deg,var(--fx-brand-light),var(--fx-brand))] text-[22px] font-black leading-none text-[var(--fx-text-on-brand)] shadow-[0_6px_18px_rgba(255,138,36,0.28)] active:scale-95 transition-transform"
+              aria-label="منو"
+              aria-expanded={sidebarOpen}
             >
               f
             </button>
 
-            <button
-              ref={menuBtnRef}
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="sm:hidden min-w-11 min-h-11 inline-flex items-center justify-center rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] transition-colors"
-              aria-label="باز کردن منو"
-              aria-expanded={sidebarOpen}
-            >
-              <Menu className="w-5 h-5 text-white" aria-hidden />
-            </button>
-
             {showGreeting ? (
-              <div className="flex-1 min-w-0 text-right">
-                <p className="text-[10.5px] font-medium text-[var(--fx-text-tertiary)]">
+              <div className="order-2 min-w-0 flex-1 text-right">
+                <p className="truncate text-[15px] font-extrabold leading-tight text-[var(--fx-text-primary)]">
                   {greetingByHour()}، {name.split(" ")[0]}
                 </p>
-                <p className="mt-0.5 text-[10.5px] text-[var(--fx-text-tertiary)] leading-relaxed line-clamp-1">
+                <p className="mt-1 line-clamp-1 text-[10.5px] font-medium leading-relaxed text-[var(--fx-text-tertiary)]">
                   باشگاه و فعالیت بعدی‌ات را پیدا کن
                 </p>
               </div>
             ) : (
-              <div className="flex-1 min-w-0" aria-hidden />
+              <div className="order-2 flex-1 min-w-0" aria-hidden />
             )}
 
-            <div className="relative" ref={ref}>
+            <div className="relative order-1" ref={ref}>
               <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}

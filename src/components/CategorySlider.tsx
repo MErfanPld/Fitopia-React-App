@@ -1,5 +1,5 @@
 /**
- * Activities grid — sports with icons, 2 rows × 4 columns.
+ * Activities grid — sports with icons, 2 rows × 4 columns + "همه ورزش‌ها".
  * Uses real /api/gym/sports/ data.
  */
 
@@ -9,23 +9,24 @@ import {
   Dumbbell,
   Flame,
   Activity,
-  Target,
   Hand,
   Swords,
-  Footprints,
+  HeartPulse,
+  PersonStanding,
   Zap,
+  LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
 import { useSports } from "../hooks/useGymAPI";
 
 const SPORT_ICONS: { match: RegExp; icon: LucideIcon }[] = [
-  { match: /پاور|قدرت|وزن|body|strength/i, icon: Dumbbell },
-  { match: /فیتنس|fitness|کاردیو/i, icon: Activity },
-  { match: /فانک|functional|trx/i, icon: Target },
+  { match: /بدنسازی|پاور|قدرت|وزن|body|strength|lifting/i, icon: Dumbbell },
+  { match: /کراس|cross|فانکشنال|فانک|functional|trx|هایت/i, icon: Flame },
+  { match: /پیلاتس|pilates|یوگا|yoga|کشش|استرچ|حرکات اصلاحی/i, icon: PersonStanding },
+  { match: /هوازی|کاردیو|cardio|دویدن|run|پیاده|دوچرخه|شنا/i, icon: HeartPulse },
   { match: /بوکس|boxe|boxing/i, icon: Hand },
-  { match: /mma|رزمی|جudo|جودو|martial/i, icon: Swords },
-  { match: /کراس|cross/i, icon: Flame },
-  { match: /دویدن|run|پیاده/i, icon: Footprints },
+  { match: /mma|رزمی|جودو|جudo|martial|کونگ/i, icon: Swords },
+  { match: /فیتنس|fitness|تناسب/i, icon: Activity },
 ];
 
 function iconForSport(name: string): LucideIcon {
@@ -35,13 +36,15 @@ function iconForSport(name: string): LucideIcon {
   return Zap;
 }
 
+const tileClass =
+  "flex min-h-[4.9rem] flex-col items-center justify-center gap-1.5 rounded-[var(--fx-r-14)] border border-[var(--fx-border-default)]/60 bg-[var(--fx-surface)] px-1 py-2.5 active:scale-[0.97] transition-transform";
+
 export function CategorySlider() {
   const navigate = useNavigate();
   const { sports, loading, error } = useSports();
 
   const items = useMemo(() => {
-    const list = Array.isArray(sports) ? sports.slice(0, 8) : [];
-    return list;
+    return Array.isArray(sports) ? sports.slice(0, 7) : [];
   }, [sports]);
 
   if (loading) {
@@ -49,7 +52,7 @@ export function CategorySlider() {
       <section className="space-y-3" aria-busy="true" aria-label="فعالیت‌ها">
         <div className="grid grid-cols-4 gap-2.5">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="skeleton h-[4.75rem] rounded-[16px]" />
+            <div key={i} className="skeleton h-[4.9rem] rounded-[var(--fx-r-14)]" />
           ))}
         </div>
       </section>
@@ -68,17 +71,26 @@ export function CategorySlider() {
               key={sport.id}
               type="button"
               onClick={() => navigate(`/gym/all?sport=${sport.id}`)}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[16px] border border-[var(--fx-border)] bg-[var(--fx-surface-2)] px-1 py-2.5 min-h-[4.75rem] active:scale-[0.97] transition-transform"
+              className={tileClass}
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(255,138,36,0.12)] text-[var(--fx-brand)]">
-                <Icon size={18} strokeWidth={1.9} aria-hidden />
+              <span className="flex h-9 w-9 items-center justify-center rounded-[var(--fx-r-12)] bg-[var(--fx-accent-soft)] text-[var(--fx-brand)]">
+                <Icon size={19} strokeWidth={1.9} aria-hidden />
               </span>
-              <span className="text-[10.5px] font-semibold text-[var(--fx-text-2)] text-center leading-tight line-clamp-2 px-0.5">
+              <span className="line-clamp-2 text-center text-[10.5px] font-semibold leading-tight text-[var(--fx-text-tertiary)]">
                 {sport.name}
               </span>
             </button>
           );
         })}
+
+        <button type="button" onClick={() => navigate("/gym/all")} className={tileClass}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-[var(--fx-r-12)] bg-[var(--fx-surface-raised)] text-[var(--fx-text-tertiary)]">
+            <LayoutGrid size={18} strokeWidth={1.9} aria-hidden />
+          </span>
+          <span className="line-clamp-2 text-center text-[10.5px] font-semibold leading-tight text-[var(--fx-text-tertiary)]">
+            همه ورزش‌ها
+          </span>
+        </button>
       </div>
     </section>
   );

@@ -1,16 +1,19 @@
 /**
- * Fitopia Home — design-ref hierarchy:
- * Header → Search → Membership → Categories → Nearby → Popular → Coach CTA
+ * Fitopia Home — matches the approved board:
+ * Header → Search → Membership hero → sheet (Sports → Map → Nearby gyms → Coach banner)
  */
 
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
+import coachBanner from "../assets/images/coach-banner.jpg";
+import { Header } from "../components/Header";
+import { BottomNavigation } from "../components/BottomNavigation";
 import { HomeSearch } from "../components/HomeSearch";
 import { CategorySlider } from "../components/CategorySlider";
 import { NearbyGymsMap } from "../components/NearbyGymsMap";
 import { PopularGyms } from "../components/PopularGyms";
 import { MembershipHero } from "../components/home/MembershipHero";
-import { PageShell } from "../components/ui/PageShell";
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -20,35 +23,70 @@ export function HomePage() {
   }, []);
 
   return (
-    <PageShell showGreeting>
-      <HomeSearch />
-      <MembershipHero />
-      <CategorySlider />
-      <NearbyGymsMap />
-      <PopularGyms />
+    <div className="min-h-dvh bg-[var(--fx-bg)] text-right home-with-rail">
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,_rgba(255,138,36,0.12),_transparent_58%)]"
+      />
 
-      <button
-        type="button"
-        onClick={() => navigate("/coaches")}
-        className="fx-glass-card relative w-full overflow-hidden p-4 text-right active:scale-[0.99] transition-transform"
-      >
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="fx-title font-extrabold leading-snug text-[var(--fx-text-primary)]">
-              مربی حرفه‌ای پیدا کن
-            </p>
-            <p className="fx-body leading-relaxed">
-              و برنامه‌ریزی داشته باش
-            </p>
-          </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-[var(--fx-accent-soft)] text-[var(--fx-brand)]">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M4 20c1.5-3.5 4.2-5 8-5s6.5 1.5 8 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </span>
+      <Header showGreeting />
+
+      <main className="relative z-10 pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
+        <div className="mx-auto flex w-full max-w-lg flex-col gap-[var(--fx-space-16)] px-3 pt-1 sm:px-4">
+          <HomeSearch />
+          <MembershipHero />
         </div>
-      </button>
-    </PageShell>
+
+        <div className="mx-auto mt-[var(--fx-space-16)] w-full max-w-lg">
+          <section
+            aria-label="کشف باشگاه"
+            className="rounded-t-[var(--fx-radius-sheet)] border-t border-[var(--fx-border-default)]/50 bg-[color-mix(in_srgb,var(--fx-surface)_52%,var(--fx-canvas))] px-3 pb-2 pt-2.5 sm:px-4"
+          >
+            <div
+              aria-hidden
+              className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-[var(--fx-text-tertiary)]/30"
+            />
+
+            <div className="flex flex-col gap-[var(--fx-space-24)]">
+              <CategorySlider />
+              <NearbyGymsMap />
+              <PopularGyms />
+
+              <button
+                type="button"
+                onClick={() => navigate("/coaches")}
+                className="relative w-full overflow-hidden rounded-[var(--fx-radius-hero)] text-right active:scale-[0.99] transition-transform"
+              >
+                <img
+                  src={coachBanner}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                />
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-[linear-gradient(to_left,rgba(9,26,20,0.72)_0%,rgba(9,26,20,0.35)_45%,transparent_80%)]"
+                />
+                <div className="relative z-10 flex min-h-[6.75rem] flex-col justify-center gap-1 p-4">
+                  <p className="fx-title font-extrabold text-[var(--fx-white)]">
+                    مربی حرفه‌ای پیدا کن
+                  </p>
+                  <p className="fx-body text-[var(--fx-white)]/85">
+                    و برنامه‌ریزی داشته باش
+                  </p>
+                  <span className="mt-1 inline-flex items-center gap-1 self-start rounded-[var(--fx-radius-pill)] bg-[var(--fx-white)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-canvas)]">
+                    مشاهده مربیان
+                    <ChevronLeft size={12} aria-hidden />
+                  </span>
+                </div>
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <BottomNavigation />
+    </div>
   );
 }
