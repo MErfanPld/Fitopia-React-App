@@ -21,20 +21,24 @@ export function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-[var(--fx-bg)] text-right home-with-rail">
+    <div className="home-screen home-with-rail relative bg-[var(--fx-bg)] text-right">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,_rgba(255,138,36,0.12),_transparent_58%)]"
       />
 
-      <Header showGreeting />
+      {/* Background layer: header, search and the membership card stay put and
+          are progressively covered by the sheet above them. */}
+      <div className="home-screen__stage relative z-0">
+        <Header showGreeting />
 
-      <main className="relative z-10 pb-[calc(6.75rem+env(safe-area-inset-bottom))] md:pb-12">
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-[var(--fx-space-16)] px-3 pt-1 sm:px-4">
-          <HomeSearch />
-          <MembershipHero />
-        </div>
-      </main>
+        <main className="mx-auto w-full max-w-lg px-3 pt-1 sm:px-4">
+          <div className="flex flex-col gap-[var(--fx-space-16)]">
+            <HomeSearch />
+            <MembershipHero />
+          </div>
+        </main>
+      </div>
 
       <HomeBottomSheet>
         <CategorySlider />
