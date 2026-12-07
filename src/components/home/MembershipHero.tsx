@@ -1,27 +1,31 @@
 /**
- * Membership card — sits in the page between the search bar and the discovery
- * sheet. The card itself is static (no modal, no sheet behaviour): it shows the
- * plan, the credit-code action and the remaining days / credits. The credit
- * code, errors and cooldowns are rendered inline inside the card.
+ * Membership card — starts as a compact orange rectangle under the search bar
+ * and expands downward when pulled down (drag on the grip/header, or tap).
+ * It shows the plan, the credit-code action and the remaining days / credits.
+ * The credit code, errors and cooldowns render inline — no modal, no sheet.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import {
   QrCode,
   Plus,
-  CreditCard,
   Ticket,
   Loader2,
   Copy,
   CheckCircle2,
   AlertCircle,
+  ChevronDown,
 } from "lucide-react";
 import { useUserSubscription } from "../../hooks/useUserSubscription";
 import { useTokens } from "../../hooks/useTokens";
 import apiService from "../../services/api";
 import { tokenService, TokenRequestError } from "../../services/tokenService";
 import type { Token } from "../../types/token";
+
+const EXPAND_DISTANCE = 26;
+const DRAG_SLOP = 6;
 
 function daysLabel(days: number | string | undefined): number | null {
   if (days === undefined || days === null || days === "") return null;
@@ -55,6 +59,7 @@ export function MembershipHero() {
     useUserSubscription();
   const { activeCount, loading: tokLoading, refetch: refetchTokens } = useTokens();
 
+  const [expanded, setExpanded] = useState(false);
   const [activeToken, setActiveToken] = useState<Token | null>(null);
   const [showCode, setShowCode] = useState(false);
   const [requesting, setRequesting] = useState(false);
@@ -62,6 +67,9 @@ export function MembershipHero() {
   const [copied, setCopied] = useState(false);
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
+
+  const dragRef = useRef<{ y: number; startExpanded: boolean; moved: boolean } | null>(null);
+  const suppressClickRef = useRef(false);
 
   const loading = subLoading || tokLoading;
 
@@ -122,6 +130,7 @@ export function MembershipHero() {
     try {
       setRequesting(true);
       setError(null);
+      setExpanded(true);
       let newToken: Token | null = null;
       try {
         newToken = (await tokenService.purchaseToken(null)).token;
@@ -181,9 +190,56 @@ export function MembershipHero() {
     void requestToken();
   };
 
+  const toggleExpanded = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    setExpanded((v) => !v);
+  };
+
+  const onDragStart = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragRef.current = { y: e.clientY, startExpanded: expanded, moved: false };
+    suppressClickRef.current = false;
+  };
+
+  const onDragMove = (e: React.PointerEvent<HTMLElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dy = e.clientY - d.y; // positive = pulling down
+    if (!d.moved && Math.abs(dy) > DRAG_SLOP) {
+      d.moved = true;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+    if (!d.moved) return;
+    if (!d.startExpanded && dy > EXPAND_DISTANCE) setExpanded(true);
+    if (d.startExpanded && dy < -EXPAND_DISTANCE) setExpanded(false);
+  };
+
+  const onDragEnd = (e: React.PointerEvent<HTMLElement>) => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+    if (d?.moved) suppressClickRef.current = true;
+  };
+
   if (loading) {
     return (
-      <div className="skeleton h-[13.5rem] w-full rounded-[var(--fx-radius-hero)]" aria-busy="true" />
+      <div
+        className="skeleton h-[5.25rem] w-full rounded-[var(--fx-radius-hero)]"
+        aria-busy="true"
+      />
     );
   }
 
@@ -242,9 +298,11 @@ export function MembershipHero() {
   const codeVisible = showCode && activeToken !== null;
 
   return (
-    <section
+    <motion.section
+      layout
       className="fx-membership-gradient relative w-full overflow-hidden rounded-[var(--fx-radius-hero)] p-3.5 text-right shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
       aria-label="اشتراک و اعتبار"
+      data-expanded={expanded}
     >
       <div
         aria-hidden
@@ -252,212 +310,257 @@ export function MembershipHero() {
       />
 
       <div className="relative z-10">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/70">
-              اشتراک شما
-            </p>
-            <h2 className="mt-1 flex items-baseline gap-1 text-[18px] font-extrabold leading-tight text-[var(--fx-text-on-brand)]">
-              <span className="truncate">{planName}</span>
-              {isStacked ? (
-                <span className="shrink-0 text-[10.5px] font-bold opacity-60">· چند پلن</span>
-              ) : null}
-            </h2>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {statusActive ? (
-              <span className="inline-flex items-center gap-1.5 rounded-[var(--fx-radius-pill)] bg-[var(--fx-canvas)]/85 px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-text-primary)]">
-                <span className="h-1.5 w-1.5 rounded-[999px] bg-[var(--fx-success)]" aria-hidden />
-                فعال
-              </span>
-            ) : null}
+        {/* Grip + header: pulling this down reveals the full card. */}
+        <div
+          className="cursor-grab touch-none active:cursor-grabbing"
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+          style={{ touchAction: "none" }}
+        >
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            className="no-tap-min mx-auto flex w-full items-center justify-center pb-1.5 pt-0.5"
+            aria-label={expanded ? "بستن جزئیات اشتراک" : "باز کردن جزئیات اشتراک"}
+            aria-expanded={expanded}
+          >
             <span
-              className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-white/25 bg-[var(--fx-canvas)]/15 text-[var(--fx-text-on-brand)]"
               aria-hidden
-            >
-              <CreditCard size={17} />
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-2.5 flex items-stretch gap-2">
-          <button
-            type="button"
-            onClick={onCodeAction}
-            disabled={requesting}
-            className="flex min-h-12 flex-1 items-center gap-2 rounded-2xl border border-white/20 bg-black/30 px-2 py-1.5 text-right backdrop-blur-sm transition-colors active:bg-black/40 disabled:opacity-70"
-            aria-expanded={codeVisible}
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--fx-brand)] text-black">
-              {requesting ? (
-                <Loader2 size={17} className="animate-spin" aria-hidden />
-              ) : (
-                <QrCode size={17} aria-hidden />
-              )}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12.5px] font-extrabold text-[var(--fx-text-on-brand)]">
-                {codeVisible ? "بستن کد اعتبار" : "دریافت کد اعتبار"}
-              </span>
-              <span className="mt-0.5 block truncate text-[10px] font-medium text-[var(--fx-text-on-brand)]/65">
-                {codeVisible
-                  ? "کد فعال شما نمایش داده می‌شود"
-                  : activeToken
-                    ? "نمایش کد ورود باشگاه"
-                    : "نمایش کد ورود باشگاه"}
-              </span>
-            </span>
+              className="h-[3px] w-10 rounded-full bg-[var(--fx-text-on-brand)]/45"
+            />
           </button>
 
-          <button
-            type="button"
-            onClick={() => navigate("/subscriptions")}
-            className="flex w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-white/20 bg-black/20 px-1 py-1.5 backdrop-blur-sm active:bg-black/30 transition-colors"
-            aria-label="خرید اشتراک"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--fx-brand)] text-black">
-              <Plus size={18} aria-hidden />
-            </span>
-            <span className="text-[9.5px] font-bold text-[var(--fx-text-on-brand)]/85">
-              خرید اشتراک
-            </span>
-          </button>
-        </div>
-
-        {inCooldown ? (
-          <p className="mt-2 text-[10.5px] font-bold tabular-nums text-[var(--fx-danger)]" role="status">
-            دریافت بعدی تا <span dir="ltr">{formatCountdown(cooldownMs)}</span> دیگر
-          </p>
-        ) : null}
-
-        {error ? (
           <div
-            role="alert"
-            className="mt-2 flex items-start gap-1.5 rounded-xl border border-[rgba(255,138,128,0.4)] bg-[var(--fx-danger-soft)] px-2.5 py-1.5 text-[10.5px] text-[var(--fx-danger)]"
+            role="button"
+            tabIndex={0}
+            aria-expanded={expanded}
+            onClick={toggleExpanded}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setExpanded((v) => !v);
+              }
+            }}
+            className="flex items-center justify-between gap-3"
           >
-            <AlertCircle size={13} className="mt-0.5 shrink-0" aria-hidden />
-            <p className="text-right leading-relaxed">{error}</p>
-          </div>
-        ) : null}
-
-        {codeVisible && activeToken ? (
-          <div className="mt-2.5 rounded-2xl border border-white/25 bg-black/35 p-3 text-center">
-            <p className="text-[10px] font-semibold text-[var(--fx-text-on-brand)]/65">
-              کد اعتبار شما
-            </p>
-            <code
-              dir="ltr"
-              className="mt-1 block font-mono text-[24px] font-black leading-none tracking-[0.28em] text-[var(--fx-text-on-brand)] ps-[0.28em]"
-              aria-label={`کد ${activeToken.token_code}`}
-            >
-              {activeToken.token_code}
-            </code>
-            <div className="mt-2.5 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={copyCode}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--fx-brand)] px-4 text-[11.5px] font-bold text-black"
-                aria-live="polite"
-              >
-                {copied ? (
-                  <>
-                    <CheckCircle2 size={14} aria-hidden /> کپی شد
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} aria-hidden /> کپی کد
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowCode(false)}
-                className="inline-flex min-h-10 items-center rounded-full border border-white/25 px-3 text-[11px] font-bold text-[var(--fx-text-on-brand)]/85"
-              >
-                بستن
-              </button>
-            </div>
-            <p className="mt-2 text-[9.5px] leading-relaxed text-[var(--fx-text-on-brand)]/60">
-              این کد را به باشگاه‌دار بدهید. تا تأیید باشگاه از اعتبار شما کم نمی‌شود.
-            </p>
-          </div>
-        ) : (
-          <>
-            {!activeToken ? (
-              <button
-                type="button"
-                onClick={requestToken}
-                disabled={!canGenerate}
-                className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/10 text-[11px] font-bold text-[var(--fx-text-on-brand)] disabled:opacity-45"
-              >
-                {inCooldown ? (
-                  <>تا پایان انتظار ۴ ساعته</>
-                ) : remaining <= 0 ? (
-                  <>اعتبار باقی‌مانده ندارید</>
-                ) : (
-                  <>
-                    <Ticket size={14} aria-hidden /> ساخت کد اعتبار جدید
-                  </>
-                )}
-              </button>
-            ) : null}
-
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-              <div className="rounded-[14px] border border-white/20 bg-[linear-gradient(180deg,rgba(0,0,0,0.22),rgba(0,0,0,0.4))] px-3 py-2.5">
-                <p className="text-[10px] font-semibold text-[var(--fx-text-on-brand)]/75">
-                  روز باقی‌مانده
-                </p>
-                <p className="mt-1 flex items-baseline gap-1 text-[var(--fx-text-on-brand)]">
-                  <span className="text-[22px] font-black leading-none">
-                    {days !== null ? Math.max(0, days).toLocaleString("fa-IR") : "—"}
-                  </span>
-                  {days !== null ? (
-                    <span className="text-[10px] font-bold opacity-80">روز</span>
-                  ) : null}
-                </p>
-                {dayProgress !== null ? (
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-black/35">
-                    <div
-                      className="h-full rounded-[999px] bg-white/80"
-                      style={{ width: `${dayProgress}%` }}
-                    />
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="rounded-[14px] border border-white/20 bg-[linear-gradient(180deg,rgba(0,0,0,0.22),rgba(0,0,0,0.4))] px-3 py-2.5">
-                <p className="text-[10px] font-semibold text-[var(--fx-text-on-brand)]/75">
-                  اعتبار باقی‌مانده
-                </p>
-                <p className="mt-1 flex items-baseline gap-1 text-[var(--fx-text-on-brand)]">
-                  <span className="text-[22px] font-black leading-none">
-                    {tokensRem !== null ? Math.max(0, tokensRem).toLocaleString("fa-IR") : "—"}
-                  </span>
-                  {tokensTotal !== null ? (
-                    <span className="text-[10px] font-bold opacity-80">
-                      از {tokensTotal.toLocaleString("fa-IR")} اعتبار
-                    </span>
-                  ) : null}
-                </p>
-                {tokenProgress !== null ? (
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-black/35">
-                    <div
-                      className="h-full rounded-[999px] bg-white/80"
-                      style={{ width: `${tokenProgress}%` }}
-                    />
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            {typeof activeCount === "number" && activeCount > 0 ? (
-              <p className="mt-2 text-[9.5px] font-semibold text-[var(--fx-text-on-brand)]/60">
-                {activeCount.toLocaleString("fa-IR")} کد اعتبار فعال
+            <div className="min-w-0 flex-1">
+              <p className="text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/70">
+                اشتراک شما
               </p>
-            ) : null}
-          </>
-        )}
+              <h2 className="mt-1 flex items-baseline gap-1 text-[18px] font-extrabold leading-tight text-[var(--fx-text-on-brand)]">
+                <span className="truncate">{planName}</span>
+                {isStacked ? (
+                  <span className="shrink-0 text-[10.5px] font-bold opacity-60">· چند پلن</span>
+                ) : null}
+              </h2>
+              {!expanded ? (
+                <p className="mt-1 text-[10px] font-semibold text-[var(--fx-text-on-brand)]/60">
+                  برای مشاهده جزئیات به پایین بکشید
+                </p>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {statusActive ? (
+                <span className="inline-flex items-center gap-1.5 rounded-[var(--fx-radius-pill)] bg-[var(--fx-canvas)]/85 px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-text-primary)]">
+                  <span
+                    className="h-1.5 w-1.5 rounded-[999px] bg-[var(--fx-success)]"
+                    aria-hidden
+                  />
+                  فعال
+                </span>
+              ) : null}
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-white/25 bg-[var(--fx-canvas)]/15 text-[var(--fx-text-on-brand)] transition-transform duration-300"
+                style={{ transform: expanded ? "rotate(180deg)" : "none" }}
+                aria-hidden
+              >
+                <ChevronDown size={17} />
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <motion.div
+          initial={false}
+          animate={{ height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+          aria-hidden={!expanded}
+        >
+          <div className="mt-3 flex items-stretch gap-2">
+            <button
+              type="button"
+              onClick={onCodeAction}
+              disabled={requesting}
+              className="flex min-h-12 flex-1 items-center gap-2 rounded-2xl border border-white/15 bg-black px-2 py-1.5 text-right shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-colors active:bg-black/85 disabled:opacity-70"
+              aria-expanded={codeVisible}
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--fx-brand)] text-black">
+                {requesting ? (
+                  <Loader2 size={17} className="animate-spin" aria-hidden />
+                ) : (
+                  <QrCode size={17} aria-hidden />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12.5px] font-extrabold text-white">
+                  {codeVisible ? "بستن کد اعتبار" : "دریافت کد اعتبار"}
+                </span>
+                <span className="mt-0.5 block truncate text-[10px] font-medium text-white/60">
+                  {codeVisible ? "کد فعال شما نمایش داده می‌شود" : "نمایش کد ورود باشگاه"}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate("/subscriptions")}
+              className="flex w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-white/20 bg-black/25 px-1 py-1.5 backdrop-blur-sm transition-colors active:bg-black/35"
+              aria-label="خرید اشتراک"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--fx-brand)] text-black">
+                <Plus size={18} aria-hidden />
+              </span>
+              <span className="text-[9.5px] font-bold text-[var(--fx-text-on-brand)]/85">
+                خرید اشتراک
+              </span>
+            </button>
+          </div>
+
+          {inCooldown ? (
+            <p
+              className="mt-2 text-[10.5px] font-bold tabular-nums text-[var(--fx-danger)]"
+              role="status"
+            >
+              دریافت بعدی تا <span dir="ltr">{formatCountdown(cooldownMs)}</span> دیگر
+            </p>
+          ) : null}
+
+          {error ? (
+            <div
+              role="alert"
+              className="mt-2 flex items-start gap-1.5 rounded-xl border border-[rgba(255,138,128,0.4)] bg-[var(--fx-danger-soft)] px-2.5 py-1.5 text-[10.5px] text-[var(--fx-danger)]"
+            >
+              <AlertCircle size={13} className="mt-0.5 shrink-0" aria-hidden />
+              <p className="text-right leading-relaxed">{error}</p>
+            </div>
+          ) : null}
+
+          {codeVisible && activeToken ? (
+            <div className="mt-2.5 rounded-2xl border border-white/20 bg-black p-3 text-center">
+              <p className="text-[10px] font-semibold text-white/60">کد اعتبار شما</p>
+              <code
+                dir="ltr"
+                className="mt-1 block font-mono text-[24px] font-black leading-none tracking-[0.28em] text-white ps-[0.28em]"
+                aria-label={`کد ${activeToken.token_code}`}
+              >
+                {activeToken.token_code}
+              </code>
+              <div className="mt-2.5 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={copyCode}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--fx-brand)] px-4 text-[11.5px] font-bold text-black"
+                  aria-live="polite"
+                >
+                  {copied ? (
+                    <>
+                      <CheckCircle2 size={14} aria-hidden /> کپی شد
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} aria-hidden /> کپی کد
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCode(false)}
+                  className="inline-flex min-h-10 items-center rounded-full border border-white/25 px-3 text-[11px] font-bold text-white/85"
+                >
+                  بستن
+                </button>
+              </div>
+              <p className="mt-2 text-[9.5px] leading-relaxed text-white/55">
+                این کد را به باشگاه‌دار بدهید. تا تأیید باشگاه از اعتبار شما کم نمی‌شود.
+              </p>
+            </div>
+          ) : (
+            <>
+              {!activeToken ? (
+                <button
+                  type="button"
+                  onClick={requestToken}
+                  disabled={!canGenerate}
+                  className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/10 text-[11px] font-bold text-[var(--fx-text-on-brand)] disabled:opacity-45"
+                >
+                  {inCooldown ? (
+                    <>تا پایان انتظار ۴ ساعته</>
+                  ) : remaining <= 0 ? (
+                    <>اعتبار باقی‌مانده ندارید</>
+                  ) : (
+                    <>
+                      <Ticket size={14} aria-hidden /> ساخت کد اعتبار جدید
+                    </>
+                  )}
+                </button>
+              ) : null}
+
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                <div className="rounded-[14px] border border-white/25 bg-[linear-gradient(180deg,#4a160c,#2b0b06)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                  <p className="text-[10.5px] font-bold text-white/80">روز باقی‌مانده</p>
+                  <p className="mt-1 flex items-baseline gap-1 text-white">
+                    <span className="text-[22px] font-black leading-none">
+                      {days !== null ? Math.max(0, days).toLocaleString("fa-IR") : "—"}
+                    </span>
+                    {days !== null ? (
+                      <span className="text-[10px] font-bold text-white/75">روز</span>
+                    ) : null}
+                  </p>
+                  {dayProgress !== null ? (
+                    <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/20">
+                      <div
+                        className="h-full rounded-[999px] bg-[var(--fx-brand)]"
+                        style={{ width: `${dayProgress}%` }}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="rounded-[14px] border border-white/25 bg-[linear-gradient(180deg,#4a160c,#2b0b06)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                  <p className="text-[10.5px] font-bold text-white/80">اعتبار باقی‌مانده</p>
+                  <p className="mt-1 flex items-baseline gap-1 text-white">
+                    <span className="text-[22px] font-black leading-none">
+                      {tokensRem !== null ? Math.max(0, tokensRem).toLocaleString("fa-IR") : "—"}
+                    </span>
+                    {tokensTotal !== null ? (
+                      <span className="text-[10px] font-bold text-white/75">
+                        از {tokensTotal.toLocaleString("fa-IR")} اعتبار
+                      </span>
+                    ) : null}
+                  </p>
+                  {tokenProgress !== null ? (
+                    <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/20">
+                      <div
+                        className="h-full rounded-[999px] bg-[var(--fx-brand)]"
+                        style={{ width: `${tokenProgress}%` }}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              {typeof activeCount === "number" && activeCount > 0 ? (
+                <p className="mt-2 text-[9.5px] font-semibold text-[var(--fx-text-on-brand)]/60">
+                  {activeCount.toLocaleString("fa-IR")} کد اعتبار فعال
+                </p>
+              ) : null}
+            </>
+          )}
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }
