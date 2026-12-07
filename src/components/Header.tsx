@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { User, Menu } from "lucide-react";
+import { createPortal } from "react-dom";
+import { User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
 import { mediaUrl } from "../config";
@@ -46,7 +47,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const logoBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -61,7 +62,7 @@ export function Header({ showGreeting = false }: HeaderProps) {
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      menuBtnRef.current?.focus();
+      logoBtnRef.current?.focus();
     };
   }, [sidebarOpen]);
 
@@ -109,24 +110,15 @@ export function Header({ showGreeting = false }: HeaderProps) {
               <div className="order-2 flex-1 min-w-0" aria-hidden />
             )}
 
+            {/* Brand mark — the only way to open the sidebar */}
             <button
-              ref={menuBtnRef}
+              ref={logoBtnRef}
               type="button"
               onClick={openSidebar}
-              className="order-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--fx-radius-card)] border border-[var(--fx-border-default)] bg-[var(--fx-surface)] text-[var(--fx-text-secondary)] active:scale-95 transition-transform"
-              aria-label="باز کردن منو"
+              className="order-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--fx-radius-card)] bg-[linear-gradient(145deg,var(--fx-brand-light),var(--fx-brand))] text-[22px] font-black leading-none text-[var(--fx-text-on-brand)] shadow-[0_6px_18px_rgba(255,138,36,0.28)] active:scale-95 transition-transform"
+              aria-label="فیتوپیا — باز کردن منو"
               aria-expanded={sidebarOpen}
               aria-controls="app-sidebar"
-            >
-              <Menu size={20} strokeWidth={1.9} aria-hidden />
-            </button>
-
-            {/* Brand mark — also opens the sidebar */}
-            <button
-              type="button"
-              onClick={openSidebar}
-              className="order-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--fx-radius-card)] bg-[linear-gradient(145deg,var(--fx-brand-light),var(--fx-brand))] text-[22px] font-black leading-none text-[var(--fx-text-on-brand)] shadow-[0_6px_18px_rgba(255,138,36,0.28)] active:scale-95 transition-transform"
-              aria-label="فیتوپیا — باز کردن منو"
             >
               f
             </button>
@@ -134,7 +126,12 @@ export function Header({ showGreeting = false }: HeaderProps) {
         </div>
       </header>
 
-      <SidebarMenu isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      {/* Portalled: the header sits inside the fixed home stage, whose stacking
+          context would otherwise paint the drawer under the sheet and bottom nav. */}
+      {createPortal(
+        <SidebarMenu isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />,
+        document.body
+      )}
     </>
   );
 }
