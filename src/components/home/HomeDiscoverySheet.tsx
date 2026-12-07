@@ -52,24 +52,20 @@ export function HomeDiscoverySheet({ collapsedHeight }: Props) {
     velocity: number;
   } | null>(null);
 
-  // Follow the collapsed height when the stage above changes size.
-  useEffect(() => {
-    if (!readyRef.current) return;
-    if (snap === "collapsed" && !dragging) {
-      const controls = animate(height, collapsedHeight, SPRING);
-      return () => controls.stop();
-    }
-  }, [collapsedHeight, snap, dragging, height]);
-
-  // Animate to the active snap point.
+  // Follow the stage above. While resting collapsed the sheet tracks the card
+  // bottom exactly (no spring), so growing the card never lets it slide under
+  // the sheet or stretch it with a lagging animation.
   useEffect(() => {
     if (!readyRef.current) {
       readyRef.current = true;
       height.set(collapsedHeight);
       return;
     }
-    const target =
-      snap === "collapsed" ? collapsedHeight : snap === "half" ? halfHeight() : fullHeight();
+    if (snap === "collapsed") {
+      height.set(collapsedHeight);
+      return;
+    }
+    const target = snap === "half" ? halfHeight() : fullHeight();
     const controls = animate(height, target, SPRING);
     return () => controls.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps

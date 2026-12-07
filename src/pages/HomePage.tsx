@@ -34,7 +34,7 @@ export function HomePage() {
       const vh = window.visualViewport?.height ?? window.innerHeight;
       const bottom = stage.getBoundingClientRect().bottom;
       const next = Math.round(vh - bottom - Math.max(0, SHEET_GAP));
-      setCollapsedHeight(Math.max(180, Math.min(next, vh - 96)));
+      setCollapsedHeight(Math.max(96, Math.min(next, vh - 96)));
     };
 
     measure();
