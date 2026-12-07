@@ -384,6 +384,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   position: relative;
   z-index: 10;
 }
+/* While the card is open it draws over the (stationary) sheet instead of
+   pushing it, so the sheet never moves up or down. */
+.home-screen__stage[data-overlay="true"] {
+  z-index: 46;
+}
 
 .home-discovery-sheet {
   position: fixed;

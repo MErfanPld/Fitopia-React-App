@@ -25,9 +25,11 @@ function clamp(v: number, min: number, max: number) {
 type Props = {
   /** Height of the sheet when it rests just below the membership card. */
   collapsedHeight: number;
+  /** Called when the user takes over the sheet, so the card can close first. */
+  onInteract?: () => void;
 };
 
-export function HomeDiscoverySheet({ collapsedHeight }: Props) {
+export function HomeDiscoverySheet({ collapsedHeight, onInteract }: Props) {
   const [snap, setSnap] = useState<Snap>("collapsed");
   const [dragging, setDragging] = useState(false);
   const height = useMotionValue(collapsedHeight);
@@ -77,6 +79,7 @@ export function HomeDiscoverySheet({ collapsedHeight }: Props) {
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    onInteract?.();
     const target = e.target as HTMLElement;
     const fromChrome = !!target.closest(".home-discovery-sheet__chrome");
     const scrollTop = contentRef.current?.scrollTop ?? 0;
