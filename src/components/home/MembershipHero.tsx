@@ -53,18 +53,13 @@ interface Gym {
   name: string;
 }
 
-type MembershipHeroProps = {
-  /** Expansion is controlled by the page so the discovery sheet can stay put. */
-  expanded: boolean;
-  onExpandedChange: (next: boolean) => void;
-};
-
-export function MembershipHero({ expanded, onExpandedChange }: MembershipHeroProps) {
+export function MembershipHero() {
   const navigate = useNavigate();
   const { subscription, loading: subLoading, hasSubscription, isStacked } =
     useUserSubscription();
   const { activeCount, loading: tokLoading, refetch: refetchTokens } = useTokens();
 
+  const [expanded, setExpanded] = useState(false);
   const [activeToken, setActiveToken] = useState<Token | null>(null);
   const [showCode, setShowCode] = useState(false);
   const [requesting, setRequesting] = useState(false);
@@ -135,7 +130,7 @@ export function MembershipHero({ expanded, onExpandedChange }: MembershipHeroPro
     try {
       setRequesting(true);
       setError(null);
-      onExpandedChange(true);
+      setExpanded(true);
       let newToken: Token | null = null;
       try {
         newToken = (await tokenService.purchaseToken(null)).token;
@@ -173,7 +168,7 @@ export function MembershipHero({ expanded, onExpandedChange }: MembershipHeroPro
     } finally {
       setRequesting(false);
     }
-  }, [copyText, refetchTokens, onExpandedChange]);
+  }, [copyText, refetchTokens]);
 
   const copyCode = useCallback(async () => {
     if (!activeToken) return;
@@ -200,7 +195,7 @@ export function MembershipHero({ expanded, onExpandedChange }: MembershipHeroPro
       suppressClickRef.current = false;
       return;
     }
-    onExpandedChange(!expanded);
+    setExpanded((v) => !v);
   };
 
   const onDragStart = (e: React.PointerEvent<HTMLElement>) => {
@@ -222,8 +217,8 @@ export function MembershipHero({ expanded, onExpandedChange }: MembershipHeroPro
       }
     }
     if (!d.moved) return;
-    if (!d.startExpanded && dy > EXPAND_DISTANCE) onExpandedChange(true);
-    if (d.startExpanded && dy < -EXPAND_DISTANCE) onExpandedChange(false);
+    if (!d.startExpanded && dy > EXPAND_DISTANCE) setExpanded(true);
+    if (d.startExpanded && dy < -EXPAND_DISTANCE) setExpanded(false);
   };
 
   const onDragEnd = (e: React.PointerEvent<HTMLElement>) => {
@@ -345,7 +340,7 @@ export function MembershipHero({ expanded, onExpandedChange }: MembershipHeroPro
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onExpandedChange(!expanded);
+                setExpanded((v) => !v);
               }
             }}
             className="flex items-center justify-between gap-3"
