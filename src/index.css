@@ -370,15 +370,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .ex-frames { position:relative; width:100%; aspect-ratio:4/3; border-radius:14px; overflow:hidden; background:#e9e9ec; }
 .ex-frames img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition: opacity .35s ease; }
 
-/* ── Home: fixed stage + discovery bottom sheet ── */
-/* The header, search bar and orange membership card form a static stage; the
-   discovery sheet starts right below the card and slides up over the stage. */
+/* ── Home: single scrolling flow ── */
+/* Header, search and the orange card scroll with the page; the discovery panel
+   follows them in normal flow. Only the bottom nav stays fixed. */
 .home-screen {
-  position: fixed;
-  inset: 0;
-  height: 100dvh;
-  overflow: hidden;
-  overscroll-behavior: none;
+  position: relative;
+  min-height: 100dvh;
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
 }
 .home-screen__stage {
   position: relative;
@@ -386,23 +384,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .home-discovery-sheet {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  /* Above the stage/header (z-40), below the floating bottom nav (z-50) */
-  z-index: 45;
+  position: relative;
   margin-inline: auto;
   width: 100%;
   max-width: 28rem;
   display: flex;
   flex-direction: column;
-  min-height: 0;
   background: var(--fx-surface);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 1.5rem 1.5rem 0 0;
   box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.6);
   overflow: hidden;
-  touch-action: pan-y;
 }
 .home-discovery-sheet__chrome {
   display: flex;
@@ -419,14 +411,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .home-discovery-sheet__content {
   flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 0.15rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom));
+  padding: 0.15rem 0.75rem 1.75rem;
 }
 .home-discovery-sheet__content > * + * { margin-top: var(--fx-space-16); }
 
 @media (min-width: 768px) {
-  html.has-nav-rail .home-screen { inset-inline-start: 68px; }
+  html.has-nav-rail .home-screen { padding-inline-start: 68px; }
 }
