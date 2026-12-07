@@ -1,6 +1,6 @@
 /**
- * Fitopia Home — matches the approved board:
- * Header → Search → Membership hero → draggable discovery sheet
+ * Fitopia Home — Header → Search → discovery content in normal page flow,
+ * with the membership card itself acting as the bottom sheet.
  */
 
 import { useEffect } from "react";
@@ -13,7 +13,6 @@ import { PopularGyms } from "../components/PopularGyms";
 import { MembershipHero } from "../components/home/MembershipHero";
 import { HomeBanner } from "../components/home/HomeBanner";
 import { HomeGuide } from "../components/home/HomeGuide";
-import { HomeBottomSheet } from "../components/home/HomeBottomSheet";
 
 export function HomePage() {
   useEffect(() => {
@@ -21,31 +20,25 @@ export function HomePage() {
   }, []);
 
   return (
-    <div className="home-screen home-with-rail relative bg-[var(--fx-bg)] text-right">
+    <div className="min-h-dvh bg-[var(--fx-bg)] text-right home-with-rail">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,_rgba(255,138,36,0.12),_transparent_58%)]"
       />
 
-      {/* Background layer: header, search and the membership card stay put and
-          are progressively covered by the sheet above them. */}
-      <div className="home-screen__stage relative z-0">
-        <Header showGreeting />
+      <Header showGreeting />
 
-        <main className="mx-auto w-full max-w-lg px-3 pt-1 sm:px-4">
-          <div className="flex flex-col gap-[var(--fx-space-16)]">
-            <HomeSearch />
-            <MembershipHero />
-          </div>
-        </main>
-      </div>
+      <main className="relative z-10 pb-[calc(16rem+env(safe-area-inset-bottom))] md:pb-28">
+        <div className="mx-auto flex w-full max-w-lg flex-col gap-[var(--fx-space-16)] px-3 pt-1 sm:px-4">
+          <HomeSearch />
+          <CategorySlider />
+          <NearbyGymsMap />
+          <PopularGyms />
+          <HomeBanner />
+        </div>
+      </main>
 
-      <HomeBottomSheet>
-        <CategorySlider />
-        <NearbyGymsMap />
-        <PopularGyms />
-        <HomeBanner />
-      </HomeBottomSheet>
+      <MembershipHero />
 
       <BottomNavigation />
       <HomeGuide />

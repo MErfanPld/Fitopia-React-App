@@ -1,9 +1,13 @@
 /**
- * Membership hero — shown as a bottom sheet (Design System: brand gradient).
+ * Membership hero — the orange subscription/credit card is itself a bottom
+ * sheet: collapsed it is the compact card, dragging it up expands it into a
+ * full-height panel with subscription details and in-place credit code issuing.
+ * No separate modal or Sheet is used.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { animate, motion, useMotionValue } from "motion/react";
 import {
   QrCode,
   Plus,
@@ -13,15 +17,24 @@ import {
   Loader2,
   Copy,
   CheckCircle2,
-  X,
   AlertCircle,
 } from "lucide-react";
 import { useUserSubscription } from "../../hooks/useUserSubscription";
 import { useTokens } from "../../hooks/useTokens";
-import { Sheet } from "../coaching/Sheet";
 import apiService from "../../services/api";
 import { tokenService, TokenRequestError } from "../../services/tokenService";
 import type { Token } from "../../types/token";
+
+type Snap = "collapsed" | "half" | "full";
+
+const SPRING = { type: "spring" as const, stiffness: 330, damping: 34, mass: 0.8 };
+const FULL_TOP_GAP = 10;
+const DRAG_THRESHOLD = 4;
+const VELOCITY_THRESHOLD = 0.4;
+
+function clamp(v: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, v));
+}
 
 function daysLabel(days: number | string | undefined): number | null {
   if (days === undefined || days === null || days === "") return null;
@@ -49,16 +62,33 @@ interface Gym {
   name: string;
 }
 
+/** Distance from the viewport bottom to the sheet's bottom edge. */
+function sheetBottomOffset() {
+  if (typeof window === "undefined") return 94;
+  return window.matchMedia("(min-width: 768px)").matches ? 20 : 94;
+}
+
 export function MembershipHero() {
   const navigate = useNavigate();
   const { subscription, loading: subLoading, hasSubscription, isStacked } =
     useUserSubscription();
   const { activeCount, loading: tokLoading, refetch: refetchTokens } = useTokens();
 
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [codeOpen, setCodeOpen] = useState(false);
-  const [accessibleGyms, setAccessibleGyms] = useState<Gym[]>([]);
+  const [snap, setSnap] = useState<Snap>("collapsed");
+  const [heights, setHeights] = useState<{
+    collapsed: number;
+    half: number;
+    full: number;
+  } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const height = useMotionValue(0);
+  const readyRef = useRef(false);
+  const didDragRef = useRef(false);
+  const chromeRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
   const [activeToken, setActiveToken] = useState<Token | null>(null);
+  const [accessibleGyms, setAccessibleGyms] = useState<Gym[]>([]);
   const [requesting, setRequesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
@@ -67,31 +97,191 @@ export function MembershipHero() {
 
   const loading = subLoading || tokLoading;
 
-  const loadActiveToken = useCallback(async () => {
-    try {
-      const t = await tokenService.getActiveToken();
-      setActiveToken(t);
-    } catch {
-      setActiveToken(null);
-    }
+  const startRef = useRef<{
+    y: number;
+    h: number;
+    moved: boolean;
+    allowed: boolean;
+    fromChrome: boolean;
+    lastY: number;
+    lastTime: number;
+    velocity: number;
+  } | null>(null);
+
+  // Measure the card and the viewport to derive the three snap heights.
+  const measure = useCallback(() => {
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    // + borders, so the whole card stays visible when collapsed.
+    const collapsed = Math.round((chromeRef.current?.offsetHeight ?? 150) + 4);
+    const full = Math.round(vh - sheetBottomOffset() - FULL_TOP_GAP);
+    const half = Math.round(
+      clamp(collapsed + (full - collapsed) * 0.45, collapsed + 80, full - 80)
+    );
+    setHeights({ collapsed, half, full });
   }, []);
 
-  const openCodeModal = useCallback(async () => {
-    setError(null);
-    setCodeOpen(true);
-    await loadActiveToken();
-    try {
-      const data = await apiService.get<{ gyms?: Gym[] }>("/subscriptions/subscriptions/me/gyms/");
-      setAccessibleGyms(data?.gyms ?? []);
-    } catch {
-      setAccessibleGyms([]);
-    }
-  }, [loadActiveToken]);
+  useEffect(() => {
+    measure();
+    const onResize = () => measure();
+    window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
+  }, [measure]);
 
-  const closeCodeModal = useCallback(() => {
-    setCodeOpen(false);
-    setError(null);
-  }, []);
+  // Re-measure whenever the card's content can change its natural height.
+  useEffect(() => {
+    if (loading) return;
+    const id = window.requestAnimationFrame(measure);
+    return () => window.cancelAnimationFrame(id);
+  }, [measure, loading, subscription, activeCount, activeToken, snap]);
+
+  // Animate to the active snap point (jump on the first measured frame).
+  useEffect(() => {
+    if (!heights) return;
+    if (!readyRef.current) {
+      readyRef.current = true;
+      height.set(heights[snap]);
+      return;
+    }
+    const controls = animate(height, heights[snap], SPRING);
+    return () => controls.stop();
+  }, [snap, heights, height]);
+
+  const cycleSnap = () => {
+    setSnap((prev) => (prev === "collapsed" ? "half" : prev === "half" ? "full" : "collapsed"));
+  };
+
+  const toggleFromCard = () => {
+    if (didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
+    setSnap((prev) => (prev === "collapsed" ? "half" : "collapsed"));
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (!heights) return;
+    const target = e.target as HTMLElement;
+    const fromChrome = !!target.closest(".membership-sheet__chrome");
+    const scrollTop = panelRef.current?.scrollTop ?? 0;
+
+    startRef.current = {
+      y: e.clientY,
+      h: height.get(),
+      moved: false,
+      allowed: fromChrome || scrollTop <= 0,
+      fromChrome,
+      lastY: e.clientY,
+      lastTime: e.timeStamp || performance.now(),
+      velocity: 0,
+    };
+    didDragRef.current = false;
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const s = startRef.current;
+    if (!s || !heights) return;
+    if (!s.allowed) {
+      startRef.current = null;
+      return;
+    }
+
+    const dy = s.y - e.clientY; // positive = dragging up
+    // Inside the panel an upward drag belongs to its scroller.
+    if (!s.fromChrome && dy > 0 && Math.abs(dy) > DRAG_THRESHOLD) {
+      startRef.current = null;
+      return;
+    }
+
+    if (!s.moved && Math.abs(dy) > DRAG_THRESHOLD) {
+      s.moved = true;
+      didDragRef.current = true;
+      setDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+    if (!s.moved) return;
+
+    const t = e.timeStamp || performance.now();
+    const dt = t - s.lastTime;
+    if (dt > 0) {
+      const instant = (s.lastY - e.clientY) / dt;
+      s.velocity = dt > 120 ? instant : s.velocity * 0.65 + instant * 0.35;
+      s.lastY = e.clientY;
+      s.lastTime = t;
+    }
+
+    height.set(clamp(s.h + dy, heights.collapsed, heights.full));
+  };
+
+  const finish = (e: React.PointerEvent<HTMLElement>) => {
+    const s = startRef.current;
+    startRef.current = null;
+    setDragging(false);
+    if (!s || !heights) return;
+
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+
+    if (!s.moved) return;
+
+    const h = height.get();
+    const projected = clamp(h + s.velocity * 180, heights.collapsed, heights.full);
+
+    let next: Snap;
+    if (Math.abs(s.velocity) >= VELOCITY_THRESHOLD) {
+      next = s.velocity > 0 ? "full" : "collapsed";
+      if (s.velocity > 0 && h >= heights.half - 24) next = "full";
+      if (s.velocity < 0 && h <= heights.half + 24) next = "collapsed";
+    } else {
+      const candidates: Array<[Snap, number]> = [
+        ["collapsed", heights.collapsed],
+        ["half", heights.half],
+        ["full", heights.full],
+      ];
+      next = candidates.reduce((best, c) =>
+        Math.abs(c[1] - projected) < Math.abs(best[1] - projected) ? c : best
+      )[0];
+    }
+    setSnap(next);
+  };
+
+  // Load the active token and accessible gyms once the panel is opened.
+  useEffect(() => {
+    if (snap === "collapsed") return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const t = await tokenService.getActiveToken();
+        if (!cancelled) setActiveToken(t);
+      } catch {
+        if (!cancelled) setActiveToken(null);
+      }
+      try {
+        const data = await apiService.get<{ gyms?: Gym[] }>(
+          "/subscriptions/subscriptions/me/gyms/"
+        );
+        if (!cancelled) setAccessibleGyms(data?.gyms ?? []);
+      } catch {
+        if (!cancelled) setAccessibleGyms([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [snap]);
 
   const counting = activeToken !== null || cooldownUntil !== null;
   useEffect(() => {
@@ -103,6 +293,32 @@ export function MembershipHero() {
   useEffect(() => {
     if (cooldownUntil !== null && cooldownUntil <= now) setCooldownUntil(null);
   }, [now, cooldownUntil]);
+
+  const copyText = useCallback(async (text: string) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      /* try fallback */
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }, []);
 
   const requestToken = useCallback(async () => {
     try {
@@ -125,25 +341,10 @@ export function MembershipHero() {
       setActiveToken(newToken);
       setNow(Date.now());
       await refetchTokens();
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(newToken.token_code);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = newToken.token_code;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-        }
-        setCopyFeedback(true);
-        window.setTimeout(() => setCopyFeedback(false), 1500);
-      } catch {
-        /* ignore */
-      }
+      const copied = await copyText(newToken.token_code);
+      setCopyFeedback(copied);
+      if (!copied) setError("کپی انجام نشد؛ کد را به‌صورت دستی وارد کنید.");
+      window.setTimeout(() => setCopyFeedback(false), 1500);
     } catch (err: unknown) {
       if (err instanceof TokenRequestError && err.code === "cooldown") {
         const until = err.unlock_at
@@ -158,80 +359,44 @@ export function MembershipHero() {
     } finally {
       setRequesting(false);
     }
-  }, [accessibleGyms, refetchTokens]);
+  }, [accessibleGyms, copyText, refetchTokens]);
 
   const copyCode = useCallback(async () => {
     if (!activeToken) return;
-    const text = activeToken.token_code;
-    let ok = false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      }
-    } catch {
-      /* try fallback */
-    }
-    if (!ok) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        ok = document.execCommand("copy");
-      } catch {
-        ok = false;
-      }
-      document.body.removeChild(ta);
-    }
+    const ok = await copyText(activeToken.token_code);
     setCopyFeedback(ok);
     if (!ok) setError("کپی انجام نشد؛ کد را به‌صورت دستی وارد کنید.");
     window.setTimeout(() => setCopyFeedback(false), 1500);
-  }, [activeToken]);
-
-  useEffect(() => {
-    if (!codeOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCodeModal();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [codeOpen, closeCodeModal]);
+  }, [activeToken, copyText]);
 
   if (loading) {
     return (
-      <section aria-busy="true" className="w-full">
+      <div className="membership-sheet membership-sheet--static" aria-busy="true">
         <div className="skeleton h-[5.5rem] w-full rounded-[var(--fx-radius-hero)]" />
-      </section>
+      </div>
     );
   }
 
   if (!hasSubscription || !subscription) {
     return (
-      <button
-        type="button"
-        onClick={() => navigate("/subscriptions")}
-        className="fx-card relative w-full overflow-hidden rounded-[var(--fx-radius-hero)] p-4 text-right"
-      >
-        <p className="fx-caption">اشتراک شما</p>
-        <h2 className="fx-title mt-2 font-extrabold leading-snug text-[var(--fx-text-primary)]">
-          هنوز اشتراک فعالی نداری
-        </h2>
-        <p className="fx-body mt-2 leading-relaxed">
-          با تهیه اشتراک به باشگاه‌ها و اعتبار دسترسی وصل شو.
-        </p>
-        <span className="btn btn-primary mt-4 inline-flex min-h-12 w-full items-center justify-center">
-          مشاهده اشتراک‌ها
-        </span>
-      </button>
+      <div className="membership-sheet membership-sheet--static">
+        <button
+          type="button"
+          onClick={() => navigate("/subscriptions")}
+          className="fx-card relative w-full overflow-hidden rounded-[var(--fx-radius-hero)] p-4 text-right"
+        >
+          <p className="fx-caption">اشتراک شما</p>
+          <h2 className="fx-title mt-2 font-extrabold leading-snug text-[var(--fx-text-primary)]">
+            هنوز اشتراک فعالی نداری
+          </h2>
+          <p className="fx-body mt-2 leading-relaxed">
+            با تهیه اشتراک به باشگاه‌ها و اعتبار دسترسی وصل شو.
+          </p>
+          <span className="btn btn-primary mt-4 inline-flex min-h-12 w-full items-center justify-center">
+            مشاهده اشتراک‌ها
+          </span>
+        </button>
+      </div>
     );
   }
 
@@ -268,301 +433,230 @@ export function MembershipHero() {
   const inCooldown = cooldownMs > 0;
   const canGenerate = remaining > 0 && !activeToken && !requesting && !inCooldown;
 
-  const trigger = (
-    <button
-      type="button"
-      onClick={() => setSheetOpen(true)}
-      className="fx-membership-gradient relative w-full overflow-hidden rounded-[var(--fx-radius-hero)] p-3.5 text-right shadow-[0_16px_38px_rgba(0,0,0,0.38)] active:scale-[0.99] transition-transform"
-      aria-label="مشاهده وضعیت اشتراک"
+  return (
+    <motion.section
+      className="membership-sheet"
+      style={{ height }}
+      data-state={snap}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      aria-label="اشتراک و اعتبار"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -start-8 -top-12 h-44 w-44 rounded-[999px] bg-white/30 blur-3xl"
-      />
-      <div className="relative z-10 flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/70">
-            اشتراک شما
-          </p>
-          <h2 className="mt-1 flex items-baseline gap-1 text-[18px] font-extrabold leading-tight text-[var(--fx-text-on-brand)]">
-            <span className="truncate">{planName}</span>
-            {isStacked ? (
-              <span className="shrink-0 text-[10.5px] font-bold opacity-60">· چند پلن</span>
-            ) : null}
-          </h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {statusActive ? (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--fx-radius-pill)] bg-[var(--fx-canvas)]/85 px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-text-primary)]">
-              <span className="h-1.5 w-1.5 rounded-[999px] bg-[var(--fx-success)]" aria-hidden />
-              فعال
-            </span>
-          ) : null}
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-white/25 bg-[var(--fx-canvas)]/15 text-[var(--fx-text-on-brand)]">
-            <ChevronLeft size={16} aria-hidden />
-          </span>
-        </div>
-      </div>
-      <p className="relative z-10 mt-2 text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/65">
-        برای جزئیات و دریافت کد اعتبار ضربه بزنید
-      </p>
-    </button>
-  );
-
-  const sheetContent = (
-    <div className="fx-membership-gradient relative -m-5 overflow-hidden rounded-3xl p-3.5 text-right shadow-[0_16px_38px_rgba(0,0,0,0.38)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -start-8 -top-12 h-44 w-44 rounded-[999px] bg-white/30 blur-3xl"
-      />
-
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/70">
-            اشتراک شما
-          </p>
-          <h2 className="mt-1 flex items-baseline gap-1 text-[20px] font-extrabold leading-tight text-[var(--fx-text-on-brand)]">
-            <span className="truncate">{planName}</span>
-            {isStacked ? (
-              <span className="shrink-0 text-[10.5px] font-bold opacity-60">· چند پلن</span>
-            ) : null}
-          </h2>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-white/25 bg-[var(--fx-canvas)]/15 text-[var(--fx-text-on-brand)]">
-            <CreditCard size={17} strokeWidth={2} aria-hidden />
-          </span>
-          {statusActive ? (
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--fx-radius-pill)] bg-[var(--fx-canvas)]/85 px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-text-primary)]">
-              <span className="h-1.5 w-1.5 rounded-[999px] bg-[var(--fx-success)]" aria-hidden />
-              فعال
-            </span>
-          ) : (
-            <span className="inline-flex items-center rounded-[var(--fx-radius-pill)] bg-[var(--fx-canvas)]/50 px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-text-primary)]/85">
-              {subscription.status === "expired" ? "منقضی" : "غیرفعال"}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="relative z-10 mt-4 flex items-stretch gap-3">
+      {/* The orange card itself — dragging it is what opens the sheet. */}
+      <div className="membership-sheet__chrome" data-dragging={dragging} ref={chromeRef}>
         <button
           type="button"
-          onClick={openCodeModal}
-          className="flex min-h-[3.9rem] flex-1 items-center gap-2.5 rounded-[var(--fx-radius-card)] border border-white/10 bg-[var(--fx-canvas)] px-2.5 py-2 text-right shadow-[0_10px_24px_rgba(0,0,0,0.3)] active:scale-[0.99] transition-transform"
+          className="membership-sheet__handle no-tap-min"
+          aria-label={snap === "collapsed" ? "باز کردن جزئیات اشتراک" : "بستن جزئیات اشتراک"}
+          onClick={cycleSnap}
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--fx-white)] text-[var(--fx-canvas)]">
-            <QrCode size={20} aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-extrabold leading-tight text-[var(--fx-white)]">
-              دریافت کد اعتبار
-            </span>
-            <span className="mt-1 block truncate text-[10.5px] font-medium leading-tight text-[var(--fx-white)] opacity-60">
-              نمایش کد ورود باشگاه
-            </span>
-          </span>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[999px] border border-white/20 bg-white/10 text-[var(--fx-white)]">
-            <ChevronLeft size={16} aria-hidden />
-          </span>
+          <span className="membership-sheet__grip" aria-hidden />
         </button>
 
-        <div className="flex shrink-0 flex-col items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setSheetOpen(false);
-              navigate("/subscriptions");
-            }}
-            className="flex h-14 w-14 items-center justify-center rounded-[999px] border border-white/25 bg-white/20 text-[var(--fx-text-on-brand)] backdrop-blur-sm active:scale-95 transition-transform"
-            aria-label="خرید اشتراک"
-          >
-            <Plus size={24} strokeWidth={2.2} aria-hidden />
-          </button>
-          <span className="whitespace-nowrap text-[10.5px] font-bold leading-none text-[var(--fx-text-on-brand)]/85">
-            خرید اشتراک
-          </span>
-        </div>
-      </div>
-
-      <div className="relative z-10 mt-3 grid grid-cols-2 gap-2.5">
-        <div className="rounded-[var(--fx-radius-card)] border border-white/15 bg-[var(--fx-canvas)]/25 px-3 py-2.5 backdrop-blur-[2px]">
-          <p className="text-[10.5px] font-semibold text-[var(--fx-text-primary)]/80">
-            روز باقی‌مانده
-          </p>
-          <p className="mt-1 flex items-baseline gap-1 text-[var(--fx-text-primary)]">
-            <span className="fx-display leading-none">
-              {days !== null ? Math.max(0, days).toLocaleString("fa-IR") : "—"}
-            </span>
-            {days !== null ? (
-              <span className="text-[10.5px] font-bold opacity-80">روز</span>
-            ) : null}
-          </p>
-          {dayProgress !== null ? (
-            <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/25">
-              <div
-                className="h-full rounded-[999px] bg-[var(--fx-white)]"
-                style={{ width: `${dayProgress}%` }}
-              />
-            </div>
-          ) : null}
-        </div>
-
-        <div className="rounded-[var(--fx-radius-card)] border border-white/15 bg-[var(--fx-canvas)]/25 px-3 py-2.5 backdrop-blur-[2px]">
-          <p className="text-[10.5px] font-semibold text-[var(--fx-text-primary)]/80">
-            اعتبار باقی‌مانده
-          </p>
-          <p className="mt-1 flex items-baseline gap-1 text-[var(--fx-text-primary)]">
-            <span className="fx-display leading-none">
-              {tokensRem !== null ? Math.max(0, tokensRem).toLocaleString("fa-IR") : "—"}
-            </span>
-            {tokensTotal !== null ? (
-              <span className="text-[10.5px] font-bold opacity-80">
-                از {tokensTotal.toLocaleString("fa-IR")} اعتبار
-              </span>
-            ) : null}
-          </p>
-          {tokenProgress !== null ? (
-            <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/25">
-              <div
-                className="h-full rounded-[999px] bg-[var(--fx-white)]"
-                style={{ width: `${tokenProgress}%` }}
-              />
-            </div>
-          ) : null}
-        </div>
-      </div>
-
-      {typeof activeCount === "number" && activeCount > 0 ? (
-        <p className="relative z-10 mt-2 text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/65">
-          {activeCount.toLocaleString("fa-IR")} کد اعتبار فعال
-        </p>
-      ) : null}
-    </div>
-  );
-
-  return (
-    <>
-      {trigger}
-
-      <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="وضعیت اشتراک">
-        {sheetContent}
-      </Sheet>
-
-      {codeOpen ? (
         <div
-          className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center"
-          role="dialog"
-          aria-modal="true"
-          aria-label="دریافت کد اعتبار"
+          role="button"
+          tabIndex={0}
+          onClick={toggleFromCard}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setSnap((prev) => (prev === "collapsed" ? "half" : "collapsed"));
+            }
+          }}
+          className="fx-membership-gradient relative w-full overflow-hidden rounded-[var(--fx-radius-hero)] p-3.5 text-right shadow-[0_16px_38px_rgba(0,0,0,0.38)]"
+          aria-expanded={snap !== "collapsed"}
         >
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            aria-label="بستن"
-            onClick={closeCodeModal}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -start-8 -top-12 h-44 w-44 rounded-[999px] bg-white/30 blur-3xl"
           />
-          <div className="relative z-10 w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-white/10 bg-[var(--fx-surface-2)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20 sm:hidden" aria-hidden />
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h3 className="text-base font-extrabold text-white">دریافت کد اعتبار</h3>
-              <button
-                type="button"
-                onClick={closeCodeModal}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-white/80"
-                aria-label="بستن"
-              >
-                <X size={18} />
-              </button>
+          <div className="relative z-10 flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/70">
+                اشتراک شما
+              </p>
+              <h2 className="mt-1 flex items-baseline gap-1 text-[18px] font-extrabold leading-tight text-[var(--fx-text-on-brand)]">
+                <span className="truncate">{planName}</span>
+                {isStacked ? (
+                  <span className="shrink-0 text-[10.5px] font-bold opacity-60">· چند پلن</span>
+                ) : null}
+              </h2>
             </div>
-
-            {activeToken ? (
-              <div className="space-y-4">
-                <div className="rounded-2xl border border-[var(--fx-brand)]/35 bg-gradient-to-b from-[var(--fx-brand)]/[0.08] to-[var(--fx-surface)] p-4 text-center">
-                  <p className="text-[10.5px] text-white/60 mb-2">کد اعتبار شما</p>
-                  <code
-                    className="block text-3xl sm:text-4xl font-black font-mono text-white tracking-[0.3em] ps-[0.3em]"
-                    dir="ltr"
-                    aria-label={`کد ${activeToken.token_code}`}
-                  >
-                    {activeToken.token_code}
-                  </code>
-                </div>
-                <button
-                  type="button"
-                  onClick={copyCode}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--fx-brand)] text-sm font-bold text-black shadow-lg shadow-[var(--fx-brand)]/20 active:scale-[0.98] transition-transform"
-                  aria-live="polite"
-                >
-                  {copyFeedback ? (
-                    <>
-                      <CheckCircle2 size={18} aria-hidden /> کپی شد
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={18} aria-hidden /> کپی کد
-                    </>
-                  )}
-                </button>
-                <p className="text-[11px] text-white/50 text-center leading-relaxed">
-                  این کد را به باشگاه‌دار بدهید. تا تأیید باشگاه، از تعداد اعتبار شما کم نمی‌شود.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--fx-brand)]/25 to-[var(--fx-brand)]/10 text-[var(--fx-brand)] border border-[var(--fx-brand)]/20">
-                  <Ticket size={28} strokeWidth={1.75} aria-hidden />
-                </div>
-                <p className="text-xs text-white/60 leading-relaxed">
-                  با زدن دکمه، یک کد اعتبار صادر می‌شود.
-                </p>
-                {inCooldown ? (
-                  <p className="text-xs font-bold text-[var(--fx-warn)] tabular-nums" role="status">
-                    دریافت بعدی تا <span dir="ltr">{formatCountdown(cooldownMs)}</span> دیگر
-                  </p>
-                ) : null}
-                {error ? (
-                  <div role="alert" className="flex items-start gap-2 rounded-2xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-4 py-3 text-sm text-[var(--fx-danger)]">
-                    <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden />
-                    <p className="leading-relaxed text-right">{error}</p>
-                  </div>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={requestToken}
-                  disabled={!canGenerate}
-                  className="btn btn-primary w-full min-h-14 text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-45 shadow-lg shadow-[var(--fx-brand)]/20"
-                >
-                  {requesting ? (
-                    <>
-                      <Loader2 size={20} className="animate-spin" aria-hidden /> در حال صدور…
-                    </>
-                  ) : inCooldown ? (
-                    "در بازه‌ی انتظار ۴ ساعته"
-                  ) : remaining <= 0 ? (
-                    "اعتبار باقی‌مانده ندارید"
-                  ) : (
-                    <>
-                      <Ticket size={20} aria-hidden /> دریافت کد اعتبار
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-
-            {activeToken && !requesting ? (
-              <button
-                type="button"
-                onClick={closeCodeModal}
-                className="mt-3 inline-flex w-full min-h-11 items-center justify-center rounded-xl bg-white/[0.05] text-xs font-semibold text-white/80"
+            <div className="flex shrink-0 items-center gap-2">
+              {statusActive ? (
+                <span className="inline-flex items-center gap-1.5 rounded-[var(--fx-radius-pill)] bg-[var(--fx-canvas)]/85 px-2.5 py-1 text-[10.5px] font-bold text-[var(--fx-text-primary)]">
+                  <span className="h-1.5 w-1.5 rounded-[999px] bg-[var(--fx-success)]" aria-hidden />
+                  فعال
+                </span>
+              ) : null}
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-white/25 bg-[var(--fx-canvas)]/15 text-[var(--fx-text-on-brand)] transition-transform duration-300"
+                style={{ transform: snap === "collapsed" ? "none" : "rotate(-90deg)" }}
+                aria-hidden
               >
-                بستن
-              </button>
+                <ChevronLeft size={16} />
+              </span>
+            </div>
+          </div>
+          <p className="relative z-10 mt-2 text-[10.5px] font-semibold text-[var(--fx-text-on-brand)]/65">
+            برای جزئیات و دریافت کد اعتبار بکشید
+          </p>
+        </div>
+      </div>
+
+      <div
+        className="membership-sheet__panel hide-scrollbar"
+        ref={panelRef}
+        aria-hidden={snap === "collapsed"}
+        inert={snap === "collapsed"}
+      >
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="rounded-[var(--fx-radius-card)] border border-white/10 bg-white/[0.04] px-3 py-2.5">
+            <p className="text-[10.5px] font-semibold text-[var(--fx-text-primary)]/80">
+              روز باقی‌مانده
+            </p>
+            <p className="mt-1 flex items-baseline gap-1 text-[var(--fx-text-primary)]">
+              <span className="fx-display leading-none">
+                {days !== null ? Math.max(0, days).toLocaleString("fa-IR") : "—"}
+              </span>
+              {days !== null ? (
+                <span className="text-[10.5px] font-bold opacity-80">روز</span>
+              ) : null}
+            </p>
+            {dayProgress !== null ? (
+              <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/15">
+                <div
+                  className="h-full rounded-[999px] bg-[var(--fx-brand)]"
+                  style={{ width: `${dayProgress}%` }}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <div className="rounded-[var(--fx-radius-card)] border border-white/10 bg-white/[0.04] px-3 py-2.5">
+            <p className="text-[10.5px] font-semibold text-[var(--fx-text-primary)]/80">
+              اعتبار باقی‌مانده
+            </p>
+            <p className="mt-1 flex items-baseline gap-1 text-[var(--fx-text-primary)]">
+              <span className="fx-display leading-none">
+                {tokensRem !== null ? Math.max(0, tokensRem).toLocaleString("fa-IR") : "—"}
+              </span>
+              {tokensTotal !== null ? (
+                <span className="text-[10.5px] font-bold opacity-80">
+                  از {tokensTotal.toLocaleString("fa-IR")} اعتبار
+                </span>
+              ) : null}
+            </p>
+            {tokenProgress !== null ? (
+              <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/15">
+                <div
+                  className="h-full rounded-[999px] bg-[var(--fx-brand)]"
+                  style={{ width: `${tokenProgress}%` }}
+                />
+              </div>
             ) : null}
           </div>
         </div>
-      ) : null}
-    </>
+
+        <div className="mt-3 rounded-[var(--fx-radius-card)] border border-white/10 bg-white/[0.04] p-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--fx-brand)] text-black">
+              <QrCode size={18} aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-extrabold text-white">دریافت کد اعتبار</p>
+              <p className="mt-0.5 text-[10.5px] text-white/55">کد ورود باشگاه را صادر و کپی کن</p>
+            </div>
+          </div>
+
+          {activeToken ? (
+            <div className="mt-3 space-y-2.5">
+              <div className="rounded-2xl border border-[var(--fx-brand)]/35 bg-gradient-to-b from-[var(--fx-brand)]/[0.1] to-transparent p-3 text-center">
+                <p className="mb-1 text-[10px] text-white/55">کد اعتبار شما</p>
+                <code
+                  className="block font-mono text-2xl font-black tracking-[0.28em] text-white ps-[0.28em]"
+                  dir="ltr"
+                  aria-label={`کد ${activeToken.token_code}`}
+                >
+                  {activeToken.token_code}
+                </code>
+              </div>
+              <button
+                type="button"
+                onClick={copyCode}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--fx-brand)] text-[13px] font-bold text-black shadow-lg shadow-[var(--fx-brand)]/20 active:scale-[0.98] transition-transform"
+                aria-live="polite"
+              >
+                {copyFeedback ? (
+                  <>
+                    <CheckCircle2 size={17} aria-hidden /> کپی شد
+                  </>
+                ) : (
+                  <>
+                    <Copy size={17} aria-hidden /> کپی کد
+                  </>
+                )}
+              </button>
+              <p className="text-center text-[10.5px] leading-relaxed text-white/50">
+                این کد را به باشگاه‌دار بدهید. تا تأیید باشگاه، از اعتبار شما کم نمی‌شود.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-3 space-y-2.5">
+              {inCooldown ? (
+                <p className="text-center text-[11px] font-bold tabular-nums text-[var(--fx-warn)]" role="status">
+                  دریافت بعدی تا <span dir="ltr">{formatCountdown(cooldownMs)}</span> دیگر
+                </p>
+              ) : null}
+              {error ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-[rgba(255,138,128,0.35)] bg-[var(--fx-danger-soft)] px-3 py-2 text-[11.5px] text-[var(--fx-danger)]"
+                >
+                  <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
+                  <p className="text-right leading-relaxed">{error}</p>
+                </div>
+              ) : null}
+              <button
+                type="button"
+                onClick={requestToken}
+                disabled={!canGenerate}
+                className="btn btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 text-[13px] font-bold disabled:opacity-45 shadow-lg shadow-[var(--fx-brand)]/20"
+              >
+                {requesting ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" aria-hidden /> در حال صدور…
+                  </>
+                ) : inCooldown ? (
+                  "در بازه‌ی انتظار ۴ ساعته"
+                ) : remaining <= 0 ? (
+                  "اعتبار باقی‌مانده ندارید"
+                ) : (
+                  <>
+                    <Ticket size={18} aria-hidden /> دریافت کد اعتبار
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate("/subscriptions")}
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] text-[12.5px] font-bold text-white/85 active:scale-[0.99] transition-transform"
+        >
+          <Plus size={16} aria-hidden /> خرید اشتراک
+        </button>
+
+        {typeof activeCount === "number" && activeCount > 0 ? (
+          <p className="mt-2 text-[10.5px] font-semibold text-white/45">
+            {activeCount.toLocaleString("fa-IR")} کد اعتبار فعال
+          </p>
+        ) : null}
+      </div>
+    </motion.section>
   );
 }

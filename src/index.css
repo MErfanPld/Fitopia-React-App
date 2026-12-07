@@ -370,100 +370,72 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .ex-frames { position:relative; width:100%; aspect-ratio:4/3; border-radius:14px; overflow:hidden; background:#e9e9ec; }
 .ex-frames img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition: opacity .35s ease; }
 
-/* ── Home: fixed stage + draggable bottom sheet ── */
-/* The page itself never scrolls: the header and membership card form a static
-   background layer and the sheet slides over them in its own fixed layer. */
-.home-screen {
-  height: 100dvh;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-.home-screen__stage {
-  height: 100%;
-  overflow: hidden;
-}
-
-.home-sheet {
+/* ── Home: the orange membership card is itself a bottom sheet ── */
+.membership-sheet {
   position: fixed;
   inset-inline: 0;
-  bottom: 0;
-  /* Above the header (z-40) and membership card, below the bottom nav (z-50) */
-  z-index: 45;
+  /* sits just above the floating bottom navigation */
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 6px + 4.25rem + 0.5rem);
+  z-index: 45; /* above page content/header (z-40), below the bottom nav (z-50) */
   margin-inline: auto;
-  width: 100%;
+  width: calc(100% - 1.5rem);
   max-width: 28rem;
   display: flex;
   flex-direction: column;
   min-height: 0;
   background: var(--fx-surface);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 1.5rem 1.5rem 0 0;
-  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.5rem;
+  box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.55);
   overflow: hidden;
-  will-change: height;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  will-change: height;
 }
-.home-sheet[data-state="collapsed"] {
-  box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.45);
+.membership-sheet--static {
+  height: auto;
+  padding: 0.55rem;
 }
-.home-sheet__chrome {
+.membership-sheet[data-state="collapsed"] {
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.42);
+}
+.membership-sheet__chrome {
   flex-shrink: 0;
+  padding: 0.4rem 0.4rem 0;
   touch-action: none;
   cursor: grab;
 }
-.home-sheet__chrome[data-dragging="true"] { cursor: grabbing; }
-.home-sheet__handle {
+.membership-sheet__chrome[data-dragging="true"] { cursor: grabbing; }
+.membership-sheet__handle {
   display: flex;
   width: 100%;
   align-items: center;
   justify-content: center;
-  border: 0;
   padding: 0;
+  border: 0;
   background: transparent;
   cursor: inherit;
   touch-action: none;
 }
-.home-sheet__grip {
-  width: 2.5rem;
+.membership-sheet__handle.no-tap-min {
+  min-height: 1.15rem;
+  min-width: 0;
+}
+.membership-sheet__grip {
+  width: 2.25rem;
   height: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.55);
 }
-.home-sheet__header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 1rem 0.65rem;
-  touch-action: none;
-  cursor: inherit;
-}
-.home-sheet__chevron {
-  display: inline-flex;
-  width: 1.9rem;
-  height: 1.9rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.7);
-  transition: transform 220ms ease, color 220ms ease;
-}
-.home-sheet__chevron[data-open="true"] { transform: rotate(180deg); }
-.home-sheet__body {
-  position: relative;
+.membership-sheet__panel {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
-}
-.home-sheet__content {
-  height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 0 0.75rem calc(6.75rem + env(safe-area-inset-bottom));
+  padding: 0.7rem 0.55rem 0.85rem;
 }
-/* keep content clear of the floating bottom nav */
-.home-sheet__content > * + * { margin-top: var(--fx-space-16); }
+@media (min-width: 768px) {
+  .membership-sheet { bottom: 1.25rem; }
+}
