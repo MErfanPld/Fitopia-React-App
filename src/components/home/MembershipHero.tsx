@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronDown,
+  ChevronLeft,
 } from "lucide-react";
 import { useUserSubscription } from "../../hooks/useUserSubscription";
 import { useTokens } from "../../hooks/useTokens";
@@ -412,6 +413,13 @@ export function MembershipHero() {
                   {codeVisible ? "کد فعال شما نمایش داده می‌شود" : "نمایش کد ورود باشگاه"}
                 </span>
               </span>
+              <span
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-transform duration-300"
+                style={{ transform: codeVisible ? "rotate(90deg)" : "none" }}
+                aria-hidden
+              >
+                <ChevronLeft size={16} />
+              </span>
             </button>
 
             <button
@@ -509,42 +517,42 @@ export function MembershipHero() {
               ) : null}
 
               <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                <div className="rounded-[14px] border border-white/25 bg-[linear-gradient(180deg,#4a160c,#2b0b06)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                  <p className="text-[10.5px] font-bold text-white/80">روز باقی‌مانده</p>
-                  <p className="mt-1 flex items-baseline gap-1 text-white">
+                <div className="rounded-[14px] border border-[#7a1c08]/25 bg-[linear-gradient(165deg,#ff9a3f_0%,#f2581f_52%,#d92f10_100%)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+                  <p className="text-[10.5px] font-bold text-[#3b0f07]/80">روز باقی‌مانده</p>
+                  <p className="mt-1 flex items-baseline gap-1 text-[#2b0b06]">
                     <span className="text-[22px] font-black leading-none">
                       {days !== null ? Math.max(0, days).toLocaleString("fa-IR") : "—"}
                     </span>
                     {days !== null ? (
-                      <span className="text-[10px] font-bold text-white/75">روز</span>
+                      <span className="text-[10px] font-bold text-[#3b0f07]/75">روز</span>
                     ) : null}
                   </p>
                   {dayProgress !== null ? (
-                    <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/20">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[999px] bg-[#2b0b06]/20">
                       <div
-                        className="h-full rounded-[999px] bg-[var(--fx-brand)]"
+                        className="h-full rounded-[999px] bg-[#2b0b06]"
                         style={{ width: `${dayProgress}%` }}
                       />
                     </div>
                   ) : null}
                 </div>
 
-                <div className="rounded-[14px] border border-white/25 bg-[linear-gradient(180deg,#4a160c,#2b0b06)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                  <p className="text-[10.5px] font-bold text-white/80">اعتبار باقی‌مانده</p>
-                  <p className="mt-1 flex items-baseline gap-1 text-white">
+                <div className="rounded-[14px] border border-[#7a1c08]/25 bg-[linear-gradient(165deg,#ff9a3f_0%,#f2581f_52%,#d92f10_100%)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+                  <p className="text-[10.5px] font-bold text-[#3b0f07]/80">اعتبار باقی‌مانده</p>
+                  <p className="mt-1 flex items-baseline gap-1 text-[#2b0b06]">
                     <span className="text-[22px] font-black leading-none">
                       {tokensRem !== null ? Math.max(0, tokensRem).toLocaleString("fa-IR") : "—"}
                     </span>
                     {tokensTotal !== null ? (
-                      <span className="text-[10px] font-bold text-white/75">
+                      <span className="text-[10px] font-bold text-[#3b0f07]/75">
                         از {tokensTotal.toLocaleString("fa-IR")} اعتبار
                       </span>
                     ) : null}
                   </p>
                   {tokenProgress !== null ? (
-                    <div className="mt-2 h-1 w-full overflow-hidden rounded-[999px] bg-white/20">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[999px] bg-[#2b0b06]/20">
                       <div
-                        className="h-full rounded-[999px] bg-[var(--fx-brand)]"
+                        className="h-full rounded-[999px] bg-[#2b0b06]"
                         style={{ width: `${tokenProgress}%` }}
                       />
                     </div>
