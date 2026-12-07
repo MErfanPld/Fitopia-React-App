@@ -369,3 +369,69 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .bank-card.compact .bank-card-number { font-size: 1.05rem; }
 .ex-frames { position:relative; width:100%; aspect-ratio:4/3; border-radius:14px; overflow:hidden; background:#e9e9ec; }
 .ex-frames img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition: opacity .35s ease; }
+
+/* ── Home draggable bottom sheet ── */
+.home-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: color-mix(in srgb, var(--fx-surface) 62%, var(--fx-canvas));
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.25rem 1.25rem 0 0;
+  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  will-change: height;
+  touch-action: pan-y;
+}
+.home-sheet__handle {
+  flex-shrink: 0;
+  display: flex;
+  width: 100%;
+  min-height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.home-sheet__handle:active { cursor: grabbing; }
+.home-sheet__grip {
+  width: 2.75rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.home-sheet__header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 1rem 0.6rem;
+  touch-action: none;
+  cursor: grab;
+}
+.home-sheet__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.home-sheet__content {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.25rem 0.75rem calc(6.75rem + env(safe-area-inset-bottom));
+}
+/* keep content clear of the floating bottom nav */
+.home-sheet__content > * + * { margin-top: var(--fx-space-16); }

@@ -1,6 +1,6 @@
 /**
  * Fitopia Home — matches the approved board:
- * Header → Search → Membership hero → sheet (Sports → Map → Nearby gyms → Coach banner)
+ * Header → Search → Membership hero → draggable discovery sheet
  */
 
 import { useEffect } from "react";
@@ -13,6 +13,7 @@ import { PopularGyms } from "../components/PopularGyms";
 import { MembershipHero } from "../components/home/MembershipHero";
 import { HomeBanner } from "../components/home/HomeBanner";
 import { HomeGuide } from "../components/home/HomeGuide";
+import { HomeBottomSheet } from "../components/home/HomeBottomSheet";
 
 export function HomePage() {
   useEffect(() => {
@@ -33,26 +34,14 @@ export function HomePage() {
           <HomeSearch />
           <MembershipHero />
         </div>
-
-        <div className="mx-auto mt-[var(--fx-space-16)] w-full max-w-lg">
-          <section
-            aria-label="کشف باشگاه"
-            className="rounded-t-[var(--fx-radius-sheet)] border-t border-[var(--fx-border-default)]/50 bg-[color-mix(in_srgb,var(--fx-surface)_52%,var(--fx-canvas))] px-3 pb-2 pt-2.5 sm:px-4"
-          >
-            <div
-              aria-hidden
-              className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-[var(--fx-text-tertiary)]/30"
-            />
-
-            <div className="flex flex-col gap-[var(--fx-space-24)]">
-              <CategorySlider />
-              <NearbyGymsMap />
-              <PopularGyms />
-              <HomeBanner />
-            </div>
-          </section>
-        </div>
       </main>
+
+      <HomeBottomSheet>
+        <CategorySlider />
+        <NearbyGymsMap />
+        <PopularGyms />
+        <HomeBanner />
+      </HomeBottomSheet>
 
       <BottomNavigation />
       <HomeGuide />
