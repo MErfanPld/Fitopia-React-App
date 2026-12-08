@@ -1,11 +1,8 @@
 /**
- * Fitopia Home — one scrolling page:
- *
- *   header + search + orange membership card, then the discovery panel.
- *
- * The whole page scrolls together (the card scrolls away with the header); only
- * the bottom navigation stays fixed. Expanding the card simply pushes the
- * discovery panel down instead of moving it independently.
+ * Fitopia Home:
+ *   fixed stage (header + search + orange membership card) underneath,
+ *   a draggable discovery sheet on top that starts collapsed below the card
+ *   and can be dragged up to cover it. Bottom nav stays fixed.
  */
 
 import { useEffect } from "react";
@@ -13,7 +10,11 @@ import { Header } from "../components/Header";
 import { BottomNavigation } from "../components/BottomNavigation";
 import { HomeSearch } from "../components/HomeSearch";
 import { MembershipHero } from "../components/home/MembershipHero";
-import { HomeDiscoverySheet } from "../components/home/HomeDiscoverySheet";
+import { HomeBottomSheet } from "../components/home/HomeBottomSheet";
+import { CategorySlider } from "../components/CategorySlider";
+import { NearbyGymsMap } from "../components/NearbyGymsMap";
+import { PopularGyms } from "../components/PopularGyms";
+import { HomeBanner } from "../components/home/HomeBanner";
 import { HomeGuide } from "../components/home/HomeGuide";
 
 export function HomePage() {
@@ -36,7 +37,12 @@ export function HomePage() {
         </div>
       </div>
 
-      <HomeDiscoverySheet />
+      <HomeBottomSheet>
+        <CategorySlider />
+        <NearbyGymsMap />
+        <PopularGyms />
+        <HomeBanner />
+      </HomeBottomSheet>
 
       <BottomNavigation />
       <HomeGuide />

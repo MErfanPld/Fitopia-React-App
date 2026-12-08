@@ -516,19 +516,19 @@ export function MembershipHero() {
                 </button>
               ) : null}
 
-              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                <div className="rounded-[16px] border border-white/35 bg-[linear-gradient(158deg,#ffc287_0%,#ff9a4a_46%,#f97316_100%)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_rgba(74,16,4,0.28)]">
-                  <p className="text-[10.5px] font-bold text-[#4a160c]/70">روز باقی‌مانده</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <div className="rounded-[14px] border border-white/35 bg-[linear-gradient(158deg,#ffc287_0%,#ff9a4a_46%,#f97316_100%)] px-2.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_6px_14px_rgba(74,16,4,0.24)]">
+                  <p className="text-[9px] font-bold text-[#4a160c]/70">روز باقی‌مانده</p>
                   <p className="mt-1 flex items-baseline gap-1 text-[#4a160c]">
-                    <span className="text-[24px] font-black leading-none tabular-nums">
+                    <span className="text-[17px] font-black leading-none tabular-nums">
                       {days !== null ? Math.max(0, days).toLocaleString("fa-IR") : "—"}
                     </span>
                     {days !== null ? (
-                      <span className="text-[10px] font-bold text-[#4a160c]/65">روز</span>
+                      <span className="text-[8.5px] font-bold text-[#4a160c]/65">روز</span>
                     ) : null}
                   </p>
                   {dayProgress !== null ? (
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[999px] bg-white/45">
+                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-[999px] bg-white/45">
                       <div
                         className="h-full rounded-[999px] bg-[#4a160c]"
                         style={{ width: `${dayProgress}%` }}
@@ -537,20 +537,20 @@ export function MembershipHero() {
                   ) : null}
                 </div>
 
-                <div className="rounded-[16px] border border-white/35 bg-[linear-gradient(158deg,#ffc287_0%,#ff9a4a_46%,#f97316_100%)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_rgba(74,16,4,0.28)]">
-                  <p className="text-[10.5px] font-bold text-[#4a160c]/70">اعتبار باقی‌مانده</p>
+                <div className="rounded-[14px] border border-white/35 bg-[linear-gradient(158deg,#ffc287_0%,#ff9a4a_46%,#f97316_100%)] px-2.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_6px_14px_rgba(74,16,4,0.24)]">
+                  <p className="text-[9px] font-bold text-[#4a160c]/70">اعتبار باقی‌مانده</p>
                   <p className="mt-1 flex items-baseline gap-1 text-[#4a160c]">
-                    <span className="text-[24px] font-black leading-none tabular-nums">
+                    <span className="text-[17px] font-black leading-none tabular-nums">
                       {tokensRem !== null ? Math.max(0, tokensRem).toLocaleString("fa-IR") : "—"}
                     </span>
                     {tokensTotal !== null ? (
-                      <span className="text-[10px] font-bold text-[#4a160c]/65">
+                      <span className="text-[8.5px] font-bold text-[#4a160c]/65">
                         از {tokensTotal.toLocaleString("fa-IR")} اعتبار
                       </span>
                     ) : null}
                   </p>
                   {tokenProgress !== null ? (
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[999px] bg-white/45">
+                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-[999px] bg-white/45">
                       <div
                         className="h-full rounded-[999px] bg-[#4a160c]"
                         style={{ width: `${tokenProgress}%` }}
