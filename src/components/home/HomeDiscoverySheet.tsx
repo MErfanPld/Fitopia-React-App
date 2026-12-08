@@ -1,9 +1,9 @@
 /**
- * Discovery panel — the section that starts right below the membership card and
- * holds the categories, map, popular gyms and banner.
+ * Discovery panel — the section under the fixed membership card that holds the
+ * categories, map, popular gyms and banner.
  *
- * It sits in normal page flow right below the card, so it scrolls with the rest
- * of the page and simply gets pushed down when the card is expanded.
+ * It sits below the static stage (header + search + orange card) and only its
+ * own content scrolls; the card and the bottom navigation never move.
  */
 
 import { CategorySlider } from "../CategorySlider";
@@ -18,7 +18,7 @@ export function HomeDiscoverySheet() {
         <span className="home-discovery-sheet__grip" />
       </div>
 
-      <div className="home-discovery-sheet__content">
+      <div className="home-discovery-sheet__content hide-scrollbar">
         <CategorySlider />
         <NearbyGymsMap />
         <PopularGyms />

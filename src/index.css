@@ -370,83 +370,62 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .ex-frames { position:relative; width:100%; aspect-ratio:4/3; border-radius:14px; overflow:hidden; background:#e9e9ec; }
 .ex-frames img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition: opacity .35s ease; }
 
-/* ── Home: fixed stage + draggable discovery sheet ── */
+/* ── Home: fixed stage + scrolling discovery panel ── */
+/* Header, search and the orange membership card form a static stage; only the
+   discovery panel below them scrolls. The bottom nav stays fixed. */
 .home-screen {
   position: fixed;
   inset: 0;
   height: 100dvh;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   overscroll-behavior: none;
 }
 .home-screen__stage {
   position: relative;
   z-index: 10;
+  flex: 0 0 auto;
 }
 
-/* ── Home draggable bottom sheet ── */
-.home-sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 45;
+.home-discovery-sheet {
+  position: relative;
+  z-index: 20;
+  flex: 1 1 auto;
+  min-height: 0;
   margin-inline: auto;
   width: 100%;
   max-width: 28rem;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  background: color-mix(in srgb, var(--fx-surface) 62%, var(--fx-canvas));
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1.25rem 1.25rem 0 0;
-  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(14px);
+  background: var(--fx-surface);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.6);
   overflow: hidden;
-  will-change: height;
-  touch-action: pan-y;
 }
-.home-sheet__handle {
-  flex-shrink: 0;
+.home-discovery-sheet__chrome {
   display: flex;
-  width: 100%;
-  min-height: 1.5rem;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 0;
-  background: transparent;
-  cursor: grab;
-  touch-action: none;
+  padding: 0.5rem 0 0.35rem;
 }
-.home-sheet__handle:active { cursor: grabbing; }
-.home-sheet__grip {
-  width: 2.75rem;
-  height: 0.28rem;
+.home-discovery-sheet__grip {
+  width: 2.6rem;
+  height: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.45);
 }
-.home-sheet__header {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.15rem 1rem 0.6rem;
-  touch-action: none;
-  cursor: grab;
-}
-.home-sheet__body {
-  position: relative;
+.home-discovery-sheet__content {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
-}
-.home-sheet__content {
-  height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 0.25rem 0.75rem calc(6.75rem + env(safe-area-inset-bottom));
+  padding: 0.15rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom));
 }
-.home-sheet__content > * + * { margin-top: var(--fx-space-16); }
+.home-discovery-sheet__content > * + * { margin-top: var(--fx-space-16); }
 
 @media (min-width: 768px) {
   html.has-nav-rail .home-screen { inset-inline-start: 68px; }

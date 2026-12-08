@@ -1,8 +1,8 @@
 /**
  * Fitopia Home:
- *   fixed stage (header + search + orange membership card) underneath,
- *   a draggable discovery sheet on top that starts collapsed below the card
- *   and can be dragged up to cover it. Bottom nav stays fixed.
+ *   fixed stage (header + search + orange membership card) on top,
+ *   a plain discovery panel below it that scrolls on its own.
+ * The bottom nav stays fixed.
  */
 
 import { useEffect } from "react";
@@ -10,11 +10,7 @@ import { Header } from "../components/Header";
 import { BottomNavigation } from "../components/BottomNavigation";
 import { HomeSearch } from "../components/HomeSearch";
 import { MembershipHero } from "../components/home/MembershipHero";
-import { HomeBottomSheet } from "../components/home/HomeBottomSheet";
-import { CategorySlider } from "../components/CategorySlider";
-import { NearbyGymsMap } from "../components/NearbyGymsMap";
-import { PopularGyms } from "../components/PopularGyms";
-import { HomeBanner } from "../components/home/HomeBanner";
+import { HomeDiscoverySheet } from "../components/home/HomeDiscoverySheet";
 import { HomeGuide } from "../components/home/HomeGuide";
 
 export function HomePage() {
@@ -37,12 +33,7 @@ export function HomePage() {
         </div>
       </div>
 
-      <HomeBottomSheet>
-        <CategorySlider />
-        <NearbyGymsMap />
-        <PopularGyms />
-        <HomeBanner />
-      </HomeBottomSheet>
+      <HomeDiscoverySheet />
 
       <BottomNavigation />
       <HomeGuide />
