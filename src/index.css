@@ -371,48 +371,32 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .ex-frames img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition: opacity .35s ease; }
 
 /* ── Home: fixed stage + scrolling discovery panel ── */
-/* Header, search and the orange membership card form a static stage; only the
-   discovery panel below them scrolls. The bottom nav stays fixed. */
+/* ── Home: single scrolling flow ── */
+/* Header, search and the orange card scroll with the page; the discovery panel
+   follows them in normal flow. Only the bottom nav stays fixed. */
 .home-screen {
-  position: fixed;
-  inset: 0;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  overscroll-behavior: none;
+  position: relative;
+  min-height: 100dvh;
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
 }
 .home-screen__stage {
   position: relative;
   z-index: 10;
-  flex: 0 0 auto;
 }
 
 .home-discovery-sheet {
   position: relative;
-  z-index: 20;
-  flex: 1 1 auto;
-  margin-top: 0.5rem;
-  min-height: 0;
   margin-inline: auto;
   width: 100%;
   max-width: 28rem;
-  display: flex;
-  flex-direction: column;
+  margin-top: 0.5rem;
   background: var(--fx-canvas);
-  overflow: hidden;
 }
-/* chrome/grip removed: body section is a normal flat section, not a drawer */
 .home-discovery-sheet__content {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 0.75rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom));
+  padding: 0.75rem 0.75rem 1.75rem;
 }
 .home-discovery-sheet__content > * + * { margin-top: var(--fx-space-16); }
 
 @media (min-width: 768px) {
-  html.has-nav-rail .home-screen { inset-inline-start: 68px; }
+  html.has-nav-rail .home-screen { padding-inline-start: 68px; }
 }

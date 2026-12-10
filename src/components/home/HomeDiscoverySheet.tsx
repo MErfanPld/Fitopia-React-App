@@ -14,7 +14,7 @@ import { HomeBanner } from "./HomeBanner";
 export function HomeDiscoverySheet() {
   return (
     <section className="home-discovery-sheet" aria-label="دسته‌بندی‌ها و باشگاه‌ها">
-      <div className="home-discovery-sheet__content hide-scrollbar">
+      <div className="home-discovery-sheet__content">
         <CategorySlider />
         <NearbyGymsMap />
         <PopularGyms />
