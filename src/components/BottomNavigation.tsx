@@ -99,22 +99,26 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
               role="listitem"
               aria-label={label}
               aria-current={current ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center justify-center gap-1 min-h-12 min-w-0 no-underline rounded-[var(--fx-radius-card)] px-1 py-1 transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fx-brand)] ${
-                current
-                  ? "bg-[var(--fx-white)]"
-                  : "text-[var(--fx-text-secondary)] active:bg-[rgba(255,255,255,0.06)]"
+              className={`flex flex-1 flex-col items-center justify-center gap-0.5 min-h-12 min-w-0 no-underline rounded-[var(--fx-radius-card)] px-1 py-1 transition-all duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fx-brand)]/60 ${
+                current ? "text-[var(--fx-brand)]" : "text-[var(--fx-text-secondary)] active:bg-[rgba(255,255,255,0.06)]"
               }`}
             >
-              <Icon
-                size={20}
-                strokeWidth={current ? 2.15 : 1.75}
-                className={current ? "text-[var(--fx-brand)]" : "text-[var(--fx-text-secondary)]"}
-                aria-hidden
-              />
               <span
-                className={`text-[10.5px] leading-none tracking-tight ${
+                className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-200 ${
+                  current ? "bg-white shadow-[0_2px_8px_rgba(255,255,255,0.25)]" : "bg-transparent"
+                }`}
+              >
+                <Icon
+                  size={17}
+                  strokeWidth={current ? 2.05 : 1.7}
+                  className={current ? "text-[var(--fx-brand)]" : "text-[var(--fx-text-secondary)]"}
+                  aria-hidden
+                />
+              </span>
+              <span
+                className={`text-[10px] leading-none tracking-tight transition-colors ${
                   current
-                    ? "font-bold text-[var(--fx-text-on-brand)]"
+                    ? "font-bold text-white"
                     : "font-medium text-[var(--fx-text-tertiary)]"
                 }`}
               >

@@ -392,6 +392,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   position: relative;
   z-index: 20;
   flex: 1 1 auto;
+  margin-top: 0.5rem;
   min-height: 0;
   margin-inline: auto;
   width: 100%;
@@ -408,7 +409,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 0.15rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom));
+  padding: 0.75rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom));
 }
 .home-discovery-sheet__content > * + * { margin-top: var(--fx-space-16); }
 

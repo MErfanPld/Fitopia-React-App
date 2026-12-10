@@ -101,6 +101,29 @@ export function MembershipHero() {
     if (cooldownUntil !== null && cooldownUntil <= now) setCooldownUntil(null);
   }, [now, cooldownUntil]);
 
+  // Collapse the expanded card as soon as the page/panel starts scrolling, so
+  // the card folds up and the body section scrolls normally.
+  useEffect(() => {
+    if (!expanded) return;
+    const collapse = () => setExpanded(false);
+    const panel = document.querySelector<HTMLElement>(".home-discovery-sheet__content");
+    let lastTop = panel ? panel.scrollTop : 0;
+    const onPanelScroll = () => {
+      if (!panel) return;
+      if (panel.scrollTop > lastTop + 2) collapse();
+      lastTop = panel.scrollTop;
+    };
+    const onWindowScroll = () => {
+      if (window.scrollY > 4) collapse();
+    };
+    panel?.addEventListener("scroll", onPanelScroll, { passive: true });
+    window.addEventListener("scroll", onWindowScroll, { passive: true });
+    return () => {
+      panel?.removeEventListener("scroll", onPanelScroll);
+      window.removeEventListener("scroll", onWindowScroll);
+    };
+  }, [expanded]);
+
   const copyText = useCallback(async (text: string) => {
     try {
       if (navigator.clipboard && window.isSecureContext) {
