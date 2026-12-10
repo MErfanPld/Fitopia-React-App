@@ -99,20 +99,24 @@ function MobileBottomNav({ glass = false }: { glass?: boolean }) {
               role="listitem"
               aria-label={label}
               aria-current={current ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center justify-center gap-1 min-h-12 min-w-0 no-underline rounded-[var(--fx-radius-card)] px-1 py-1 transition-all duration-300 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fx-brand)] ${
-                current
-                  ? "bg-[var(--fx-white)]"
-                  : "text-[var(--fx-text-secondary)] active:bg-[rgba(255,255,255,0.06)]"
+              className={`relative flex flex-1 flex-col items-center justify-center gap-1 min-h-12 min-w-0 no-underline rounded-[var(--fx-radius-card)] px-1 py-1 transition-all duration-300 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fx-brand)] ${
+                current ? "text-[var(--fx-brand)]" : "text-[var(--fx-text-secondary)] active:bg-[rgba(255,255,255,0.06)]"
               }`}
             >
+              {current ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-[3px] rounded-[calc(var(--fx-radius-card)-2px)] bg-[var(--fx-white)] transition-all duration-300 ease-out"
+                />
+              ) : null}
               <Icon
                 size={20}
                 strokeWidth={current ? 2.15 : 1.75}
-                className={current ? "text-[var(--fx-brand)]" : "text-[var(--fx-text-secondary)]"}
+                className={`relative z-10 ${current ? "text-[var(--fx-brand)]" : "text-[var(--fx-text-secondary)]"}`}
                 aria-hidden
               />
               <span
-                className={`text-[10.5px] leading-none tracking-tight ${
+                className={`relative z-10 text-[10.5px] leading-none tracking-tight ${
                   current
                     ? "font-bold text-[var(--fx-text-on-brand)]"
                     : "font-medium text-[var(--fx-text-tertiary)]"
