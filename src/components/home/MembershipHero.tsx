@@ -431,7 +431,7 @@ export function MembershipHero() {
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--fx-brand)] text-black">
                 <Plus size={18} aria-hidden />
               </span>
-              <span className="text-[9.5px] font-bold text-[var(--fx-text-on-brand)]/85">
+              <span className="text-[9.5px] font-bold text-white">
                 خرید اشتراک
               </span>
             </button>

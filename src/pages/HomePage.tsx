@@ -27,7 +27,7 @@ export function HomePage() {
 
       <div className="home-screen__stage">
         <Header showGreeting />
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-3 px-[clamp(0.75rem,3.5vw,1.5rem)] pb-1">
+        <div className="mx-auto flex w-full max-w-lg flex-col gap-5 px-[clamp(0.75rem,3.5vw,1.5rem)] pb-1">
           <HomeSearch />
           <MembershipHero />
         </div>
